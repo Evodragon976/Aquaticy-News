@@ -42,6 +42,9 @@ HINWEIS_EN = ("\n\n*I am Aquaticy Max and work without a language model: I searc
 
 Suche = Callable[[str], list[Any]]
 Seite = Callable[[str], tuple[str, str]]
+#: Die Schranken des Werkzeugkastens (Messenger-Freigaben, Regeln eines Coworkers): (Name,
+#: Argumente) -> darf das laufen? Ohne Angabe gilt keine Schranke (eigener Chat).
+Erlaubt = Callable[[str, dict[str, Any]], bool]
 
 _LINK = re.compile(r"https://[^\s)\]»“”\"<>]+")
 _ANFUEHRUNG = re.compile(r"[„“\"](.+?)[“”\"]", re.DOTALL)
@@ -101,7 +104,9 @@ def _md(text: object) -> str:
 
 def _link(titel: str, url: str) -> str:
     """Ein Markdown-Link nur auf https-Adressen; Klammern in der Adresse werden kodiert."""
-    sicher = str(url).replace("(", "%28").replace(")", "%29").replace(" ", "%20")
+    sicher = str(url)
+    for zeichen in ('(', ')', ' ', '"', "'", '<', '>', '`', '\\', '\n', '\r', '\t'):
+        sicher = sicher.replace(zeichen, f"%{ord(zeichen):02X}")
     if not sicher.startswith("https://"):
         return _md(titel)
     return f"[{_md(titel) or _md(urlsplit(url).hostname or '')}]({sicher})"
@@ -176,7 +181,15 @@ def _text_auftrag(frage: str, kern: str, englisch: bool) -> str:
 
 # -- Webseite ------------------------------------------------------------------------
 
-def _seite_auftrag(frage: str, kern: str, englisch: bool, seite: Seite | None) -> str:
+def _gesperrt(englisch: bool) -> str:
+    return ("I'm not allowed to read web pages or search the web in this chat."
+            if englisch else
+            "Das darf ich in diesem Chat nicht: Webseiten lesen und im Netz suchen sind "
+            "gesperrt.")
+
+
+def _seite_auftrag(frage: str, kern: str, englisch: bool, seite: Seite | None,
+                   erlaubt: Erlaubt | None = None) -> str:
     """"Fasse https://... zusammen" -- jede oeffentliche https-Adresse, netguard prueft sie."""
     treffer = _LINK.search(frage)
     if not treffer or not _SEITE_FRAGE.search(kern):
@@ -186,6 +199,8 @@ def _seite_auftrag(frage: str, kern: str, englisch: bool, seite: Seite | None) -
     link = treffer.group(0).rstrip(".,;:!?")
     if nachrichten.quelle_zu_link(link):
         return ""  # Meldungen der festen Quellen liest Standard (feste Hosts, keine Weiterleitung)
+    if erlaubt is not None and not erlaubt("fetch_page", {"url": link}):
+        return _gesperrt(englisch)
     lesen = seite or (lambda url: schreiber.seite_lesen(url))
     titel, text = lesen(link)
     if len(text) < 200:
@@ -235,8 +250,11 @@ def _recherche_thema(frage: str) -> str:
     return ""
 
 
-def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | None) -> str:
+def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | None,
+               erlaubt: Erlaubt | None = None) -> str:
     sprache = "en" if englisch else "de"
+    if erlaubt is not None and not erlaubt("web_search", {"query": thema}):
+        return _gesperrt(englisch)
     treffer = (suche or _suche_standard(sprache))(thema)
     wahl: list[Any] = []
     gesehen: set[str] = set()
@@ -253,7 +271,12 @@ def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | N
                 if englisch else
                 f"Zu „{_md(thema)}“ habe ich im Netz gerade nichts gefunden. Probier andere "
                 "Wörter.")
-    lesen = seite or (lambda url: schreiber.seite_lesen(url))
+    echt_lesen = seite or (lambda url: schreiber.seite_lesen(url))
+
+    def lesen(url: str) -> tuple[str, str]:
+        if erlaubt is not None and not erlaubt("fetch_page", {"url": url}):
+            return "", ""
+        return echt_lesen(url)
 
     def feld(t: Any, name: str) -> str:
         return str(getattr(t, name, "") or (t.get(name) if isinstance(t, dict) else "") or "")
@@ -514,7 +537,7 @@ def faehigkeiten(englisch: bool) -> str:
 # -- Einstieg ------------------------------------------------------------------------
 
 def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
-         seite: Seite | None) -> str:
+         seite: Seite | None, erlaubt: Erlaubt | None = None) -> str:
     kern = standard.falten(frage)
     englisch = _englisch(frage)
     if _KANN.search(kern):
@@ -522,12 +545,12 @@ def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
     text = _text_auftrag(frage, kern, englisch)
     if text:
         return text
-    text = _seite_auftrag(frage, kern, englisch, seite)
+    text = _seite_auftrag(frage, kern, englisch, seite, erlaubt)
     if text:
         return text
     thema = _recherche_thema(frage)
     if thema:
-        return _recherche(thema, englisch, suche, seite)
+        return _recherche(thema, englisch, suche, seite, erlaubt)
     for muster in _VERGLEICH:
         treffer = muster.match(frage.strip())
         if treffer:
@@ -544,7 +567,8 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
             holen: standard.Holen | None = None, jetzt: datetime | None = None,
             wuerfel: Any = None, wohnort: str = "", gemerkt: list[str] | None = None,
             meldungen: Callable[[str], dict[str, Any]] | None = None,
-            seite: Seite | None = None, suche: Suche | None = None) -> str:
+            seite: Seite | None = None, suche: Suche | None = None,
+            erlaubt: Erlaubt | None = None) -> str:
     """Die Antwort von Aquaticy Max -- nie leer und nie eine Ausnahme.
 
     Zuerst versucht Max, was nur es kann (Text, Seite, Recherche, Vergleich, Vorlage). Passt
@@ -553,7 +577,8 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
     frage = re.sub("[\ud800-\udfff]", "�", str(frage or ""))
     if not secure and frage.strip():
         try:
-            eigene = _max(frage, holen=holen, jetzt=jetzt, suche=suche, seite=seite)
+            eigene = _max(frage, holen=holen, jetzt=jetzt, suche=suche, seite=seite,
+                          erlaubt=erlaubt)
         except Exception as fehler:
             print(f"  [Aquaticy Max] {type(fehler).__name__} bei einer Antwort", flush=True)
             eigene = ""

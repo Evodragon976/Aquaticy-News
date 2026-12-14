@@ -340,3 +340,86 @@ def test_the_header_names_max_and_offers_keys() -> None:
     kopf = web.header_for(Settings(model=MAX_MODEL_ID))
     assert kopf["model_label"] == "Aquaticy Max" and kopf["key_hint"] is True
 
+
+# -- Schranken und Datenschutz (Pruefung 20.2.0) ---------------------------------------------
+
+def test_max_reads_and_searches_only_when_the_tool_gate_allows_it() -> None:
+    """Ein Messenger-Absender oder ein Coworker ohne Netz-Freigabe bekommt es auch von Max nicht."""
+    gefragt: list[str] = []
+    geladen: list[str] = []
+
+    def nein(name: str, args: dict[str, Any]) -> bool:
+        gefragt.append(name)
+        return False
+
+    def seite(url: str) -> tuple[str, str]:
+        geladen.append(url)
+        return "T", ARTIKEL
+
+    def suche(frage: str) -> list[Any]:
+        geladen.append("suche")
+        return _suche(frage)
+
+    for frage in ("Fasse https://beispiel.example/solar zusammen", "Recherchiere Solarstrom"):
+        text = max_antwort.antwort(frage, seite=seite, suche=suche, erlaubt=nein)
+        assert "nicht" in text and "gesperrt" in text, frage
+    assert geladen == [], "nichts wurde gelesen oder gesucht"
+    assert gefragt == ["fetch_page", "web_search"]
+    english = max_antwort.antwort("Research solar power", suche=suche, seite=seite, erlaubt=nein)
+    assert "not allowed" in english and geladen == []
+
+
+def test_the_gate_can_allow_the_search_but_block_single_pages() -> None:
+    def nur_suche(name: str, args: dict[str, Any]) -> bool:
+        return name == "web_search"
+
+    text = max_antwort.antwort("Recherchiere Solarstrom", suche=_suche, seite=_seite,
+                               erlaubt=nur_suche)
+    assert "0 von 3 Seiten gelesen" in text and "nur der Suchtext" in text
+
+
+def test_text_work_and_templates_need_no_network_and_ignore_the_gate() -> None:
+    nein = lambda name, args: False  # noqa: E731
+    assert max_antwort.antwort(f"Fasse zusammen:\n{ARTIKEL}", erlaubt=nein).startswith(
+        "**Zusammenfassung:**")
+    assert "```text" in max_antwort.antwort("Schreib eine Kündigung", erlaubt=nein)
+
+
+def test_the_agent_hands_its_tool_gate_to_max(tmp_path: Any,
+                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    from aquaticy.agent import Agent
+    from aquaticy.cache import Cache
+    from aquaticy.config import MAX_MODEL_ID, Settings
+
+    geladen: list[str] = []
+    monkeypatch.setattr(schreiber, "seite_lesen", lambda url, **kw: geladen.append(url) or ("", ""))
+    settings = Settings(model=MAX_MODEL_ID, data_dir=tmp_path / "d", memory_enabled=False,
+                        enable_playwright=False, subagents_auto=False,
+                        request_delay_seconds=0.0)
+    agent = Agent(settings, cache=Cache(settings.db_path))
+    agent.toolbox.gate = lambda name, args: {"error": "gesperrt", "skipped_reason": "bruecke"}
+    antwort = agent.ask("Fasse https://beispiel.example/solar zusammen", stream=False).answer
+    assert "gesperrt" in antwort and geladen == []
+
+
+def test_user_agents_name_no_account_and_no_address() -> None:
+    import inspect
+
+    from aquaticy import nachrichten
+
+    for text in (nachrichten.AGENT, inspect.getsource(schreiber),
+                 inspect.getsource(nachrichten)):
+        assert "github.com" not in text.lower() and "evodragon" not in text.lower()
+    assert nachrichten.AGENT.startswith("Aquaticy-Nachrichten/")
+
+
+def test_links_from_the_web_cannot_break_out_of_the_markdown_link() -> None:
+    boese = 'https://beispiel.example/a)(https://evil.example "x" <b>`\n'
+    link = max_antwort._link("Titel [mit] Klammern", boese)
+    assert link.startswith("[Titel (mit) Klammern](https://beispiel.example/a%29%28https")
+    assert link.endswith(")") and link.count("](") == 1
+    for zeichen in ' "<>`\n':
+        assert zeichen not in link.split("](", 1)[1][:-1]
+    assert max_antwort._link("T", "javascript:alert(1)") == "T"
+    assert max_antwort._link("T", "http://beispiel.example/") == "T"
+

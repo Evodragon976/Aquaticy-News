@@ -2989,8 +2989,13 @@ class Agent:
         if str(getattr(self.settings, "model", "") or "").strip() == MAX_MODEL_ID:
             from aquaticy import max_antwort
 
+            # Dieselben Schranken wie fuer die Werkzeuge: Freigaben im Messenger, Regeln eines
+            # Coworkers. Sperrt eine davon das Lesen oder Suchen, tut Max es nicht.
+            pruefung = getattr(self.toolbox, "gate", None)
+            erlaubt = None if pruefung is None else (
+                lambda name, args: pruefung(name, dict(args)) is None)
             return max_antwort.antwort(question, self.messages, secure=self.secure_pro,
-                                       wohnort=wohnort, gemerkt=gemerkt)
+                                       wohnort=wohnort, gemerkt=gemerkt, erlaubt=erlaubt)
         return standard.antwort(question, self.messages, secure=self.secure_pro,
                                 wohnort=wohnort, gemerkt=gemerkt)
 

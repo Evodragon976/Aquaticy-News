@@ -190,10 +190,11 @@ def seite_lesen(url: str, *, hosts: tuple[str, ...] | None = None,
 def _html_holen(url: str, *, weiterleiten: bool) -> str:
     import httpx
 
-    from aquaticy import netguard
+    from aquaticy import __version__, netguard
 
+    # Neutral und ehrlich: kein Konto, keine Adresse, nichts ueber den Nutzer.
     with netguard.guarded_client(timeout=ZEIT_SEITE, follow_redirects=False, headers={
-            "User-Agent": "Aquaticy-Schreiber/1.1 (+https://github.com/Evodragon976/Aquaticy-News)",
+            "User-Agent": f"Aquaticy-Schreiber/{__version__}",
             "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1"}) as client:
         try:
             antwort = netguard.get(client, url, max_bytes=MAX_SEITE,

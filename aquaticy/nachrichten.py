@@ -81,7 +81,14 @@ QUELLEN = {
            ("euronews", EURONEWS["en"])),
 }
 
-AGENT = "Aquaticy News (+https://github.com/Evodragon976/Aquaticy-News)"
+def _agent() -> str:
+    """Neutral und ehrlich: kein Konto, keine Adresse, nichts ueber den Nutzer."""
+    from aquaticy import __version__
+
+    return f"Aquaticy-Nachrichten/{__version__}"
+
+
+AGENT = _agent()
 MAX_BYTES = 2 * 1024 * 1024
 TTL = 600.0
 MAX_JE_QUELLE = 15

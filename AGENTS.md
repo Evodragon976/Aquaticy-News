@@ -90,30 +90,20 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
 - `tools/` – `pruefung.py` (Prüfkette), `rundgang.py` (Oberfläche im Browser),
   `bandit-baseline.json` (geprüfte, bekannte Hinweise), Benchmarks.
 
-## Standard und Max in Aquaticy-Ai und Aquaticy-Server übernehmen (noch offen)
+## Standard und Max in Aquaticy-Ai und Aquaticy-Server (erledigt in 20.2.0)
 
 Aquaticy Standard (schreibt Nachrichten, fasst Artikel zusammen) und Aquaticy Max stammen aus
-Aquaticy News 1.1.0. Auf Wunsch des Nutzers sollen sie auch in **Aquaticy-Ai** (Hauptordner)
-und **Aquaticy-Server** (`server/`) landen. Das ist **noch nicht passiert**. Schritte:
-
-1. `aquaticy/schreiber.py` und `aquaticy/max_antwort.py` unverändert kopieren.
-2. `aquaticy/standard.py`: `nachrichten_thema`, `schreibe_nachrichten`, `meldung_zusammenfassen`,
-   die Parameter `meldungen=`/`seite=` in `antwort`/`_antwort`, der Nachrichten-Block und der Hook
-   vor `welt_krise`. Ohne `nachrichten.py` (nur News) bleibt der alte tagesschau-Abruf: Dann
-   `meldungen`/`seite` nicht verdrahten, oder `nachrichten.py` mitnehmen.
-3. Verdrahtung: `config.py` (`MAX_MODEL_ID`, `OHNE_MODELL_IDS`, `model_allowed`, `resolve_model`),
-   `system.py` (`model_usable`), `agent.py` (`_standard_model`, `_standard_answer`), `web.py`
-   (`agent_model_choices`, Kopf `header_for`, Modellliste mit Max).
-4. `webui.html`: Hinweistext „Gerade antwortet dir Aquaticy …“ und die EN-Einträge; im
-   Server-Paket den Karten-Tipp nur übernehmen, wenn es dort Nachrichten gibt.
-5. Tests kopieren: `tests/test_news_110.py` (nur mit `nachrichten.py`), `tests/test_max_110.py`;
-   `tests/test_v1130.py`-artige Tests für die Modellliste anpassen (Max steht nach Standard).
-6. Beide Prüfketten laufen (`python tools/pruefung.py`, im Server `cd server`). Version, CHANGELOG
-   und README der jeweiligen Ausgabe nachziehen.
+Aquaticy News 1.1.0 und sind seit 20.2.0 auch in **Aquaticy-Ai** (Hauptordner) und
+**Aquaticy-Server** (`server/`). Ohne `/api/news` und ohne Karten: Dort bleiben nur
+`nachrichten.py` (die Meldungen), `schreiber.py`, `max_antwort.py`, die Änderungen in
+`standard.py` und die Verdrahtung (`config.py`, `system.py`, `agent.py`, `web.py`). Ändert
+sich eines davon hier, muss es in den beiden anderen Paketen nachgezogen werden. Die
+Texte zu Schlüsseln (`KEY_HINT`, `HINWEIS`) unterscheiden sich je Paket.
 
 Weiter gilt: Max und Standard sind **keine Sprachmodelle** und sagen das. Nie behaupten, sie
 könnten frei schreiben, übersetzen oder programmieren. Seiten und Suchtreffer nur über
-`schreiber.seite_lesen` (netguard); Text daraus wird nur gezählt und zitiert.
+`schreiber.seite_lesen` (netguard); Text daraus wird nur gezählt und zitiert. Max fragt vor
+dem Lesen und Suchen die Schranken der Werkzeuge ab (`gate`). Der User-Agent bleibt neutral.
 
 ## Regeln
 

@@ -39,6 +39,10 @@ Modelle ohne Sprachmodell (Standard schreibt, Max kann mehr) und nur noch ein Mo
   **Max ist kein Sprachmodell** und sagt das auch: „Das kann ich nicht: frei schreiben,
   übersetzen, programmieren, etwas erfinden.“ Weil kein Modell mitliest, kann Text aus dem Netz
   keine Anweisung einschmuggeln: Er wird nur gezählt und zitiert.
+- **Nachträglich geprüft (20.2.0-Prüfung):** Max fragt vor dem Lesen und Suchen die Schranken
+  der Werkzeuge ab (Messenger-Freigaben, Coworker-Regeln), vorher las und suchte es trotzdem.
+  Der User-Agent der Abrufe nennt kein GitHub-Konto mehr („Aquaticy-Nachrichten/Version“).
+  Titel und Adressen aus dem Netz werden so kodiert, dass sie keinen Markdown-Link verlassen.
 - **Nur noch der normale Modus.** Die Auswahl Normal, Pro und Code oben links ist weg. Der
   Server nimmt nur noch „normal“ an, auch wenn jemand „pro“ schickt (höchstens 12 Helfer).
   Alte Code-Chats laufen als normale Chats weiter. `/max` und die Rückfragen-Einstellung
