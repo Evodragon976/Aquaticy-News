@@ -46,11 +46,16 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
 - `aquaticy/` – das Paket. Jedes Modul sagt in seiner ersten Zeile, wofür es da ist.
   - `agent.py` Schleife mit Werkzeugaufrufen, `tools.py` die Werkzeuge,
     `subagents.py`/`master.py` parallele Recherche, `ownservices.py` erkennt Fragen an
-    Mails und Kalender (dann ohne Websuche), `standard.py` Aquaticy Standard (ohne Modell).
+    Mails und Kalender (dann ohne Websuche), `standard.py` Aquaticy Standard (ohne Modell),
+    `max_antwort.py` Aquaticy Max (ohne Modell, mehr Fähigkeiten), `schreiber.py` wählt Sätze
+    aus und liest Seiten für beide.
   - `web.py` Server und API, `webui.html` die ganze Oberfläche (HTML, CSS, JS).
   - `nachrichten.py` (seit 1.0.0) holt die Meldungen für `/api/news`: nur feste Adressen
-    (tagesschau, BBC World, DW), über netguard, RSS nur mit defusedxml. Links und Bilder nur
-    per https und nur von den Hosts der Quelle. Kein Thread, 10 Minuten Cache.
+    (Liste `QUELLEN`), über netguard, RSS/Atom nur mit defusedxml. Links und Bilder nur per
+    https und nur von den Hosts der Quelle. 10 Minuten Cache. Seit 1.1.0 holt ein kleiner Pool
+    die Quellen parallel (danach fertig, kein Hintergrund-Thread) und `rangfolge()` sortiert fest
+    berechnet nach Aktualität, Quelle, Schwere und guten Nachrichten und lockert gleiche Themen
+    auf. Eine Quelle nur aufnehmen, wenn ihr Feed live geprüft ist (ohne Weiterleitung).
   - Oberfläche seit 1.0.0: Nachrichten über dem Chat, Eingabe unten in der Mitte. Nur noch
     Design und Konto (mit Nutzung und Speicher). API-Schlüssel stehen im Fenster „Modelle und
     Schlüssel“ der Modellauswahl. Keine neuen Einstellungen in die Oberfläche bringen, ohne
@@ -84,6 +89,31 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
   (ohne Denk-Modus, ohne Werkzeuge, zu wenig Speicher) ohne echtes Ollama prüfen.
 - `tools/` – `pruefung.py` (Prüfkette), `rundgang.py` (Oberfläche im Browser),
   `bandit-baseline.json` (geprüfte, bekannte Hinweise), Benchmarks.
+
+## Standard und Max in Aquaticy-Ai und Aquaticy-Server übernehmen (noch offen)
+
+Aquaticy Standard (schreibt Nachrichten, fasst Artikel zusammen) und Aquaticy Max stammen aus
+Aquaticy News 1.1.0. Auf Wunsch des Nutzers sollen sie auch in **Aquaticy-Ai** (Hauptordner)
+und **Aquaticy-Server** (`server/`) landen. Das ist **noch nicht passiert**. Schritte:
+
+1. `aquaticy/schreiber.py` und `aquaticy/max_antwort.py` unverändert kopieren.
+2. `aquaticy/standard.py`: `nachrichten_thema`, `schreibe_nachrichten`, `meldung_zusammenfassen`,
+   die Parameter `meldungen=`/`seite=` in `antwort`/`_antwort`, der Nachrichten-Block und der Hook
+   vor `welt_krise`. Ohne `nachrichten.py` (nur News) bleibt der alte tagesschau-Abruf: Dann
+   `meldungen`/`seite` nicht verdrahten, oder `nachrichten.py` mitnehmen.
+3. Verdrahtung: `config.py` (`MAX_MODEL_ID`, `OHNE_MODELL_IDS`, `model_allowed`, `resolve_model`),
+   `system.py` (`model_usable`), `agent.py` (`_standard_model`, `_standard_answer`), `web.py`
+   (`agent_model_choices`, Kopf `header_for`, Modellliste mit Max).
+4. `webui.html`: Hinweistext „Gerade antwortet dir Aquaticy …“ und die EN-Einträge; im
+   Server-Paket den Karten-Tipp nur übernehmen, wenn es dort Nachrichten gibt.
+5. Tests kopieren: `tests/test_news_110.py` (nur mit `nachrichten.py`), `tests/test_max_110.py`;
+   `tests/test_v1130.py`-artige Tests für die Modellliste anpassen (Max steht nach Standard).
+6. Beide Prüfketten laufen (`python tools/pruefung.py`, im Server `cd server`). Version, CHANGELOG
+   und README der jeweiligen Ausgabe nachziehen.
+
+Weiter gilt: Max und Standard sind **keine Sprachmodelle** und sagen das. Nie behaupten, sie
+könnten frei schreiben, übersetzen oder programmieren. Seiten und Suchtreffer nur über
+`schreiber.seite_lesen` (netguard); Text daraus wird nur gezählt und zitiert.
 
 ## Regeln
 

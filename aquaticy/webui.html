@@ -1625,8 +1625,9 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
       <div class="news-list" id="news-list" aria-live="polite" aria-busy="true"></div>
       <p class="news-note" id="news-note" role="status"></p>
       <p class="news-credit">Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht
-        kommerzieller Gebrauch), ZDFheute, Deutschlandfunk, NDR, Bundesregierung, Deutsche Welle,
-        SRF und Euronews. Bilder und Texte gehören den Quellen.</p>
+        kommerzieller Gebrauch), ZDFheute, Bundesregierung, Deutschlandfunk, NDR, WDR, FAZ,
+        Frankfurter Rundschau, ZEIT, Süddeutsche Zeitung, SPIEGEL, Tagesspiegel, WELT, MDR, SWR,
+        rbb24, SRF und Euronews. Bilder und Texte gehören den Quellen.</p>
     </section>
     <div class="security-banner" id="security-banner" role="alert" hidden>
       <span id="security-text"></span>
@@ -1644,7 +1645,7 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
 
   <footer>
     <div class="limit-banner key-banner" id="key-banner" role="status" hidden>
-      <span class="txt">Gerade antwortet dir Aquaticy Standard, ganz ohne Sprachmodell. Mit deinem eigenen API-Schlüssel kann ich dir zu allem frei antworten.</span>
+      <span class="txt">Gerade antwortet dir Aquaticy ganz ohne Sprachmodell. Mit deinem eigenen API-Schlüssel kann ich dir zu allem frei antworten.</span>
       <button type="button" id="key-banner-open">API-Schlüssel hinzufügen</button>
       <button type="button" id="key-banner-x" aria-label="Hinweis schließen">✕</button>
     </div>
@@ -5036,8 +5037,8 @@ try {
 const EN = {
   "Die neuesten Nachrichten. Tipp auf eine Meldung, und Aquaticy fasst sie zusammen. Danach kannst du Fragen stellen.":
     "The latest news. Tap a story and Aquaticy sums it up. Then you can ask questions.",
-  "Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht kommerzieller Gebrauch), ZDFheute, Deutschlandfunk, NDR, Bundesregierung, Deutsche Welle, SRF und Euronews. Bilder und Texte gehören den Quellen.":
-    "Sources: BBC News, Deutsche Welle, UN News, NPR, France 24, Euronews and Al Jazeera. Pictures and texts belong to the sources.",
+  "Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht kommerzieller Gebrauch), ZDFheute, Bundesregierung, Deutschlandfunk, NDR, WDR, FAZ, Frankfurter Rundschau, ZEIT, Süddeutsche Zeitung, SPIEGEL, Tagesspiegel, WELT, MDR, SWR, rbb24, SRF und Euronews. Bilder und Texte gehören den Quellen.":
+    "Sources: BBC News, UN News, France 24 and Euronews. Pictures and texts belong to the sources.",
   "API-Schlüssel und eigene Modelle verwaltest du hier:": "Manage API keys and your own models here:",
   "Modelle und Schlüssel": "Models and keys",
   "Füg hier deine API-Schlüssel ein. Danach wählst du das Modell unten im Chat.":
@@ -5146,7 +5147,7 @@ const EN = {
 "Zu viele falsche Passwörter. Warte eine Viertelstunde.": "Too many wrong passwords. Wait a quarter of an hour.",
 "Websuche, Denken, Strukturieren, Gegenprüfen": "Web search, thinking, structuring, cross-checking",
 "Was mit deinen Daten passiert, steht im": "What happens to your data? See",
-"Gerade antwortet dir Aquaticy Standard, ganz ohne Sprachmodell. Mit deinem eigenen API-Schlüssel kann ich dir zu allem frei antworten.": "Right now Aquaticy Standard is answering you, without a language model. With your own API key I can answer anything freely.",
+"Gerade antwortet dir Aquaticy ganz ohne Sprachmodell. Mit deinem eigenen API-Schlüssel kann ich dir zu allem frei antworten.": "Right now Aquaticy is answering you without a language model. With your own API key I can answer anything freely.",
 "Kein Problem. Ohne diese Angaben kann Aquaticy dein Konto aber nicht schützen. Du kannst das Fenster einfach schließen. Oder du gehst zurück und stimmst doch noch zu.": "No problem. Without this, though, Aquaticy can't protect your account. You can simply close the window. Or go back and agree after all.",
 "Kurz zur Sicherheit: Schieb den Regler ganz nach rechts. So weiß Aquaticy, dass du ein Mensch bist.": "Quick safety check: slide the control all the way to the right. That way Aquaticy knows you're human.",
 "Schön, dich wiederzusehen! Melde dich mit deinem Nutzernamen und Passwort an.": "Good to see you again! Sign in with your username and password.",
@@ -5472,6 +5473,7 @@ const EN = {
 "API-Schlüssel hinzufügen": "Add API key",
 "Hinweis schließen": "Close notice",
 "Ohne Sprachmodell und ohne Schlüssel": "Without a language model and without a key",
+"Ohne Sprachmodell: liest, sucht, recherchiert, schreibt Vorlagen": "Without a language model: reads, searches, researches, fills templates",
 "in der Modellauswahl.": "in the model picker.",
 "Sitzung": "session",
 "Woche": "week",
@@ -8499,7 +8501,7 @@ $("#key-banner-open").addEventListener("click", () => {
 $("#key-banner-x").addEventListener("click", () => { $("#key-banner").hidden = true; });
 
 
-// News 1.0.0: die neuesten Nachrichten ueber dem Chat (tagesschau, BBC World, DW). Titel und
+// News 1.0.0: die neuesten Nachrichten ueber dem Chat (feste offizielle Quellen). Titel und
 // Anriss kommen nur als Text in die Seite; Bilder und Links prueft der Server (nachrichten.py).
 let nurStandard = false;
 let newsDaten = [];
@@ -8585,19 +8587,8 @@ async function newsLaden({ immer = false } = {}){
 
 async function newsOeffnen(m){
   if (busy) return;
-  if (nurStandard){
-    // Aquaticy Standard antwortet ohne Sprachmodell und kann nicht zusammenfassen.
-    const weiter = await guardDialog({
-      head: m.quelle_name, title: m.titel,
-      text: (m.anriss ? m.anriss + "\n\n" : "")
-        + sp("Für eine Zusammenfassung brauchst du ein Modell mit API-Schlüssel.",
-             "For a summary you need a model with an API key."),
-      ok: sp("API-Schlüssel hinzufügen", "Add an API key"),
-      cancel: sp("Schließen", "Close"),
-    });
-    if (weiter) openModelSettings();
-    return;
-  }
+  // 1.1.0: Auch Aquaticy Standard und Max fassen zusammen (ohne Sprachmodell, aus dem Artikel);
+  // der Tipp schickt also immer die Frage -- mit oder ohne API-Schluessel.
   if (!document.body.classList.contains("start")) await neuerChat({ leiste: false });
   await ask(sp(`Fasse diese Nachricht kurz zusammen und nenne die Quelle: „${m.titel}“ `
                + `(${m.quelle_name}, ${m.link})`,

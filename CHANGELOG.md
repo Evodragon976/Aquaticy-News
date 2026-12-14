@@ -3,27 +3,51 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
-**Neu in 1.1.0:** Mehr Nachrichten aus mehr offiziellen Quellen, und nur noch ein Modus.
+**Neu in 1.1.0:** Mehr Nachrichten aus mehr offiziellen Quellen, eine feste Rangfolge, zwei
+Modelle ohne Sprachmodell (Standard schreibt, Max kann mehr) und nur noch ein Modus.
 
-- **15 offizielle Quellen statt 3.** Auf Deutsch: tagesschau, ZDFheute, Deutschlandfunk, NDR,
-  Bundesregierung, Deutsche Welle, SRF und Euronews. Auf Englisch: BBC World, Deutsche Welle,
-  UN News, NPR, France 24, Euronews und Al Jazeera. Auf der Startseite stehen bis zu 90
-  Meldungen, je Quelle bis zu 15. Alle Feeds wurden am 14.12.2026 live geprüft.
+- **Quellen:** Auf Deutsch tagesschau, ZDFheute, Bundesregierung, Deutschlandfunk, NDR, WDR,
+  FAZ, Frankfurter Rundschau, ZEIT, Süddeutsche Zeitung, SPIEGEL, Tagesspiegel, WELT, MDR, SWR,
+  rbb24, SRF und Euronews. Auf Englisch BBC World, UN News, France 24 und Euronews. **Al
+  Jazeera, NPR und Deutsche Welle sind ganz weg.** Der BR hat keinen öffentlichen RSS-Feed und
+  fehlt deshalb. Aufgenommen ist nur, was live geprüft ist (14.12.2026, ohne Weiterleitung).
+  Bis zu 90 Meldungen, je Quelle bis zu 15.
+- **Rangfolge** (`nachrichten.rangfolge`, fest berechnet, kein Modell): neuere Meldungen
+  zuerst. tagesschau, ZDFheute und Bundesregierung bekommen einen kleinen Vorsprung, die
+  Zeitungen und Rundfunkportale einen etwas kleineren. Schwere Lagen (Krieg, Angriff, Tote,
+  Erdbeben) stehen vor Leichtem (Olympia, Fußball, Promis). Gute Nachrichten (Heilmittel,
+  Durchbruch, Waffenruhe) rücken ebenfalls nach oben. Dasselbe Thema steht nie dreimal
+  hintereinander, und die Favoriten stehen nicht als Block oben. Nichts davon ist in der
+  Oberfläche sichtbar.
+- **Formate:** neben RSS auch Atom (WDR) und RSS 1.0/RDF (NDR, FR); Bilder auch aus dem HTML der
+  Beschreibung. Die Quellen laufen parallel, alle zusammen höchstens 15 Sekunden, jede höchstens
+  6. Was dann fehlt, kommt beim nächsten Abruf.
 - **Fehler behoben: Die tagesschau kam nie an.** Die Adresse `/api2u/news/` leitet mit 308 auf
-  `/api2u/news` weiter, und netguard folgt keiner Weiterleitung. Jetzt steht die Adresse ohne
-  Schrägstrich da.
-- **Bilder aus mehr Formaten:** auch aus dem HTML der Beschreibung (Deutschlandfunk, NDR, SRF)
-  und aus RSS 1.0/RDF (NDR). Weiter gilt: nur https und nur von den Hosts der Quelle.
-- **Zeitgrenze:** Alle Quellen zusammen höchstens 15 Sekunden, jede höchstens 6. Was dann noch
-  fehlt, kommt beim nächsten Abruf.
+  `/api2u/news` weiter, und netguard folgt keiner Weiterleitung. Jetzt steht sie ohne Schrägstrich.
+- **Aquaticy Standard schreibt Nachrichten** (`standard.py`, `schreiber.py`): „Was gibt es
+  Neues?“ liefert einen Überblick mit Einleitungssatz und Quellen, „Nachrichten zur Ukraine“
+  einen Themenüberblick mit „Kurz gesagt“. Ein Tipp auf eine Meldung fasst den Artikel
+  zusammen, auch ohne Schlüssel: Der Server liest die Seite (nur Hosts der festen Quellen, ohne
+  Weiterleitung) und wählt die tragenden Sätze aus. Lässt sich der Artikel nicht laden, steht der
+  Anriss da, mit dem Hinweis. Jeder Satz steht so im Text: Nichts wird erfunden.
+- **Neu: Aquaticy Max** (`max_antwort.py`, `aquaticy/max`): ebenfalls ohne Sprachmodell und ohne
+  Schlüssel, mit mehr Antwortmöglichkeiten. Es bearbeitet eingefügten Text (zusammenfassen,
+  kürzen, Stichpunkte, Schlüsselwörter), fasst jede öffentliche https-Seite zusammen (netguard
+  prüft jeden Schritt), recherchiert im Netz (Suche, bis zu drei Seiten, Kernsätze mit
+  Quellen), füllt Vorlagen für Brief und E-Mail (Kündigung, Bewerbung, Beschwerde, Einladung
+  und mehr) und vergleicht zwei Begriffe über Wikipedia. Alles andere beantwortet Standard.
+  **Max ist kein Sprachmodell** und sagt das auch: „Das kann ich nicht: frei schreiben,
+  übersetzen, programmieren, etwas erfinden.“ Weil kein Modell mitliest, kann Text aus dem Netz
+  keine Anweisung einschmuggeln: Er wird nur gezählt und zitiert.
 - **Nur noch der normale Modus.** Die Auswahl Normal, Pro und Code oben links ist weg. Der
   Server nimmt nur noch „normal“ an, auch wenn jemand „pro“ schickt (höchstens 12 Helfer).
-  Alte Code-Chats laufen als normale Chats weiter und stehen wieder in der Liste. `/max` und
-  die Rückfragen-Einstellung „Selbstständig“ gab es nur in Pro und Code; sie wirken nicht mehr.
-- **Konten bleiben** wie in 1.0.0.
+  Alte Code-Chats laufen als normale Chats weiter. `/max` und die Rückfragen-Einstellung
+  „Selbstständig“ gab es nur in Pro und Code; sie wirken nicht mehr. **Konten bleiben.**
 - **Tests:** angepasst, weil sich das Verhalten absichtlich ändert (Pro/Code, Quellenliste,
-  Chat-Arten). Neu: Formate der neuen Quellen und die Zeitgrenze in `tests/test_news_100.py`.
-  Der Rundgang prüft, dass ein Wunsch nach Pro normal läuft.
+  Chat-Arten, Modellliste mit Max, Tipp auf Karte ohne Schlüssel-Dialog). Neu:
+  `tests/test_news_110.py` (Schreiber, Standard-Nachrichten, Zusammenfassung, nur feste Hosts),
+  `tests/test_max_110.py` (Text, Seite, Recherche, Vorlagen, Vergleich, Ehrlichkeit, Verdrahtung)
+  und in `tests/test_news_100.py` Rangfolge, Atom, Zeitgrenze und „DW, NPR, Al Jazeera sind weg“.
 
 **Neu in 1.0.0:** Aus Aquaticy-Server wird **Aquaticy News**, mit eigenem Repo und neuer
 Zählung ab 1.0.0. Grundlage ist Aquaticy-Server 20.1.0.

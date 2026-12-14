@@ -1873,21 +1873,10 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         log.pruefe(mitte < 4, f"die Eingabe steht unten in der Mitte ({mitte:.1f} px daneben)")
         log.pruefe(pg.is_visible("#mic") and pg.is_visible("#btn-model")
                    and pg.is_visible("#send"), "in der Eingabe: Mikrofon, Modell und Senden")
-        # Nur Aquaticy Standard: Es kann nicht zusammenfassen. Ein Tipp zeigt den Anriss und
-        # fuehrt zu den Schluesseln.
+        # 1.1.0: Auch mit nur Aquaticy Standard fuehrt der Tipp zur Zusammenfassung -- die Frage
+        # geht raus, kein Schluessel-Dialog.
         pg.evaluate("nurStandard = true")
         vorher = len(agent.gesehen)
-        pg.click("#news-list .news-card >> nth=0")
-        pg.wait_for_selector("#guardbox.open", state="visible")
-        log.pruefe("Anriss der Meldung 1." in pg.inner_text("#guardbox")
-                   and len(agent.gesehen) == vorher,
-                   "nur mit Standard: der Anriss, keine Frage an das Modell")
-        pg.click("#guard-ok")
-        pg.wait_for_selector("#modelbox.open", state="visible")
-        log.pruefe(pg.is_visible("#model-keys"), "und der Knopf führt zu den Schlüsseln")
-        pg.click("#model-close")
-        pg.wait_for_selector("#modelbox", state="hidden")
-        pg.evaluate("nurStandard = false")
         pg.click("#news-list .news-card >> nth=1")
         pg.wait_for_selector(".msg.bot .bubble", state="visible")
         pg.wait_for_timeout(500)

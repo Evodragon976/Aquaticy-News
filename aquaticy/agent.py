@@ -2929,15 +2929,15 @@ class Agent:
 
     def _standard_model(self) -> bool:
         """Antwortet gerade Aquaticy Standard -- ohne Sprachmodell (16.0.0, Aquaticy-Test)?"""
-        from aquaticy.config import STANDARD_MODEL_ID
+        from aquaticy.config import OHNE_MODELL_IDS
 
-        if str(getattr(self.settings, "model", "") or "").strip() != STANDARD_MODEL_ID:
+        if str(getattr(self.settings, "model", "") or "").strip() not in OHNE_MODELL_IDS:
             return False
         if clean_mode(self.mode) in ("code", "pro"):
             # Pro und Code nehmen das staerkste erreichbare Modell. Nur wenn es keines gibt,
             # antwortet auch dort Aquaticy Standard -- statt eines Fehlers.
             staerkstes = self._strongest_model()
-            return not staerkstes or staerkstes == STANDARD_MODEL_ID
+            return not staerkstes or staerkstes in OHNE_MODELL_IDS
         return True
 
     def _standard_quanten(self, question: str, stream: bool) -> AgentResult | None:
@@ -2984,6 +2984,13 @@ class Agent:
                         if treffer:
                             wohnort = treffer[1]
         gemerkt = list(getattr(self, "_gemerkt", []) or [])
+        from aquaticy.config import MAX_MODEL_ID
+
+        if str(getattr(self.settings, "model", "") or "").strip() == MAX_MODEL_ID:
+            from aquaticy import max_antwort
+
+            return max_antwort.antwort(question, self.messages, secure=self.secure_pro,
+                                       wohnort=wohnort, gemerkt=gemerkt)
         return standard.antwort(question, self.messages, secure=self.secure_pro,
                                 wohnort=wohnort, gemerkt=gemerkt)
 

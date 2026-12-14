@@ -78,12 +78,19 @@ Land und Jahr.
 Die Modellauswahl zeigt das aktive Modell. Für externe Anbieter gelten zusätzlich deren
 eigene Datenschutzhinweise.</p>
 <p><strong>Nachrichten (Aquaticy News):</strong> Der Server holt die Meldungen von festen
-Adressen der Quellen (tagesschau, ZDFheute, Deutschlandfunk, NDR, Bundesregierung, Deutsche
-Welle, SRF, Euronews, BBC, UN News, NPR, France 24, Al Jazeera). Dabei schickt er nichts über
+Adressen der Quellen (tagesschau, ZDFheute, Bundesregierung, Deutschlandfunk, NDR, WDR, FAZ,
+Frankfurter Rundschau, ZEIT, Süddeutsche Zeitung, SPIEGEL, Tagesspiegel, WELT, MDR, SWR, rbb24,
+SRF, Euronews, BBC, UN News, France 24). Dabei schickt er nichts über
 dich mit. Die Bilder der Meldungen lädt dein Browser direkt von den Servern der Quellen, ohne
 Referrer. Diese Server sehen dabei deine IP-Adresse und deinen Browser, wie bei jedem Besuch
-einer Seite. Tippst du auf eine Meldung, liest Aquaticy den Artikel auf der Seite der Quelle und
-schickt Titel, Adresse und Text an das gewählte Modell.</p>
+einer Seite. Tippst du auf eine Meldung, liest Aquaticy den Artikel auf der Seite der Quelle. Mit
+einem Sprachmodell geht Titel, Adresse und Text an dieses Modell. Bei Aquaticy Standard und
+Max bleibt der Text auf dem Server: Dort wählt ein fester Ablauf die wichtigsten Sätze aus.</p>
+<p><strong>Aquaticy Max:</strong> Max arbeitet ohne Sprachmodell. Auf Wunsch liest es eine
+öffentliche Webseite, die du nennst, oder sucht im Netz („Recherchiere …“). Dann geht dein
+Suchbegriff an eine Suchmaschine, und der Server lädt bis zu drei Seiten aus den Treffern. Max
+liest nur öffentliche https-Adressen, nie Adressen in deinem Heimnetz. Eingefügte Texte
+verlassen den Server nicht.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren
 Hersteller (Chrome: Google, Edge: Microsoft, Safari: Apple); kann der Browser es auf dem

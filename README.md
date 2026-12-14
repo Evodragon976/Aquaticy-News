@@ -4,24 +4,28 @@
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
 mich?“ oder „Wie ist es dazu gekommen?“.
 
-- **Nachrichten:** auf Deutsch von tagesschau, ZDFheute, Deutschlandfunk, NDR,
-  Bundesregierung, Deutsche Welle, SRF und Euronews. Auf Englisch von BBC World, Deutsche Welle,
-  UN News, NPR, France 24, Euronews und Al Jazeera. Die Seite holt sie alle zehn Minuten neu.
+- **Nachrichten:** auf Deutsch von tagesschau, ZDFheute, Bundesregierung, Deutschlandfunk, NDR,
+  WDR, FAZ, Frankfurter Rundschau, ZEIT, Süddeutsche Zeitung, SPIEGEL, Tagesspiegel, WELT, MDR,
+  SWR, rbb24, SRF und Euronews. Auf Englisch von BBC World, UN News, France 24 und Euronews. Die
+  Seite holt sie alle zehn Minuten neu. Die wichtigsten Meldungen stehen vorn: Schweres wie ein
+  Krieg vor Sport, dazu gute Nachrichten wie ein neues Heilmittel. Dasselbe Thema steht nicht
+  mehrmals hintereinander.
 - **Ein Modus:** Seit 1.1.0 gibt es nur noch den normalen Modus. Pro und Code sind weg.
 - **Chat unten in der Mitte:** Eingabe mit 🎤 Mikrofon, Modellauswahl und Senden. Er ist
   immer da, auch über den Nachrichten.
 - **Keine Einstellungen mehr:** Es gibt nur noch **Design** und dein **Konto**. API-Schlüssel
   trägst du in der Modellauswahl ein, unter **Modelle und Schlüssel**. Dort verwaltest du auch
   deine Modelle.
-- **Ohne Schlüssel** antwortet **Aquaticy Standard**. Es fasst nicht selbst zusammen und zeigt
-  dir dann den Anriss der Meldung.
+- **Ohne Schlüssel** antworten **Aquaticy Standard** und **Aquaticy Max**, beide ohne
+  Sprachmodell. Sie lesen den Artikel und wählen die wichtigsten Sätze aus. Frei formulieren
+  können sie nicht.
 
 Aquaticy News ist aus Aquaticy-Server 20.1.0 entstanden und beginnt neu bei 1.0.0. Im Terminal
 (`aquaticy`) recherchiert es weiter wie bisher.
 
 > **Nutzung der tagesschau-Meldungen:** Die tagesschau erlaubt ihre Inhalte nur für den
 > privaten, nicht kommerziellen Gebrauch. Betreibst du Aquaticy News für andere oder mit
-> Werbung, prüfe die Bedingungen jeder Quelle (auch BBC und NPR haben eigene) und nimm
+> Werbung, prüfe die Bedingungen jeder Quelle (auch BBC, FAZ, SPIEGEL & Co. haben eigene) und nimm
 > Quellen bei Bedarf aus `aquaticy/nachrichten.py` heraus. Jede Meldung verlinkt auf die Seite
 > ihrer Quelle. Die Bilder lädt dein Browser direkt von den Servern der Quellen; die sehen
 > dabei deine IP-Adresse.
@@ -61,7 +65,7 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 
 ## Was Aquaticy kann
 
-**Nachrichten** (seit 1.0.0, seit 1.1.0 aus 15 offiziellen Quellen)
+**Nachrichten** (seit 1.0.0, seit 1.1.0 aus 21 offiziellen Quellen)
 - Die Startseite zeigt die neuesten Meldungen der Quellen oben (bis zu 90), mit
   Bild, Quelle und Uhrzeit.
 - Ein Tipp auf eine Meldung startet einen Chat. Aquaticy liest den Artikel und fasst ihn
@@ -301,7 +305,11 @@ heraus. Solange der Vercel-Login als Schutz an ist (*Settings → Deployment Pro
 nur Mitglieder deines Vercel-Teams auf die Seite.
 
 **Modelle.** Voreingestellt ist **Aquaticy Standard**: Es antwortet ohne Sprachmodell und ohne
-Schlüssel. Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
+Schlüssel, rechnet, nennt Wetter, Datum und Wikipedia und schreibt dir die Nachrichten.
+**Aquaticy Max** (seit 1.1.0) kann mehr, ebenfalls ohne Sprachmodell und ohne Schlüssel: Es
+fasst eingefügten Text oder eine Webseite zusammen, recherchiert im Netz (bis zu drei Seiten,
+mit Quellen), füllt Vorlagen für Briefe und E-Mails und vergleicht zwei Begriffe. Es wählt Sätze
+aus und füllt Vorlagen, es schreibt nicht frei und erfindet nichts. Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
 von Mistral oder NVIDIA NIM, zum Beispiel Gemma 4 (`nvidia_nim/google/gemma-4-31b-it`). NVIDIA
 bietet Gemma 4 mit 2 Milliarden Parametern (E2B) nicht als Online-Dienst an. Das kleinste Gemma
 dort ist `nvidia_nim/google/gemma-3n-e2b-it`.
@@ -442,8 +450,8 @@ Beim Start stehen alle Adressen im Terminal.
 
 **Start (seit 1.0.0).** Oben stehen die neuesten Nachrichten mit Bild. Ein Tipp auf eine
 Meldung öffnet einen Chat, und Aquaticy fasst sie zusammen. Im Chat bleiben die Meldungen als
-schmale Leiste oben stehen. Ohne Schlüssel (nur Aquaticy Standard) zeigt ein Tipp den Anriss
-und führt dich zu den Schlüsseln.
+schmale Leiste oben stehen. Ohne Schlüssel (Aquaticy Standard oder Max) fasst ein Tipp den
+Artikel zusammen: Der Server liest die Seite der Quelle und wählt die wichtigsten Sätze.
 
 **Chat.** Links unter dem Logo die letzten Chats (durchsuchbar). Unten in der Mitte die Eingabe: die Modellauswahl, 🎤 Mikrofon und Senden. Während einer Recherche kannst du in einen anderen Chat wechseln. Die
 Recherche läuft weiter. Auf dem Handy liegt die Seitenleiste hinter ☰, Fenster füllen den
@@ -481,7 +489,7 @@ zeigt, was darin passiert ist. Fehler und Sperren bleiben sichtbar. „↻ Erneu
 die Frage noch einmal.
 
 **Modellauswahl** (gleich nach 📎 Anhängen):
-- **Modelle:** Aquaticy Standard (ohne Sprachmodell), Mistral, NVIDIA NIM und lokale Modelle.
+- **Modelle:** Aquaticy Standard und Max (ohne Sprachmodell), Mistral, NVIDIA NIM und lokale Modelle.
   Es steht nur da, was wirklich antwortet: ein Cloud-Modell nur mit
   Schlüssel, ein lokales nur, wenn es in Ollama installiert ist. Die Liste fragt Ollama bei jedem
   Öffnen neu; `aquaticy web` zeigt beim Start, welche Modelle Ollama hat, und startet Ollama,
