@@ -4,11 +4,10 @@ Diese Datei richtet sich an Agenten (Claude Code, Codex & Co.) und an Menschen,
 die an Aquaticy arbeiten. Sie sagt, wie man prüft, wo was liegt und was nie
 geändert werden darf.
 
-**Seit 19.2.4** liegt Aquaticy-Server im Ordner `server/` des Repos Aquaticy-Ai (vorher ein
-eigenes Repo). Alle Befehle hier laufen in `server/`, mit einer eigenen Umgebung (beide Pakete
-heißen `aquaticy`). Neue Fassungen der normalen Ausgabe im Hauptordner betreffen den Server
-nur, wenn sie hier ausdrücklich nachgezogen werden. Der Workflow liegt im Hauptordner
-(`.github/workflows/security.yml`, Job `server`).
+**Aquaticy News** (seit 1.0.0) hat ein eigenes Repo: `Evodragon976/Aquaticy-News`. Es ist aus
+Aquaticy-Server 20.1.0 entstanden (vorher `server/` im Repo Aquaticy-Ai) und zählt neu ab
+1.0.0. Alle Befehle laufen im Hauptordner. Das Paket heißt weiter `aquaticy`: eine eigene
+Umgebung (venv), nie mit Aquaticy-Ai mischen. Der Workflow ist `.github/workflows/security.yml`.
 
 ## Prüfen: ein Befehl
 
@@ -49,6 +48,13 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
     `subagents.py`/`master.py` parallele Recherche, `ownservices.py` erkennt Fragen an
     Mails und Kalender (dann ohne Websuche), `standard.py` Aquaticy Standard (ohne Modell).
   - `web.py` Server und API, `webui.html` die ganze Oberfläche (HTML, CSS, JS).
+  - `nachrichten.py` (seit 1.0.0) holt die Meldungen für `/api/news`: nur feste Adressen
+    (tagesschau, BBC World, DW), über netguard, RSS nur mit defusedxml. Links und Bilder nur
+    per https und nur von den Hosts der Quelle. Kein Thread, 10 Minuten Cache.
+  - Oberfläche seit 1.0.0: Nachrichten über dem Chat, Eingabe unten in der Mitte. Nur noch
+    Design und Konto (mit Nutzung und Speicher). API-Schlüssel stehen im Fenster „Modelle und
+    Schlüssel“ der Modellauswahl. Keine neuen Einstellungen in die Oberfläche bringen, ohne
+    dass der Nutzer es will.
   - `cli.py` Kommandozeile, `config.py` Einstellungen.
   - `quanten.py` Quantenrechnen ganz lokal (Qiskit, wenn installiert, sonst eingebauter
     Simulator; nie ein Konto). `aead.py` ruhende Daten mit AES-256-GCM.

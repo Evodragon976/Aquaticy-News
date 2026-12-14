@@ -236,5 +236,5 @@ def ensure_room(data_dir: Path | str, incoming: int = 0) -> None:
     if not has_room(data_dir, incoming):
         raise StorageFull(
             f"Dein Speicher ist voll ({MAX_BYTES // 1_000_000} MB). Lösche alte Chats, "
-            "Notizen oder hochgeladene Dateien in den Einstellungen unter Speicher."
+            "Notizen oder hochgeladene Dateien unter Konto → Speicher."
         )

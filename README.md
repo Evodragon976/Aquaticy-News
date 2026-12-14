@@ -1,35 +1,32 @@
-# Aquaticy AI 20.1.0 Server
+# Aquaticy News 1.0.0
 
-**Aquaticy** recherchiert für dich. Du fragst, Aquaticy sucht im Web, liest die passenden
-Seiten und fasst zusammen. Zu jeder Angabe steht die Quelle. Es läuft im Terminal, im Browser,
-auf dem Handy und auf Vercel.
+**Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
+Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
+mich?“ oder „Wie ist es dazu gekommen?“.
 
-```
-$ aquaticy
+- **Nachrichten:** tagesschau, BBC World und Deutsche Welle. Die Seite holt sie alle zehn
+  Minuten neu.
+- **Chat unten in der Mitte:** Eingabe mit 🎤 Mikrofon, Modellauswahl und Senden. Er ist
+  immer da, auch über den Nachrichten.
+- **Keine Einstellungen mehr:** Es gibt nur noch **Design** und dein **Konto**. API-Schlüssel
+  trägst du in der Modellauswahl ein, unter **Modelle und Schlüssel**. Dort verwaltest du auch
+  deine Modelle.
+- **Ohne Schlüssel** antwortet **Aquaticy Standard**. Es fasst nicht selbst zusammen und zeigt
+  dir dann den Anriss der Meldung.
 
-> Finde mir gute Cafés in Mönchengladbach mit WLAN
+Aquaticy News ist aus Aquaticy-Server 20.1.0 entstanden und beginnt neu bei 1.0.0. Im Terminal
+(`aquaticy`) recherchiert es weiter wie bisher.
 
-  [Suche] cafés mönchengladbach
-  [Suche] café mönchengladbach wlan arbeiten
-  [Lese]  4 Seiten...
-
-  Ich habe 6 Cafés gefunden, die passen:
-
-  1. Café Nordwand — Hindenburgstr. 12
-     WLAN steht auf der Website, Steckdosen an den Fensterplätzen.
-     Quelle: die Seite des Cafés
-  ...
-
-> davon nur die, die sonntags offen haben
-```
-
-> **Cloudflare-Fassung:** Dieses Repo läuft auch als Cloudflare Worker – ohne Server,
-> ohne Datenbank und ohne Setup. Repo im Cloudflare-Dashboard verbinden oder
-> `npx wrangler deploy` ausführen, fertig. Mehr in [`worker/README.md`](worker/README.md).
+> **Nutzung der tagesschau-Meldungen:** Die tagesschau erlaubt ihre Inhalte nur für den
+> privaten, nicht kommerziellen Gebrauch. Betreibst du Aquaticy News für andere oder mit
+> Werbung, nimm die tagesschau aus `aquaticy/nachrichten.py` heraus. BBC und DW verlinken
+> immer auf ihre eigene Seite.
 >
-> [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Evodragon976/Aquaticy-Ai/tree/Aquaticy-ai/server)
+> **Cloudflare-Fassung:** Den Worker (`worker/`) gibt es weiterhin, aber ohne Nachrichten.
+> Mehr in [`worker/README.md`](worker/README.md).
 >
-> **Vercel-Fassung:** Auf Vercel läuft hier die ganze Oberfläche, siehe [Vercel](#vercel).
+> **Vercel-Fassung:** Auf Vercel läuft die ganze Oberfläche mit Nachrichten, siehe
+> [Vercel](#vercel).
 
 ---
 
@@ -60,6 +57,13 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 
 ## Was Aquaticy kann
 
+**Nachrichten** (seit 1.0.0)
+- Die Startseite zeigt die neuesten Meldungen von tagesschau, BBC World und Deutsche Welle, mit
+  Bild, Quelle und Uhrzeit.
+- Ein Tipp auf eine Meldung startet einen Chat. Aquaticy liest den Artikel und fasst ihn
+  zusammen. Danach kannst du nachfragen.
+- Im Chat stehen die Meldungen als schmale Leiste über dem Gespräch.
+
 **Recherche**
 - Sucht im Web, liest die Seiten und nennt zu jeder Angabe die Quelle.
 - Versteht Nachfragen wie „nur die mit 4+ Sternen“.
@@ -84,6 +88,8 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 
 **Oberfläche**
 - Terminal, Browser und Handy, jeweils passend aufgebaut.
+- Seit 1.0.0 nur noch **Design** und **Konto** (mit Nutzung und Speicher). Schlüssel und
+  Modelle findest du in der Modellauswahl.
 - **Design:** Hell, Dunkel oder wie das System. Standard (grün), Schlicht oder eigene Farben.
   Auto-Scroll beim Schreiben an oder aus.
 - **Spracheingabe:** 🎤 neben dem Senden-Knopf. Sprechen, und das Gesagte geht als Frage los.
@@ -91,11 +97,13 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 - Chats durchsuchen, umbenennen und exportieren (HTML, Markdown, CSV).
 
 **Extras**
-- **Add-ons:** **NVIDIA NIM** und **Mistral** (die einzigen Modelle mit API-Schlüssel), GitHub,
-  Wetter, RSS-Feeds, Tagesschau, Wikipedia, Währungsrechner, Feiertage. Dazu die Plugins **Code-Review** und **Security-Review**. Die Dienste
-  und Plugins haben im Chat einen Befehl: `/code-review`, `/github`, `/wetter` …
+- **Schlüssel:** **NVIDIA NIM** und **Mistral** (die einzigen Modelle mit API-Schlüssel)
+  trägst du in der Modellauswahl ein. Die übrigen Add-ons (GitHub, Wetter, RSS-Feeds,
+  Wikipedia …) haben in der Weboberfläche seit 1.0.0 kein eigenes Fenster mehr. Im Chat
+  bleiben ihre Befehle wie `/wetter` erhalten.
 - **Speicher:** merkt sich, was länger gilt. Verschlüsselt und jederzeit einsehbar.
 - **Gmail und Kalender:** lesen, Termine anlegen, Entwürfe schreiben. Verschickt wird nichts.
+  Seit 1.0.0 verbindest du sie nicht mehr in der Weboberfläche.
 - **Eigene Dienste zuerst:** Fragst du nach deinen Mails oder Terminen, sieht Aquaticy dort nach und sucht nicht im Internet. Ist der Dienst nicht
   verbunden, sagt es dir, wo du ihn verbindest.
 - **KI-Bilder** und **automatische Modellwahl**.
@@ -114,14 +122,13 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 
 ## Quickstart
 
-Aquaticy-Server liegt seit 19.2.4 im Ordner `server/` des Repos
-[Aquaticy-Ai](https://github.com/Evodragon976/Aquaticy-Ai). Das Skript lädt nur diesen Ordner
-und installiert nur den Server – die normale Ausgabe bleibt draußen.
+Aquaticy News hat ein eigenes Repo:
+[Aquaticy-News](https://github.com/Evodragon976/Aquaticy-News).
 
 ```bash
-# 1. Installieren (nach ~/Aquaticy-Server)
-curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-Ai/Aquaticy-ai/install-server.sh | sh
-aquaticy --version            # 20.1.0 Server
+# 1. Installieren (nach ~/Aquaticy-News)
+curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
+aquaticy --version            # 1.0.0
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup
@@ -148,7 +155,7 @@ aquaticy web
 | Was | Woher | Pflicht? |
 |---|---|---|
 | Ollama | Vorhandene Installation verwenden, sonst installieren; laufende Dienste bleiben unverändert | für lokale Modelle; Cloudbetrieb mit `--no-ollama` |
-| KI-Anbieter | Mistral oder NVIDIA NIM (den Schlüssel verknüpfst du danach in der Weboberfläche unter Add-ons) · oder lokal mit [Ollama](https://ollama.com), ohne Schlüssel | ja |
+| KI-Anbieter | Mistral oder NVIDIA NIM (den Schlüssel trägst du danach in der Weboberfläche unter Modellauswahl → Modelle und Schlüssel ein) · oder lokal mit [Ollama](https://ollama.com), ohne Schlüssel | ja |
 | Suchmaschine | nichts – die offene Suche braucht keinen Schlüssel | nein |
 
 Aquaticy testet alles, bevor es speichert. Die Einstellungen liegen in
@@ -170,15 +177,12 @@ aquaticy "welche Bahnstrecken in NRW sind gerade gesperrt?"
 **Aktualisieren:** Führ das Skript einfach noch einmal aus. Es holt den neuen Stand und
 installiert ihn.
 
-Hast du noch einen Klon des alten Repos `Aquaticy-Server`? Dann benenne den Ordner um oder
-gib dem Skript einen anderen Ordner: `sh install-server.sh ~/Aquaticy-Server-neu`. Den alten
-Ordner fasst das Skript nicht an.
+Hast du noch einen Klon unter `~/Aquaticy-Server`? Den fasst das Skript nicht an. Aquaticy
+News kommt nach `~/Aquaticy-News`; einen anderen Ordner gibst du so an:
+`sh install.sh ~/mein-ordner`.
 
-Aquaticy und Aquaticy-Server heißen beide `aquaticy`. Auf einem Rechner ist immer nur eine
-Ausgabe installiert – die zuletzt installierte gilt. Den
-[ZIP-Download](https://github.com/Evodragon976/Aquaticy-Ai/archive/refs/heads/Aquaticy-ai.zip)
-kann GitHub nicht teilen: Er enthält beide. Installiere daraus nur den Ordner `server/`
-(`cd server && uv tool install --force --reinstall .`).
+Aquaticy, Aquaticy-Server und Aquaticy News heißen alle `aquaticy`. Auf einem Rechner ist
+immer nur eine Ausgabe installiert – die zuletzt installierte gilt.
 
 ---
 
@@ -195,15 +199,15 @@ uv run aquaticy
 
 ### macOS (MacBook, iMac, Mac mini)
 
-Aquaticy-Server läuft auf Macs mit Apple-Chip (M1 und neuer) und mit Intel-Chip.
+Aquaticy News läuft auf Macs mit Apple-Chip (M1 und neuer) und mit Intel-Chip.
 
 ```bash
 # 1. Einmalig: die Xcode-Werkzeuge (bringen git mit) und uv
 xcode-select --install
 brew install uv     # ohne Homebrew: curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 2. Aquaticy-Server installieren und einrichten
-curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-Ai/Aquaticy-ai/install-server.sh | sh
+# 2. Aquaticy News installieren und einrichten
+curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
 aquaticy setup
 ```
 
@@ -212,8 +216,6 @@ aquaticy setup
 - **Lokale Modelle:** `aquaticy setup` richtet Ollama mit Homebrew ein. Es rechnet auf dem
   Grafikchip (Metal).
 - **Sprache:** `aquaticy voice` installiert ffmpeg und espeak-ng mit Homebrew.
-- Ein Workflow (`.github/workflows/macos.yml` im Hauptordner) installiert und startet den Server
-  bei jedem Push auf einem echten Mac.
 
 ### Windows (PowerShell)
 
@@ -221,8 +223,8 @@ aquaticy setup
 # uv installieren, falls es fehlt
 powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
-# lädt nur server/ nach ~\Aquaticy-Server und installiert den Server
-irm https://raw.githubusercontent.com/Evodragon976/Aquaticy-Ai/Aquaticy-ai/install-server.ps1 | iex
+# lädt Aquaticy News nach ~\Aquaticy-News und installiert es
+irm https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.ps1 | iex
 # danach PowerShell neu öffnen
 
 aquaticy install-model      # holt Ollama per winget und lädt die Modelle
@@ -273,7 +275,7 @@ kleineres Modell an. Von Hand: `ollama ps`, `ollama stop <modell>`.
 
 ### Vercel
 
-In diesem Repo (Aquaticy-Server) läuft auf Vercel **die ganze Oberfläche**: Anmeldung, Chats,
+In diesem Repo läuft auf Vercel **die ganze Oberfläche**: Nachrichten, Anmeldung, Chats,
 Pro und Code, Gedächtnis, Notizen und die Modellwahl (`aquaticy/vercel.py`, eingetragen in
 `pyproject.toml` unter `[tool.vercel]`). Es gelten dieselben Sicherheitsregeln wie in der App.
 
@@ -289,15 +291,15 @@ bist du. **Jedes weitere bekommt Pro**, ohne Token-Grenze. Was in der App aus Si
 an Ultra hängt, bleibt bei dir: die Rechts-Leitplanken abschalten, eigene Adressen für Modell
 oder Suche, und nie vom Missbrauchsschutz gesperrt werden. Leg dein Konto also als Erstes an.
 
-**Schlüssel nur im eigenen Konto.** Jedes Konto trägt seinen API-Schlüssel selbst ein: unter
-*Add-ons → NVIDIA NIM* oder *Mistral*. Dort führt ein Link direkt zur Seite des Anbieters, auf
+**Schlüssel nur im eigenen Konto.** Jedes Konto trägt seinen API-Schlüssel selbst ein: in der
+Modellauswahl unter *Modelle und Schlüssel → NVIDIA NIM* oder *Mistral*. Dort führt ein Link direkt zur Seite des Anbieters, auf
 der du den Schlüssel bekommst. Der Schlüssel liegt verschlüsselt nur in deinem Konto. Andere
 Konten sehen und nutzen ihn nicht. Schlüssel, die bei Vercel stehen, nimmt Aquaticy beim Start
 heraus. Solange der Vercel-Login als Schutz an ist (*Settings → Deployment Protection*), kommen
 nur Mitglieder deines Vercel-Teams auf die Seite.
 
 **Modelle.** Voreingestellt ist **Aquaticy Standard**: Es antwortet ohne Sprachmodell und ohne
-Schlüssel. Mit eigenem Schlüssel wählst du unter *Modelle und Verbindungen → Modell* jedes Modell
+Schlüssel. Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
 von Mistral oder NVIDIA NIM, zum Beispiel Gemma 4 (`nvidia_nim/google/gemma-4-31b-it`). NVIDIA
 bietet Gemma 4 mit 2 Milliarden Parametern (E2B) nicht als Online-Dienst an. Das kleinste Gemma
 dort ist `nvidia_nim/google/gemma-3n-e2b-it`.
@@ -437,9 +439,13 @@ Heimnetz und für Tailscale.
 
 Beim Start stehen alle Adressen im Terminal.
 
+**Start (seit 1.0.0).** Oben stehen die neuesten Nachrichten mit Bild. Ein Tipp auf eine
+Meldung öffnet einen Chat, und Aquaticy fasst sie zusammen. Im Chat bleiben die Meldungen als
+schmale Leiste oben stehen. Ohne Schlüssel (nur Aquaticy Standard) zeigt ein Tipp den Anriss
+und führt dich zu den Schlüsseln.
+
 **Chat.** Links unter dem Logo Normal, Pro und Code, darunter die letzten Chats
-(durchsuchbar). In der Mitte das Gespräch, unten die Eingabe: 📎 Anhängen, die Modellauswahl,
-🎤 Mikrofon und Senden. Während einer Recherche kannst du in einen anderen Chat wechseln. Die
+(durchsuchbar). Unten in der Mitte die Eingabe: die Modellauswahl, 🎤 Mikrofon und Senden. Während einer Recherche kannst du in einen anderen Chat wechseln. Die
 Recherche läuft weiter. Auf dem Handy liegt die Seitenleiste hinter ☰, Fenster füllen den
 ganzen Bildschirm.
 
@@ -495,19 +501,17 @@ die Frage noch einmal.
   der tatsächliche Speicherbedarf ist dann unbekannt. Der Expertenwert `0` überlässt das
   Fenster weiterhin Ollama und unterliegt dieser Begrenzung nicht. Die Auswahl zeigt das
   ausdrücklich als „Ollama-Standard“. Modellgewichte kommen zum Kontextspeicher hinzu.
-- **Modelle und Verbindungen:** Die Modellauswahl gibt es ausschließlich im Chat. Über den
-  gleichnamigen Knopf im Modellmenü richtest du Haupt-, Vision-, Helfer- und Code-Modell
-  sowie die eigene Modelladresse ein. Anbieter-Schlüssel bleiben im jeweiligen Add-on.
+- **Modelle und Schlüssel** (seit 1.0.0): Über diesen Knopf im Modellmenü trägst du deine
+  API-Schlüssel für Mistral und NVIDIA NIM ein. Dort richtest du auch Haupt-, Vision-, Helfer-
+  und Code-Modell sowie die eigene Modelladresse ein.
 - **⚡ Aufwand:** Denktiefe Low, Medium oder High und die Zahl der Helfer (Normal und Code
   1–12, Pro 1–50).
-- **⚙ Weitere Einstellungen:** Websuche, Denken, Strukturieren, Gegenprüfen.
+- **Suche und Denken:** Websuche, Denken, Strukturieren, Gegenprüfen.
 
-**Einstellungen** speichern sich selbst. Schalter sofort, Textfelder beim Verlassen. Was nur
-Ultra darf, trägt ein 🔒.
-- **Konto:** Name, E-Mail, Kontotyp, Nutzung, Abmelden. **Sicherheit** mit deinen Geräten,
-  Passwort ändern, überall sonst abmelden. **Daten und Konto löschen**.
-- Dazu: Speicher, Nutzung, Gmail & Kalender, Secure Pro, Suche, Ort & Sprache,
-  **Dev settings** (Ultra).
+**Konto** (seit 1.0.0 statt der Einstellungen): Name, E-Mail, Kontotyp, Abmelden.
+**Sicherheit** mit deinen Geräten, Passwort ändern, überall sonst abmelden. **Daten und Konto
+löschen**. Dazu **Nutzung** und **Speicher**. Alle anderen Einstellungen gibt es in der
+Weboberfläche nicht mehr.
 
 **Auf dem Handy** wird die Kopfzeile nach dem Senden mit einer kurzen Animation kompakter.
 „Infos“ klappt Ortsfilter und Chat-Status wieder auf. Seitenleiste, Einstellungen und neuer
@@ -554,7 +558,7 @@ eigene Chats, Einstellungen, Speicher und Schlüssel.
 Knopf für Gäste. Ein Gast braucht keine E-Mail und kein Passwort. Er stimmt aber dem Datenschutz und
 den Nutzungsbedingungen zu. Alles gilt nur in diesem Tab: Schließt du ihn, löscht Aquaticy das
 Gastkonto samt Chats und Einstellungen nach wenigen Minuten. Nach 12 Stunden endet jeder Gastzugang.
-Unter *Einstellungen → Konto* steht für Gäste nur „Anmelden“. Gäste nutzen das Kontingent von
+Unter *Konto* steht für Gäste nur „Anmelden“. Gäste nutzen das Kontingent von
 „Normal“. Es hängt an der Adresse, damit ein neuer Tab nicht bei null anfängt. Pro Adresse gibt es
 höchstens 3 Gäste gleichzeitig. Passwort, Google und Löschen gibt es für Gäste nicht, auch keine
 Bestätigung in zwei Schritten. Im Einzelkonto gibt es keinen Gastzugang.
@@ -590,7 +594,7 @@ Schlägt Installation oder Start fehl, meldet Setup den Fehler und lädt kein Mo
 `AQUATICY_ULTRA_CODE`.
 
 **Nutzung.** Die Sitzung beginnt mit deiner ersten Nachricht und dauert fünf Stunden. Die Woche
-beginnt zur Uhrzeit deiner Kontoerstellung. Beides steht in Prozent unter *Einstellungen →
+beginnt zur Uhrzeit deiner Kontoerstellung. Beides steht in Prozent unter *Konto →
 Nutzung*. Gezählt wird auf dem Server. Wer Chats löscht, löscht nicht seinen Verbrauch.
 Anfragen mit **eigenen Schlüsseln** zählen nicht.
 
@@ -647,7 +651,7 @@ groß. Läuft der Server bei dir, nimmt Aquaticy Qiskit, sobald du es installier
 
 ## Bestätigung in zwei Schritten
 
-*Einstellungen → Konto → Bestätigung in zwei Schritten.* Ist sie an, reicht das Passwort allein
+*Konto → Bestätigung in zwei Schritten.* Ist sie an, reicht das Passwort allein
 nicht mehr. Nach dem Passwort schickt Aquaticy einen Code mit 6 Ziffern an die E-Mail-Adresse
 des Kontos. Erst mit dem Code bist du angemeldet. Ein falscher Code lässt dich nicht hinein,
 und an deine Adresse geht eine Sicherheitswarnung.
@@ -697,30 +701,33 @@ geht. Aquaticy schaltet den Schritt nie still ab. Nur du als Betreiber kannst ih
 
 ## Add-ons
 
-*Im Chat unter Modelle und Verbindungen → Add-ons oder unter Einstellungen → Add-ons.* Jedes Add-on lässt sich
-installieren, an- und ausschalten und entfernen. Anbieter und Schlüssel verwaltest du im jeweiligen Add-on. Anmelden musst du dich selbst –
-Aquaticy kennt keine Passwörter. Unter **Rechte** stellst du ein, was Aquaticy damit darf.
+*Seit 1.0.0 hat die Weboberfläche kein Add-on-Fenster mehr.* Die Schlüssel für NVIDIA NIM und
+Mistral trägst du in der Modellauswahl unter **Modelle und Schlüssel** ein. Die übrigen Add-ons
+bleiben im Server; was schon eingeschaltet war, bleibt an. Anmelden musst du dich selbst –
+Aquaticy kennt keine Passwörter.
 
 ### KI-Modelle: NVIDIA NIM und Mistral
 
-Die beiden stehen ganz oben unter Add-ons. Sie sind der **einzige Ort** in Aquaticy, an dem
-sich ein API-Schlüssel eintragen lässt. In vier Schritten:
+Die beiden stehen unter **Modelle und Schlüssel** (Modellauswahl unten in der Eingabe). Das ist
+der **einzige Ort** in Aquaticy, an dem sich ein API-Schlüssel eintragen lässt. In drei
+Schritten:
 
-1. **„Installieren“** beim Add-on NVIDIA NIM oder Mistral.
-2. **„Schlüssel bei … holen“** öffnet die Seite des Anbieters, auf der es den Schlüssel gibt.
+1. **„Schlüssel bei … holen“** öffnet die Seite des Anbieters, auf der es den Schlüssel gibt.
    Dort meldest du dich selbst an.
-3. Einen **API-Schlüssel erstellen** und kopieren.
-4. In Aquaticy **„Einfügen“** oder einfügen und **„Verknüpfen“**.
+2. Einen **API-Schlüssel erstellen** und kopieren.
+3. In Aquaticy **„Einfügen“** oder einfügen und **„Verknüpfen“**.
 
 Aquaticy fragt den Anbieter, ob der Schlüssel stimmt, und speichert ihn erst dann. Danach liest
 es aus, welche **Modelle** dein Konto hat; sie stehen in der Modellauswahl. Nennt der Anbieter
 seine Grenzen, stehen die **freien Tokens** dabei. Der Schlüssel liegt verschlüsselt in deinem
-Konto, geht nur an den Anbieter und nie zurück an den Browser. **Deinstallieren** löscht ihn.
+Konto, geht nur an den Anbieter und nie zurück an den Browser. **Schlüssel entfernen** löscht
+ihn.
 
 Claude, ChatGPT, Gemini und andere Anbieter in der Cloud ruft Aquaticy nicht auf. Alles
 andere läuft auf dem Server: Ollama, LM Studio, vLLM oder llama.cpp.
 
-**AI Council** (*Dev settings*): Sind NVIDIA NIM und Mistral verknüpft, arbeiten die Modelle
+**AI Council** (bis 20.1.0 unter *Dev settings*, in der Weboberfläche von Aquaticy News nicht
+mehr einschaltbar): Sind NVIDIA NIM und Mistral verknüpft, arbeiten die Modelle
 zusammen. Eines löst die Aufgabe, das andere prüft auf Fehler. Aquaticy ist der **Richter**: Es
 nimmt die Lösung an oder schickt sie zurück, bis zu drei Runden.
 
@@ -787,6 +794,10 @@ jeden Eintrag und löschst ihn einzeln oder alle.
 
 ## Gmail und Kalender
 
+> **Seit 1.0.0:** Die Weboberfläche von Aquaticy News hat keinen Bereich mehr dafür. Du
+> verbindest Gmail und Kalender im Terminal mit `aquaticy google` (Ändern erlauben:
+> `aquaticy google --aendern`). Auf Vercel geht das nicht.
+
 Aquaticy liest Termine und Mails. Mit „Ändern erlaubt“ legt es auch Termine an und schreibt
 Mail-**Entwürfe**.
 
@@ -801,9 +812,8 @@ Werkzeuge an und verwendet feste API-Pfade. Googles Recht `gmail.compose` wird f
 benötigt und erlaubt technisch auch Senden; die Begrenzung auf Entwürfe liegt daher im Code.
 
 **Ändern klappt nur, wenn Google es erlaubt hat.** Bei der Zustimmung zeigt Google jedes Recht
-einzeln, und du kannst Haken abwählen. Ein Haken fehlt? Dann steht unter „Gmail & Kalender“:
-„Google hat das Ändern noch nicht erlaubt.“ Klick noch einmal auf „Verbinden“ und setz alle
-Haken. Das gilt auch, wenn du „Ändern erlaubt“ erst nach dem Verbinden einschaltest.
+einzeln, und du kannst Haken abwählen. Ein Haken fehlt? Dann sagt Aquaticy es dir. Verbinde
+noch einmal mit `aquaticy google --aendern` und setz alle Haken.
 
 **Ohne Rückfrage:** Mit **„Auf Befehl ohne Rückfrage ändern“** (`AQUATICY_GOOGLE_DIRECT`) trägt
 Aquaticy Termine ein und legt Entwürfe an, sobald du darum bittest.
@@ -817,13 +827,11 @@ Hat es Mails oder Webseiten gelesen, fragt es trotzdem. Dein eigener Kalender z�
 4. **Anmeldedaten → OAuth-Client-ID**, Typ **Desktop-App**. Eine Weiterleitung trägst du
    nicht ein: Aquaticy nutzt dieselbe Adresse wie dein Browser (`http://127.0.0.1:8765/google`
    oder `http://localhost:8765/google`). Landest du nach der Zustimmung auf einer Seite mit
-   einer Adresse zum Kopieren, füge sie in den Einstellungen ein.
-5. Client-ID und Client-Secret in *Einstellungen → Gmail & Kalender* eintragen (oder als
-   `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`), dann **Verbinden**.
+   einer Adresse zum Kopieren, füge sie im Terminal ein.
+5. `aquaticy google --client-id … --client-secret …` (oder `GOOGLE_CLIENT_ID` /
+   `GOOGLE_CLIENT_SECRET` setzen), dann im Browser zustimmen.
 
-Im Terminal: `aquaticy google` (oder `aquaticy google --aendern`). Von einem anderen Gerät aus
-kopierst du die Adresse, auf der Google endet, in das Feld in den Einstellungen. **Trennen**
-löscht die Zugangsdaten.
+`aquaticy google --trennen` löscht die Zugangsdaten.
 
 ---
 
@@ -869,13 +877,14 @@ User-Agent, `Accept-Language`, die Fetch-Metadaten des Browsers (`Sec-Fetch-Site
 Hintergrund löst. Alles liegt nur im Arbeitsspeicher, siehe `aquaticy/botguard.py`.
 
 **Rechts-Leitplanken.** Aquaticy prüft jede Frage gegen Grundgesetz und BGB – auch
-Personensuchen, Kamerabilder und Mail-Entwürfe. Die Regeln stehen unter *Dev settings →
-Welche Regeln gelten?*. Nach einer Person suchen ist erlaubt (öffentliche Angaben, Beruf).
+Personensuchen, Kamerabilder und Mail-Entwürfe. Die Regeln stehen in
+`aquaticy/guardrails.py`. Nach einer Person suchen ist erlaubt (öffentliche Angaben, Beruf).
 Private Anschrift, Handynummer oder Aufenthaltsort auszuforschen ist es nicht.
 
 - **Abgelehnt bleibt abgelehnt.** „Bitte“ oder Drängen ändern nichts. Eine neue Frage oder ein
   neuer Chat heben die Absage auf.
-- **Abschalten** geht nur mit Ultra, nur in den Einstellungen und nur fürs eigene Konto.
+- **Abschalten** geht nur mit Ultra und nur fürs eigene Konto. In der Weboberfläche von
+  Aquaticy News gibt es dafür seit 1.0.0 keinen Schalter mehr; die Leitplanken bleiben an.
 - **Grundschutz bleibt immer:** keine Schadsoftware, keine Bilder, die echte Menschen
   herabsetzen.
 
@@ -954,7 +963,8 @@ aquaticy --model ollama_chat/qwen2.5:7b
   Heimnetz, `.local`/`.lan`). Ohne Adresse ginge `openai/…` zu OpenAI und ist gesperrt.
 - Aquaticy hält die Grenzen der Anbieter ein (NVIDIA 40/Minute, Mistral 240/Minute). Anpassbar
   mit `AQUATICY_RPM` und `AQUATICY_PARALLEL_CALLS`.
-- Den Schlüssel für Mistral oder NVIDIA NIM verknüpft jedes Konto selbst unter Add-ons. Modelle
+- Den Schlüssel für Mistral oder NVIDIA NIM verknüpft jedes Konto selbst unter Modelle und
+  Schlüssel. Modelle
   mit eigenem Schlüssel zählen nicht gegen das Limit.
 - **Modell für die Agenten:** In *Modelle und Verbindungen* wählst du es aus deinen lokalen
   Modellen. Auf „Automatisch“ nimmt Aquaticy mit einem Cloud-Modell ein schnelles Modell
@@ -1058,8 +1068,8 @@ aquaticy remove "name"         # Konto samt Daten löschen
 ## Entwicklung
 
 ```bash
-git clone --branch Aquaticy-ai --single-branch https://github.com/Evodragon976/Aquaticy-Ai.git
-cd Aquaticy-Ai/server
+git clone --branch Aquaticy-ai --single-branch https://github.com/Evodragon976/Aquaticy-News.git
+cd Aquaticy-News
 uv venv && uv pip install -c constraints.txt -e ".[browser,dev]"
 
 uv run python tools/pruefung.py            # alles: ruff, mypy, bandit, JavaScript, Tests

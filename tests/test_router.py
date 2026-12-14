@@ -237,6 +237,5 @@ def test_the_switch_is_for_every_account(tmp_path: Path, monkeypatch: pytest.Mon
     assert sitzung.settings().auto_model is True
     assert web.current_values()["AQUATICY_AUTO_MODEL"] == "true"
     html = web.UI_FILE.read_text(encoding="utf-8")
-    teil = html[html.index('id="dev-settings"'):html.index("</fieldset>",
-                                                           html.index('id="dev-settings"'))]
-    assert 'name="AQUATICY_AUTO_MODEL"' in teil, "unter Dev settings"
+    # 1.0.0 (Aquaticy News): keine Dev settings mehr in der Oberflaeche.
+    assert 'id="dev-settings"' not in html and 'name="AQUATICY_AUTO_MODEL"' not in html

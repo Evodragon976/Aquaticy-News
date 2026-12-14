@@ -47,7 +47,7 @@ Installation entscheidet, wo sie läuft und welche optionalen Dienste eingeschal
     Diese Angaben liegen verschlüsselt; zum Vergleichen nutzt nur der Server einen
     Schlüssel-Hash. Der Betreiber sieht sie nicht — in seiner Kontenliste steht die Adresse
     nur als Kürzel („#1a2b3c4d“) und die Zahl der Geräte. Du selbst siehst deine Geräte und
-    deine letzte Adresse unter Einstellungen → Konto → Sicherheit (höchstens 20 Geräte je
+    deine letzte Adresse unter Konto → Sicherheit (höchstens 20 Geräte je
     Konto). Meldest du dich von einem unbekannten Gerät an, bekommst du dort einen Hinweis.
     Ein neues Konto wird nur abgelehnt, wenn
     mehrere oder gewichtige Anhaltspunkte zusammenkommen — etwa dasselbe Gerät; dieselbe
@@ -100,7 +100,7 @@ eines Kontos. Im Einzelkonto gibt es keinen Gastzugang.</p>
 <p>Sitzungen laufen nach 30 Tagen ab. Alte Werkstätten werden nach ihrer Leerlaufzeit entfernt.
 Chats, Uploads, Erinnerungen und Aufträge bleiben bis zum Löschen durch den Nutzer oder
 Betreiber erhalten. In der Web-App kannst du Chats einzeln entfernen, Uploads leeren und
-Erinnerungen einsehen oder löschen. Unter Einstellungen → Konto kannst du selbst <strong>alle
+Erinnerungen einsehen oder löschen. Unter Konto kannst du selbst <strong>alle
 Daten löschen</strong> (das Konto bleibt) oder <strong>dein Konto löschen</strong> — beides mit
 deinem Passwort. Was dabei bleibt: der Nutzungszähler, solange das Konto besteht, und
 Ai-guard-Vermerke zum Missbrauchsschutz. Löscht ein gesperrtes Konto sich selbst, bleibt für

@@ -151,7 +151,7 @@ def setup_command(
         current = os.environ.get(key_name, "")
         api_key = current
         console.print("  [dim]Den Schlüssel verknüpfst du in der Weboberfläche "
-                      "(aquaticy web) unter Add-ons → "
+                      "(aquaticy web) unter Modelle und Schlüssel → "
                       f"{'Mistral' if key_name == 'MISTRAL_API_KEY' else 'NVIDIA NIM'}."
                       + (" Einer ist schon da." if current else "") + "[/dim]")
     else:
@@ -224,7 +224,8 @@ def setup_command(
             os.environ[backend_key_name] = backend_key
 
         if key_name and not api_key:
-            llm_ok, llm_msg = True, "noch kein Schlüssel — erst unter Add-ons verknüpfen"
+            llm_ok, llm_msg = True, ("noch kein Schlüssel — erst unter Modelle und Schlüssel "
+                                     "eintragen")
             console.print(f"  [yellow]--[/yellow]  LLM: {llm_msg}")
         else:
             with console.status("  Teste LLM ..."):

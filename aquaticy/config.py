@@ -63,8 +63,8 @@ LOCAL_PROVIDERS: dict[str, tuple[tuple[str, ...], str]] = {
 }
 
 _OLLAMA_CLOUD = re.compile(r"[:-]cloud$", re.IGNORECASE)
-MODEL_RULE_TEXT = ("Aquaticy nutzt nur Mistral und NVIDIA NIM (unter Add-ons) oder Modelle auf "
-                   "dem Server, zum Beispiel mit Ollama.")
+MODEL_RULE_TEXT = ("Aquaticy nutzt nur Mistral und NVIDIA NIM (unter „Modelle und Schlüssel“) "
+                   "oder Modelle auf dem Server, zum Beispiel mit Ollama.")
 
 _LOKALE_NAMEN = (".local", ".lan", ".internal", ".home.arpa", ".localhost")
 

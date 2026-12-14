@@ -59,7 +59,9 @@ def test_background_does_not_follow_log_symlinks(tmp_path):
     assert target.read_text() == "private"
 
 
-@pytest.mark.parametrize("remote", [VERSION_LABEL, "99.0.0 Luna", "1.0.0 Old"])
+# 1.0.0 (Aquaticy News): Die Zaehlung beginnt neu bei 1.0.0 -- die aeltere Fassung heisst
+# deshalb 0.9.0 (vorher 1.0.0).
+@pytest.mark.parametrize("remote", [VERSION_LABEL, "99.0.0 Luna", "0.9.0 Old"])
 def test_update_checks_fixed_branch_and_installs_only_new_release(tmp_path, monkeypatch, remote):
     monkeypatch.delenv("AQUATICY_STARTUP_CHILD", raising=False)
     monkeypatch.setattr(startup, "__file__", str(tmp_path / "pkg/startup.py"))

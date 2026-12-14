@@ -322,7 +322,8 @@ def test_an_expired_token_is_renewed(store: TokenStore, monkeypatch: pytest.Monk
 
 def test_without_a_connection_the_message_is_useful(store: TokenStore) -> None:
     api = Google("id", "secret", store, _client(lambda r: httpx.Response(200, json={})))
-    with pytest.raises(NotConnected, match="Einstellungen"):
+    # 1.0.0 (Aquaticy News): verbunden wird im Terminal.
+    with pytest.raises(NotConnected, match="aquaticy google"):
         api.events()
 
 
@@ -481,7 +482,7 @@ def test_a_denied_write_explains_the_missing_right(linked: TokenStore) -> None:
         "id", "secret", linked,
         client=_client(lambda r: httpx.Response(403, json={"error": {"message": "no"}})),
     )
-    with pytest.raises(GoogleError, match="Ändern erlaubt"):
+    with pytest.raises(GoogleError, match="aquaticy google --aendern"):
         api.create_event("X", "2026-09-08T14:00:00")
 
 

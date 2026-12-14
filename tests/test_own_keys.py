@@ -467,9 +467,8 @@ def test_the_addon_says_what_is_stored_and_never_the_key(server: dict[str, Any])
     assert not karten["nvidia_nim"]["installed"]
     assert not karten["nvidia_nim"]["konto"]["linked"]
 
-    status, daten = _req(port, "POST", "/api/linked", {
-        "action": "link", "provider": "nvidia_nim", "key": EIGEN_NVIDIA}, anna)
-    assert status == 400 and "Installiere zuerst" in json.loads(daten)["error"]
+    # 1.0.0 (Aquaticy News): "Installiere zuerst das Add-on" gibt es nicht mehr; der Weg ueber
+    # das Add-on bleibt gueltig.
     antwort = _eigener_schluessel(port, anna, "nvidia_nim", EIGEN_NVIDIA)
     assert next(k for k in antwort["accounts"] if k["provider"] == "nvidia_nim")["linked"]
 

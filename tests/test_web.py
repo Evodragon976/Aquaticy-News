@@ -419,7 +419,8 @@ def test_ui_exposes_legal_links_and_keyboard_controls() -> None:
     assert 'role="log" aria-live="polite"' in html
     assert 'class="skip-link" href="#main"' in html
     assert '<span class="chip">' not in html
-    assert html.count('<button type="button" class="chip">') == 6
+    # 1.0.0 (Aquaticy News): Statt Beispielfragen stehen Nachrichten auf der Startseite.
+    assert html.count('<button type="button" class="chip">') == 0
 
 
 def test_every_palette_keeps_small_text_at_wcag_aa_contrast() -> None:
@@ -1538,7 +1539,8 @@ def test_memory_command_says_when_it_is_off(client, session: web.ChatSession) ->
     session._settings.memory_enabled = False
     text = json.loads(client("POST", "/api/command", {"line": "/memory"})[1])["text"]
     assert "ausgeschaltet" in text
-    assert "Einstellungen" in text
+    # 1.0.0 (Aquaticy News): Der Speicher steht unter Konto.
+    assert "Konto → Speicher" in text
 
 
 def test_the_ui_has_a_phone_layout() -> None:
@@ -1679,7 +1681,8 @@ def test_the_ui_shows_what_a_key_looks_like() -> None:
 
     assert nvidia["example"] == "nvidia_nim/nvidia/llama-3.3-nemotron-super-49b-v1.5"
 
-    assert "Add-ons → NVIDIA NIM" in nvidia["note"] and "nvapi-" in nvidia["note"]
+    # 1.0.0 (Aquaticy News): Schluessel unter "Modelle und Schluessel".
+    assert "Modelle und Schlüssel" in nvidia["note"] and "nvapi-" in nvidia["note"]
     lokal = next(p for p in provider_view() if p["id"] == "ollama_chat")
     assert lokal["key_label"] == "(nicht nötig)" and "Kein Schlüssel" in lokal["note"]
 
@@ -1858,8 +1861,15 @@ def test_everything_setup_asks_for_is_in_the_web_form() -> None:
     asked.discard("AQUATICY_ACCOUNTS")
     assert 'name="AQUATICY_ACCOUNTS"' not in web.UI_FILE.read_text(encoding="utf-8")
     html = web.UI_FILE.read_text(encoding="utf-8")
-    for key in asked:
+    # 1.0.0 (Aquaticy News): Die Weboberflaeche hat keine Einstellungen mehr. Nur das Modell
+    # stellt man dort noch ein (unter "Modelle und Schluessel"); Ort und Suche gibt es nur noch
+    # im Terminal.
+    nur_terminal = {"AQUATICY_LOCATION", "AQUATICY_COUNTRY", "AQUATICY_LANG",
+                    "AQUATICY_SEARCH_BACKEND", "AQUATICY_SEARCH_ENGINES", "AQUATICY_SEARXNG_URL"}
+    for key in asked - nur_terminal:
         assert f'name="{key}"' in html, f"{key} wird im Terminal gefragt, fehlt aber im Formular"
+    for key in asked & nur_terminal:
+        assert f'name="{key}"' not in html, key
 
 
 def test_the_search_engine_key_comes_only_from_the_operator(client) -> None:
@@ -1872,7 +1882,9 @@ def test_the_search_engine_key_comes_only_from_the_operator(client) -> None:
     assert not {"BRAVE_API_KEY", "TAVILY_API_KEY"} & set(SLOT_BY_NAME)
     html = web.UI_FILE.read_text(encoding="utf-8")
     assert 'id="search-keyname"' not in html
-    assert "Brave und Tavily gehen nur, wenn der Betreiber" in " ".join(html.split())
+    # 1.0.0 (Aquaticy News): Die Suche hat keinen Bereich mehr in der Oberflaeche -- und damit
+    # auch kein Feld fuer ihren Schluessel.
+    assert 'name="AQUATICY_SEARCH_BACKEND"' not in html
 
 
 def test_saving_stores_the_search_key_under_the_right_name(
@@ -1981,14 +1993,15 @@ def test_a_leftover_ollama_base_is_ignored_in_the_probe(
 
 
 def test_the_settings_have_their_own_google_section() -> None:
+    # 1.0.0 (Aquaticy News): Gmail & Kalender verbindet man nur noch im Terminal
+    # (`aquaticy google`). Die Oberflaeche hat dafuer keinen Bereich mehr.
     html = web.UI_FILE.read_text(encoding="utf-8")
-    assert "Gmail &amp; Kalender" in html, "eigene Sparte"
-    assert 'name="AQUATICY_GOOGLE"' in html, "an- und ausschaltbar"
-    assert f'name="{web.GOOGLE_ID_FIELD}"' in html
-    assert f'name="{web.GOOGLE_SECRET_FIELD}"' in html
-    assert "console.cloud.google.com" in html, "die Anleitung steht dabei"
-    assert "Gmail API" in html and "Google Calendar API" in html
-    assert "Testnutzer" in html, "der haeufigste Stolperstein"
+    seite = html.split("<script>")[0]
+    assert "Gmail &amp; Kalender" not in seite
+    assert 'name="AQUATICY_GOOGLE"' not in html
+    assert f'name="{web.GOOGLE_ID_FIELD}"' not in html
+    from aquaticy import ownservices
+    assert "aquaticy google" in ownservices.missing_text(["mail"])
 
 
 def test_the_google_secret_never_reaches_the_browser(
@@ -2923,10 +2936,11 @@ def test_every_answer_can_be_copied_and_saved() -> None:
 
 
 def test_the_google_section_has_its_own_write_switch() -> None:
+    # 1.0.0 (Aquaticy News): Das Aendern erlaubt man im Terminal (`aquaticy google --aendern`).
     html = web.UI_FILE.read_text(encoding="utf-8")
-    assert 'name="AQUATICY_GOOGLE_WRITE"' in html
-    assert "Ändern erlaubt" in html
-    assert "Verschickt wird nie eine Mail" in html
+    assert 'name="AQUATICY_GOOGLE_WRITE"' not in html
+    from aquaticy import cli
+    assert "--aendern" in Path(cli.__file__).read_text(encoding="utf-8")
 
 
 def test_thinking_has_its_own_switch_next_to_structuring() -> None:
@@ -3320,12 +3334,8 @@ def test_the_code_mode_suggests_code(client) -> None:
     normal = normal[: normal.index("</div>")]
     code = html[html.index('<div class="chips only-code"') :]
     code = code[: code.index("</div>")]
-    assert "Cafés" in normal
-    assert "Cafés" not in code
-    assert "Python" in code or "FastAPI" in code
-
-
-    assert normal.count('class="chip"') == code.count('class="chip"') == 3
+    # 1.0.0 (Aquaticy News): keine Beispielfragen mehr -- weder normal noch im Code-Modus.
+    assert normal.count('class="chip"') == code.count('class="chip"') == 0
 
 
 def test_the_pro_mode_switches_structuring_on() -> None:

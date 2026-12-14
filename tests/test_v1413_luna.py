@@ -102,25 +102,14 @@ def test_settings_are_grouped() -> None:
     # 16.0.0 (Aquaticy-Test): ohne Mitlesen, Auslastung, Zuhause & Netz, VM und Messenger;
     # Add-ons und Secure Pro (nur Fragen) haben eigene Abschnitte.
     # 16.0.2 (Aquaticy-Test): ohne Gemeinsames Lernen und ohne Helfer & Grenzen.
-    assert legenden == ["Konto", "Nutzung", "Speicher", "Ort &amp; Sprache", "Suche",
-                        "Gmail &amp; Kalender", "Add-ons", "Secure Pro", "Dev settings"]
-
-    def abschnitt(legende: str) -> str:
-        start = formular.index(f"<legend>{legende}</legend>")
-        return formular[start:formular.index("</fieldset>", start)]
-
-    # 16.0.0 (Aquaticy-Test): Secure Pro hat einen eigenen Abschnitt und nur noch den Chat.
-    secure = abschnitt("Secure Pro")
-    assert 'id="secure-open"' in secure
-    for weg in ("secure-setting", "secure-interval", "secure-nmap", "secure-vm", "lanon"):
+    # 1.0.0 (Aquaticy News): Es gibt keine Einstellungen mehr, nur noch das Konto mit Nutzung
+    # und Speicher (dazu Design in der Seitenleiste).
+    assert legenden == ["Konto", "Nutzung", "Speicher"]
+    for weg in ("secure-setting", "secure-interval", "secure-nmap", "secure-vm", "lanon",
+                "secure-open", "legalguard", "automodel"):
         assert f'id="{weg}"' not in html, weg
     assert 'id="secure-status"' not in html, "Status zeigt die Seite ohnehin laufend"
-    assert 'id="pw"' in abschnitt("Suche")
     assert "OpenSSH" not in formular
-    dev = abschnitt("Dev settings")
-    assert 'id="secure-setting"' not in dev and 'id="voice-setting"' not in dev
-    assert dev.index('id="legalguard"') < dev.index('id="legal-rules"') < dev.index(
-        'id="automodel"'), "die Leitplanken stehen bei ihren Regeln"
     assert formular.count('href="/privacy"') == 1, "der Datenschutz-Link stand doppelt da"
 
 

@@ -40,9 +40,9 @@ def owner(tmp_path, monkeypatch):
 def test_feature_markup_and_english_translations_exist():
     html = web.UI_FILE.read_text()
     # 16.0.0 (Aquaticy-Test): Secure Pro nur noch als Chat; keine Sprachnachrichten (Messenger).
-    assert 'id="secure-open"' in html and 'id="voice-setting"' not in html
+    # 1.0.0 (Aquaticy News): Der Knopf stand in den Einstellungen und ist mit ihnen weg.
+    assert 'id="secure-open"' not in html and 'id="voice-setting"' not in html
     assert 'id="secure-panel"' in html and 'chat.secure_pro' in html
-    assert 'Open Secure Pro chat' in html
 
 
 def test_owner_can_open_marked_chat_with_model_and_command_gate(server):  # noqa: F811

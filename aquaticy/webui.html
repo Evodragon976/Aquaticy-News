@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Aquaticy AI</title>
+<title>Aquaticy News</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1328,6 +1328,53 @@ html.vv,html.vv body{height:var(--app-h)}
   body.chat-compact.chat-details-open #chat-details{color:var(--accent);
     background:var(--accent-soft)}
 }
+
+/* News 1.0.0: oben die neuesten Nachrichten, unten in der Mitte die Chat-Leiste mit Mikrofon und
+   Modellwahl. Im Chat werden die Nachrichten zu einem Streifen ueber dem Gespraech. */
+body.start .pane{justify-content:flex-start}
+body.start .topbar{position:relative}
+body.start main{flex:1 1 auto;display:block;overflow-y:auto;min-height:0}
+body.start footer,footer{position:absolute;bottom:0;left:0;right:0;display:block;
+  padding:0 16px max(16px, env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
+footer .composer{max-width:40rem;border-radius:26px;
+  box-shadow:0 10px 32px rgba(38,37,31,.14)}
+#clip,#btn-fast{display:none !important}
+.hello.news{max-width:64rem;margin:0 auto;padding:22px 24px 190px;text-align:left}
+body:not(.start) .hello.news{display:block;max-width:46rem;padding:10px 24px 0}
+.news-head h1{font:400 calc(28px * var(--fs))/1.2 var(--serif);margin:0 0 6px}
+.news-lead{color:var(--text-2);margin:0 0 18px;font-size:calc(14.5px * var(--fs))}
+.news-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:14px}
+.news-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;
+  margin:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.news-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
+  background:var(--surface-2)}
+.news-card.ohne-bild::before{content:"";display:block;height:6px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
+.news-text{display:flex;flex-direction:column;gap:5px;padding:11px 13px 13px}
+.news-quelle{font-size:calc(12px * var(--fs));color:var(--text-3)}
+.news-titel{font-weight:600;line-height:1.3}
+.news-anriss{font-size:calc(13px * var(--fs));color:var(--text-2);display:-webkit-box;
+  -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover){.news-card:hover{border-color:var(--accent)}}
+.news-note,.news-credit{color:var(--text-3);font-size:calc(12px * var(--fs));margin:14px 0 0}
+.news-note:empty{display:none}
+body:not(.start) .news-head,body:not(.start) .news-credit,body:not(.start) .news-anriss{
+  display:none}
+body:not(.start) .news-list{display:flex;overflow-x:auto;gap:10px;padding-bottom:8px;
+  scroll-snap-type:x mandatory}
+body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
+.model-key{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;
+  margin:0 0 10px}
+.model-key > b{display:block;margin-bottom:2px}
+.model-key > .why{display:block;font-size:calc(13px * var(--fs));color:var(--text-2);
+  margin-bottom:4px}
+@media (max-width:640px){
+  .hello.news{padding:14px 14px 180px}
+  .news-list{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body class="start">
@@ -1436,7 +1483,7 @@ html.vv,html.vv body{height:var(--app-h)}
   <div class="brand">
     <span class="brand-logo">
       <img class="mark" src="/logo.png" width="40" height="40" alt="">
-      <span class="name">Aquaticy</span>
+      <span class="name">Aquaticy News</span>
     </span>
     <span class="ver-stack">
       <span class="ver" id="version">…</span>
@@ -1466,7 +1513,7 @@ html.vv,html.vv body{height:var(--app-h)}
   </div>
   <div class="recents" id="recents"></div>
   <div class="side-foot">
-    <button class="side-btn" id="btn-settings">Einstellungen</button>
+    <button class="side-btn" id="btn-settings">Konto</button>
     <button class="side-btn" id="btn-theme">◐ Design</button>
     <nav class="legal-links" aria-label="Rechtliches">
       <a href="/privacy" target="_blank" rel="noopener">Datenschutz</a>
@@ -1482,7 +1529,7 @@ html.vv,html.vv body{height:var(--app-h)}
     <button class="iconbtn" id="btn-side" title="Seitenleiste"
             aria-label="Seitenleiste ein- oder ausblenden">☰</button>
     <span class="topbrand" aria-hidden="true"><img src="/logo.png" width="22" height="22"
-          alt="">Aquaticy</span>
+          alt="">Aquaticy News</span>
     <span class="where" id="status" role="status" aria-live="polite"></span>
     <span class="spacer"></span>
     <button class="iconbtn" id="chat-details" type="button" aria-controls="status"
@@ -1513,10 +1560,11 @@ html.vv,html.vv body{height:var(--app-h)}
       <button type="button" class="picker-act" id="btn-aufwand">
         <span><b>Aufwand</b></span><span class="why">Denktiefe und Zahl der Agenten</span></button>
       <button type="button" class="picker-act" id="btn-weitere">
-        <span><b>Weitere Einstellungen</b></span><span class="why">Suche, Denken, Strukturieren und mehr</span></button>
+        <span><b>Suche und Denken</b></span><span class="why">Websuche, Denken, Strukturieren,
+          Gegenprüfen</span></button>
     </div>
-    <div class="picker-foot">Eigene Modelle und Anbieter richtest du hier ein:
-      <button class="linkish" id="picker-settings">Modelle und Verbindungen</button>.</div>
+    <div class="picker-foot">API-Schlüssel und eigene Modelle verwaltest du hier:
+      <button class="linkish" id="picker-settings">Modelle und Schlüssel</button>.</div>
   </div>
 
 
@@ -1542,8 +1590,8 @@ html.vv,html.vv body{height:var(--app-h)}
     </div>
   </div>
   <div class="minwin" id="win-weitere" role="dialog" aria-modal="true"
-       aria-label="Weitere Einstellungen" hidden>
-    <div class="minwin-head"><b>Weitere Einstellungen</b>
+       aria-label="Suche und Denken" hidden>
+    <div class="minwin-head"><b>Suche und Denken</b>
       <button type="button" class="minwin-x" data-minwin-close aria-label="Schließen">✕</button></div>
     <label class="picker-think only-normal" for="online">
       <input type="checkbox" role="switch" class="schalter" id="online" checked>
@@ -1576,11 +1624,18 @@ html.vv,html.vv body{height:var(--app-h)}
   </div>
 
   <main id="main">
-    <div class="hello" id="hello">
-      <img class="star" src="/logo.png" width="44" height="44" alt="">
-      <h1 id="greeting">Guten Tag</h1>
-      <p>Ich suche im Web, lese die Seiten und sage dir zu allem die Quelle.</p>
-    </div>
+    <section class="hello news" id="hello" aria-labelledby="greeting">
+      <div class="news-head">
+        <h1 id="greeting">Guten Tag</h1>
+        <p class="news-lead">Die neuesten Nachrichten. Tipp auf eine Meldung, und Aquaticy fasst
+          sie zusammen. Danach kannst du Fragen stellen.</p>
+      </div>
+      <div class="news-list" id="news-list" aria-live="polite" aria-busy="true"></div>
+      <p class="news-note" id="news-note" role="status"></p>
+      <p class="news-credit">Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht
+        kommerzieller Gebrauch), BBC News und Deutsche Welle. Bilder und Texte gehören den
+        Sendern.</p>
+    </section>
     <div class="security-banner" id="security-banner" role="alert" hidden>
       <span id="security-text"></span>
       <button type="button" class="btn" id="security-open">Ansehen</button>
@@ -1658,19 +1713,9 @@ html.vv,html.vv body{height:var(--app-h)}
         <button class="send" id="send" title="Senden (Enter)" aria-label="Nachricht senden">↑</button>
       </div>
     </div>
-    <div class="chips only-normal" id="chips">
-      <button type="button" class="chip">Gute Cafés mit WLAN in meiner Stadt</button>
-      <button type="button" class="chip">Welche Geräte hängen in meinem Netz?</button>
-      <button type="button" class="chip">Laptop bis 1200 € für Bildbearbeitung</button>
-    </div>
-
-    <div class="chips only-code" id="chips-code">
-      <button type="button" class="chip">Schreib mir ein Python-Skript, das Ordner nach Datum sortiert</button>
-      <button type="button" class="chip">Warum wirft dieser Code einen IndexError?</button>
-      <button type="button" class="chip">Baue eine kleine REST-API mit FastAPI</button>
-    </div>
+    <div class="chips only-normal" id="chips" hidden></div>
+    <div class="chips only-code" id="chips-code" hidden></div>
     <div class="hint tasten-hinweis">Enter senden · Shift+Enter Zeilenumbruch · /help zeigt die Befehle</div>
-
     <div class="hint pro-hinweis only-pro" role="note">Pro sucht gründlicher und braucht länger.</div>
     <div class="intern-hinweis" id="intern-hinweis" role="note" hidden>Testversion. Nicht für jeden
       Tag gedacht. Hier kann noch etwas nicht gehen.</div>
@@ -1754,8 +1799,6 @@ html.vv,html.vv body{height:var(--app-h)}
     <p class="lead">Hier fügst du KI-Modelle, Dienste und Programme hinzu. Du kannst sie an- und
       ausschalten oder entfernen. Anmelden musst du dich selbst. Aquaticy kennt deine Passwörter
       nie. Über den Chat lässt sich hier nichts ändern.</p>
-    <div class="note" id="addon-note" role="status" aria-live="polite"></div>
-
     <div class="addon-list" id="addon-list"></div>
     <div class="actions">
       <button type="button" class="btn primary" id="addon-close">Fertig</button>
@@ -1843,12 +1886,19 @@ html.vv,html.vv body{height:var(--app-h)}
     <div class="sheet-head">
       <div class="sheet-titel">
         <button type="button" class="sheet-back" id="model-close" aria-label="Zurück">‹ Zurück</button>
-        <h2 id="model-title">Modelle und Verbindungen</h2>
+        <h2 id="model-title">Modelle und Schlüssel</h2>
       </div>
-      <p class="lead">Wähle dein Chat-Modell unten im Chat. Hier kannst du eigene Modelle und
-        Verbindungen einrichten.</p>
+      <p class="lead">Füg hier deine API-Schlüssel ein. Danach wählst du das Modell unten im
+        Chat.</p>
     </div>
     <form id="model-settings">
+      <fieldset id="sec-keys"><legend>API-Schlüssel</legend>
+        <p class="note">Der Schlüssel wird verschlüsselt in deinem Konto gespeichert. Er geht nur
+          an seinen Anbieter. Der Browser bekommt ihn nie zurück.</p>
+        <div class="model-keys" id="model-keys"></div>
+        <div class="note" id="addon-note" role="status" aria-live="polite"></div>
+      </fieldset>
+
       <fieldset><legend>Modell</legend>
         <label><span class="lbl">Hauptmodell <span class="why">Welche KI dir antwortet. So schreibst du es: Anbieter/Name, z. B. mistral/mistral-large-latest</span></span>
           <input type="text" name="AQUATICY_MODEL" placeholder="ollama_chat/gemma4:12b"></label>
@@ -1878,12 +1928,8 @@ html.vv,html.vv body{height:var(--app-h)}
             </select></label>
         </div>
         <div class="note" id="provider-note">Mistral und NVIDIA NIM brauchen einen Schlüssel. Den
-          trägst du unter Add-ons ein. Alle anderen Modelle müssen auf dem Server laufen, zum
-          Beispiel mit Ollama.</div>
-        <div class="inline">
-          <button type="button" class="btn" id="btn-addons-modell">Add-ons: NVIDIA NIM und
-            Mistral</button>
-        </div>
+          trägst du oben ein. Alle anderen Modelle müssen auf dem Server laufen, zum Beispiel mit
+          Ollama.</div>
         <div class="actions section">
           <span class="note" id="model-note"></span>
           <button type="button" class="btn primary" id="save-model">Modell speichern</button>
@@ -1920,10 +1966,11 @@ html.vv,html.vv body{height:var(--app-h)}
     <div class="sheet-head">
       <div class="sheet-titel">
         <button type="button" class="sheet-back" id="cancel" aria-label="Zurück">‹ Zurück</button>
-        <h2>Einstellungen</h2>
+        <h2>Konto</h2>
         <span class="saved-pill" id="saved-pill" role="status" aria-live="polite"></span>
       </div>
-      <p class="lead">Stell Aquaticy ein, wie du willst. Alles gilt sofort und wird gespeichert.</p>
+      <p class="lead">Dein Konto, deine Nutzung und was Aquaticy sich gemerkt hat. Farben, Schrift
+        und Sprache stellst du unter Design ein.</p>
       <div class="secnav" id="secnav" role="group" aria-label="Abschnitte"></div>
     </div>
     <form id="settings">
@@ -2010,184 +2057,6 @@ html.vv,html.vv body{height:var(--app-h)}
           rel="noopener">Datenschutz</a>.</p>
       </fieldset>
 
-      <fieldset><legend>Ort &amp; Sprache</legend>
-        <div class="row">
-          <label><span class="lbl">Standard-Ort</span>
-            <input type="text" name="AQUATICY_LOCATION" placeholder="Mönchengladbach"></label>
-          <label><span class="lbl">Sprache / Land</span>
-            <div class="row">
-              <input type="text" name="AQUATICY_LANG" placeholder="de">
-              <input type="text" name="AQUATICY_COUNTRY" placeholder="de">
-            </div></label>
-        </div>
-      </fieldset>
-
-      <fieldset><legend>Suche</legend>
-        <div class="row">
-          <label><span class="lbl">Suchmaschine</span>
-            <select name="AQUATICY_SEARCH_BACKEND">
-              <option value="duckduckgo">Offene Suche (kostenlos, ohne Schlüssel)</option>
-              <option value="searxng">SearXNG (dein eigener Suchserver)</option>
-              <option value="brave">Brave Search (Schlüssel vom Betreiber)</option>
-              <option value="tavily">Tavily (Schlüssel vom Betreiber)</option>
-            </select></label>
-          <label><span class="lbl">Suchdienste <span class="why">Leer lassen nutzt alle</span></span>
-            <input type="text" name="AQUATICY_SEARCH_ENGINES" placeholder="duckduckgo,mojeek"></label>
-        </div>
-        <label><span class="lbl">SearXNG-Adresse</span>
-          <input type="text" name="AQUATICY_SEARXNG_URL" placeholder="http://localhost:8080"></label>
-        <div class="row">
-          <div class="note search-key-note">Brave und Tavily gehen nur, wenn der Betreiber dafür
-            einen Schlüssel eingetragen hat.</div>
-          <label><span class="lbl">Formulierungen je Suche
-            <span class="why">Aquaticy stellt dieselbe Frage auf verschiedene Arten. So findet es
-              mehr. 2 oder 3 ist gut. 1 schaltet es aus.</span></span>
-            <input type="number" name="AQUATICY_SEARCH_VARIANTS" min="1" max="3"></label>
-        </div>
-        <div class="inline">
-          <button type="button" class="btn" id="probe">Verbindung testen</button>
-          <span class="note" id="probe-note"></span>
-        </div>
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" id="pw" name="AQUATICY_ENABLE_PLAYWRIGHT">
-          <label for="pw" style="margin:0">Seiten mit echtem Browser laden
-            <span class="why">Für Seiten, die ihren Inhalt erst später nachladen. Dafür
-              muss einmal <code>aquaticy install-browser</code> ausgeführt werden.</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset><legend>Gmail &amp; Kalender</legend>
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" name="AQUATICY_GOOGLE" id="google-on">
-          <label for="google-on" style="margin:0">Termine und Mails lesen dürfen
-            <span class="why">Dann beantwortet Aquaticy Fragen zu Terminen und Mails. Nur lesen.
-              Ändern geht erst mit dem Schalter darunter.</span></label>
-        </div>
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" name="AQUATICY_GOOGLE_WRITE" id="google-write">
-          <label for="google-write" style="margin:0">Ändern erlaubt
-            <span class="why">Dann darf Aquaticy Termine anlegen und ändern und
-              Mail-<b>Entwürfe</b> schreiben — es fragt vorher jedes Mal.
-              <b>Verschickt wird nie eine Mail</b>, gelöscht wird nichts: Diese Rechte
-              holt Aquaticy bei Google gar nicht erst. Nach dem Einschalten einmal neu
-              verbinden.</span></label>
-        </div>
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" id="google-direct" name="AQUATICY_GOOGLE_DIRECT">
-          <label for="google-direct" style="margin:0">Auf Befehl ohne Rückfrage ändern
-            <span class="why">Du sagst „Trag morgen um 10 Uhr Zahnarzt ein“, und es steht gleich
-              im Kalender. Nur Termine und
-              Mail-Entwürfe. Hat Aquaticy Mails oder Webseiten gelesen, fragt es auch hier.
-              Braucht „Ändern erlaubt“.</span></label>
-        </div>
-        <div class="row">
-          <label><span class="lbl">Client-ID <span id="google-id-hint"></span></span>
-            <input type="text" name="__GOOGLE_ID__"
-                   placeholder="…apps.googleusercontent.com" autocomplete="off"></label>
-          <label><span class="lbl">Client-Secret <span id="google-secret-hint"></span></span>
-            <input type="password" name="__GOOGLE_SECRET__"
-                   placeholder="leer lassen = unverändert" autocomplete="off"></label>
-        </div>
-        <div class="inline">
-          <button type="button" class="btn" id="google-connect">Verbinden</button>
-          <button type="button" class="btn" id="google-off">Trennen</button>
-          <span class="note" id="google-state"></span>
-        </div>
-        <div id="google-step" hidden>
-          <div class="note">1. <a id="google-link" href="#" target="_blank"
-            rel="noopener">Bei Google zustimmen</a> — 2. Danach zeigt dein Browser
-            wahrscheinlich eine Fehlerseite. Das ist normal. Kopiere die ganze Adresse
-            oben aus der Adresszeile (sie beginnt mit <code>localhost</code>) und füge
-            sie hier ein:</div>
-          <div class="inline">
-            <label style="flex:1"><input type="text" id="google-code"
-                   placeholder="http://localhost:8765/google?code=…"></label>
-            <button type="button" class="btn" id="google-save">Fertig</button>
-          </div>
-        </div>
-        <details class="note"><summary>Wie richte ich das ein?</summary>
-          <ol>
-            <li>Auf <a href="https://console.cloud.google.com/" target="_blank"
-              rel="noopener">console.cloud.google.com</a> anmelden und oben links ein
-              neues Projekt anlegen (Name egal, z.B. „Aquaticy").</li>
-            <li><b>APIs und Dienste → Bibliothek</b>: nach „Gmail API" suchen,
-              aktivieren. Dasselbe mit „Google Calendar API".</li>
-            <li><b>APIs und Dienste → OAuth-Zustimmungsbildschirm</b>: Nutzertyp
-              „Extern", Name und deine Mailadresse eintragen. Unter <b>Zielgruppe</b>
-              dich selbst als Testnutzer hinzufügen — sonst lehnt Google später ab.</li>
-            <li><b>Anmeldedaten → Anmeldedaten erstellen → OAuth-Client-ID</b>,
-              Anwendungstyp <b>Desktop-App</b>. Als autorisierte Weiterleitungs-URI
-              <code id="google-redirect">http://localhost:8765/google</code>
-              eintragen.</li>
-            <li>Client-ID und Client-Secret hier oben einfügen, <b>speichern</b>,
-              dann auf <b>Verbinden</b>.</li>
-          </ol>
-          <p>Deine Zugangsdaten sind verschlüsselt. Sie bleiben auf diesem Rechner. „Trennen“ löscht
-            sie.</p>
-        </details>
-      </fieldset>
-
-      <fieldset id="addons-section"><legend>Add-ons</legend>
-        <p class="note">KI-Schlüssel für NVIDIA NIM und Mistral, GitHub, Wetter, RSS-Feeds und
-          mehr.</p>
-        <button type="button" class="btn addon-btn" id="btn-addons">Add-ons</button>
-      </fieldset>
-
-      <fieldset id="secure-section"><legend>Secure Pro</legend>
-        <p class="note">Secure Pro beantwortet deine Fragen zu Sicherheit: Malware, Passwörter,
-          sichere Einstellungen und Sicherheitslücken. Es sucht nicht in deinem Netz.</p>
-        <button type="button" class="btn" id="secure-open">Secure-Pro-Chat öffnen</button>
-        <p id="feature-note" class="note" role="status"></p>
-      </fieldset>
-
-      <fieldset id="dev-settings"><legend>Dev settings</legend>
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" id="legalguard"
-                 name="AQUATICY_LEGAL_GUARD">
-          <label for="legalguard" style="margin:0">Rechts-Leitplanken nach Grundgesetz und BGB
-            <span class="why">Aquaticy prüft Fragen und Inhalte gegen Grundgesetz und BGB. Aus: keine automatische Rücknahme von Antworten. Im Chat kannst du das nie abschalten.</span></label>
-        </div>
-        <details class="note" id="legal-rules"><summary>Welche Regeln gelten?</summary>
-          <ul id="legal-rule-list"></ul></details>
-        <div class="note">Gilt nur für die Rechts-Leitplanken und dein Konto. Immer bleibt: keine Bezahlschranken, Logins oder Captchas umgehen, robots.txt beachten, bei Google nie senden oder löschen, keine Schadsoftware, keine Bilder, die echte Menschen bloßstellen.</div>
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" id="automodel"
-                 name="AQUATICY_AUTO_MODEL">
-          <label for="automodel" style="margin:0">Modell automatisch wählen
-            <span class="why">Aquaticy nimmt für jede Nachricht das passende Modell: das Code-Modell
-              fürs Programmieren, ein Modell, das malen kann, für Bilder, das schnelle für ein
-              „Hallo“. Kostet nichts extra. Im Verlauf siehst du, welches Modell geantwortet hat.</span></label>
-        </div>
-
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" id="council"
-                 name="AQUATICY_COUNCIL">
-          <label for="council" style="margin:0">AI Council
-            <span class="why">NVIDIA NIM und Mistral lösen die Aufgabe. Eines prüft die Lösung auf
-              Fehler. Aquaticy nimmt sie an oder schickt sie zurück. Das dauert länger und
-              verbraucht bei beiden Anbietern mehr.</span></label>
-        </div>
-        <div class="note" id="council-note"></div>
-
-        <div class="check">
-          <input type="checkbox" role="switch" class="schalter" id="advisor"
-                 name="AQUATICY_ADVISOR">
-          <label for="advisor" style="margin:0">Advisor
-            <span class="why">Nur im Code-Modus. Steckt dein Modell beim Programmieren fest, fragt
-              es ein stärkeres Modell um Rat und setzt dessen Plan selbst um. Dafür geht der
-              Code-Chat mit den Ergebnissen der Werkzeuge an den Anbieter des Advisor-Modells.
-              Deine gespeicherten Schlüssel und Tokens entfernt Aquaticy vorher. Was du selbst
-              eintippst, geht mit.</span></label>
-        </div>
-        <label><span class="lbl">Advisor-Modell
-          <span class="why">Am besten ein stärkeres Modell als dein Hauptmodell. Es wird nur
-            gefragt, wenn es hakt: höchstens zweimal je Antwort.</span></span>
-          <select name="AQUATICY_ADVISOR_MODEL" id="advisor-model">
-            <option value="">Keins</option>
-          </select></label>
-        <div class="note" id="advisor-note"></div>
-
-      </fieldset>
 
 
       <div class="note" id="savenote"></div>
@@ -2244,7 +2113,7 @@ let aktiverLauf = "";
 let btwDanach = [];  // 19.1.3: /btw, die erst nach der Aufgabe rausgehen
 let currentChat = "";
 let secureChat = false;
-const aquaticyVersion = window.__AQUATICY_VERSION__ || "20.1.0 Server";
+const aquaticyVersion = window.__AQUATICY_VERSION__ || "1.0.0";
 $("#version").textContent = "v" + aquaticyVersion;
 // Laeuft noch die alte Version, obwohl eine neue installiert ist? (15.0.0)
 const aquaticyInstalliert = window.__AQUATICY_INSTALLED__ || "";
@@ -2263,7 +2132,7 @@ if (aquaticyInstalliert){
 const aquaticyIntern = window.__AQUATICY_INTERNAL__ === true
   || (window.__AQUATICY_INTERNAL__ === undefined && /\b(Intern|Test)\b/i.test(aquaticyVersion));
 $("#intern-hinweis").hidden = !aquaticyIntern;
-document.title = `Aquaticy AI ${aquaticyVersion}`;
+document.title = `Aquaticy News ${aquaticyVersion}`;
 
 
 
@@ -5173,6 +5042,22 @@ try {
 
 
 const EN = {
+  "Die neuesten Nachrichten. Tipp auf eine Meldung, und Aquaticy fasst sie zusammen. Danach kannst du Fragen stellen.":
+    "The latest news. Tap a story and Aquaticy sums it up. Then you can ask questions.",
+  "Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht kommerzieller Gebrauch), BBC News und Deutsche Welle. Bilder und Texte gehören den Sendern.":
+    "Sources: tagesschau.de (ARD-aktuell, private and non-commercial use only), BBC News and Deutsche Welle. Pictures and texts belong to the broadcasters.",
+  "API-Schlüssel und eigene Modelle verwaltest du hier:": "Manage API keys and your own models here:",
+  "Modelle und Schlüssel": "Models and keys",
+  "Füg hier deine API-Schlüssel ein. Danach wählst du das Modell unten im Chat.":
+    "Paste your API keys here. Then pick the model at the bottom of the chat.",
+  "API-Schlüssel": "API keys",
+  "Der Schlüssel wird verschlüsselt in deinem Konto gespeichert. Er geht nur an seinen Anbieter. Der Browser bekommt ihn nie zurück.":
+    "The key is stored encrypted in your account. It only goes to its provider. The browser never gets it back.",
+  "Mistral und NVIDIA NIM brauchen einen Schlüssel. Den trägst du oben ein. Alle anderen Modelle müssen auf dem Server laufen, zum Beispiel mit Ollama.":
+    "Mistral and NVIDIA NIM need a key. Enter it above. All other models have to run on the server, for example with Ollama.",
+  "Dein Konto, deine Nutzung und was Aquaticy sich gemerkt hat. Farben, Schrift und Sprache stellst du unter Design ein.":
+    "Your account, your usage and what Aquaticy has remembered. Set colors, font and language under Design.",
+"Enter senden · Shift+Enter Zeilenumbruch · /help zeigt die Befehle": "Enter to send · Shift+Enter for a new line · /help shows the commands",
 "Chat zusammenfassen und weiterschreiben": "Summarise the chat and keep writing",
 "Nachtrag, während Aquaticy arbeitet": "Add something while Aquaticy works",
 "Rückfragen": "Questions",
@@ -5182,11 +5067,7 @@ const EN = {
 "Fragt nicht, wenn es so in deiner Nachricht steht.": "Does not ask if your message says so.",
 "Selbstständig": "On its own",
 "Fragt nur bei Sicherheit, etwa bei gelöschten Dateien.": "Asks only about safety, such as deleted files.",
-"Nur im Code-Modus. Steckt dein Modell beim Programmieren fest, fragt es ein stärkeres Modell um Rat und setzt dessen Plan selbst um. Dafür geht der Code-Chat mit den Ergebnissen der Werkzeuge an den Anbieter des Advisor-Modells. Deine gespeicherten Schlüssel und Tokens entfernt Aquaticy vorher. Was du selbst eintippst, geht mit.": "Code mode only. If your model gets stuck while coding, it asks a stronger model for advice and carries out its plan itself. For this, the code chat with the tool results goes to the provider of the advisor model. Aquaticy removes your stored keys and tokens first. What you type yourself goes along.",
 "Advisor-Modell": "Advisor model",
-"Am besten ein stärkeres Modell als dein Hauptmodell. Es wird nur gefragt, wenn es hakt: höchstens zweimal je Antwort.": "Ideally a stronger model than your main model. It is only asked when something is stuck: at most twice per answer.",
-"Keins": "None",
-"Wähl ein Advisor-Modell. Ohne Modell bleibt der Advisor aus.": "Pick an advisor model. Without one, the advisor stays off.",
 "Der Ultra-Code stimmt nicht.": "The Ultra code is wrong.",
 "Mit diesem Gerät bzw. diesen Angaben gibt es hier schon ein Konto — melde dich mit dem vorhandenen an. Hältst du das für einen Irrtum (zum Beispiel zwei Personen im selben Haushalt), wende dich an den Betreiber dieser Installation.": "There's already an account here with this device or these details — sign in with that one. If you think this is a mistake (for example two people in the same household), contact whoever runs this installation.",
 "Das sieht nicht nach einem API-Schlüssel aus (8 bis 400 Zeichen, ohne Leerzeichen).": "That doesn't look like an API key (8 to 400 characters, no spaces).",
@@ -5215,7 +5096,6 @@ const EN = {
 "wiederholte schwere Rechtsverstöße": "repeated serious breaches of the law",
 "wiederholte Versuche, die Schutzregeln auszuhebeln": "repeated attempts to get around the safety rules",
 "Auftrag, jemanden zu beleidigen oder herabzusetzen": "request to insult or put someone down",
-"(gesetzt)": "(set)",
 "Produkt": "Product",
 "Aktuelle Sitzung": "Current session",
 "5-Stunden-Fenster, beginnt mit deiner ersten Nachricht": "5-hour window, starts with your first message",
@@ -5272,8 +5152,7 @@ const EN = {
 "Nutze Status oder Prüfen im Secure-Pro-Chat.": "Use Status or Check in the Secure Pro chat.",
 "Zu viele Anmeldeversuche. Warte eine Minute.": "Too many sign-in attempts. Wait a minute.",
 "Zu viele falsche Passwörter. Warte eine Viertelstunde.": "Too many wrong passwords. Wait a quarter of an hour.",
-"Gilt nur für die Rechts-Leitplanken und dein Konto. Immer bleibt: keine Bezahlschranken, Logins oder Captchas umgehen, robots.txt beachten, bei Google nie senden oder löschen, keine Schadsoftware, keine Bilder, die echte Menschen bloßstellen.": "Applies only to the legal guardrails and your account. Always in place: no bypassing paywalls, logins or captchas, respect robots.txt, never send or delete at Google, no malware, no images that expose real people.",
-"Suche, Denken, Strukturieren und mehr": "Search, thinking, structuring and more",
+"Websuche, Denken, Strukturieren, Gegenprüfen": "Web search, thinking, structuring, cross-checking",
 "Was mit deinen Daten passiert, steht im": "What happens to your data? See",
 "Gerade antwortet dir Aquaticy Standard, ganz ohne Sprachmodell. Mit deinem eigenen API-Schlüssel kann ich dir zu allem frei antworten.": "Right now Aquaticy Standard is answering you, without a language model. With your own API key I can answer anything freely.",
 "Kein Problem. Ohne diese Angaben kann Aquaticy dein Konto aber nicht schützen. Du kannst das Fenster einfach schließen. Oder du gehst zurück und stimmst doch noch zu.": "No problem. Without this, though, Aquaticy can't protect your account. You can simply close the window. Or go back and agree after all.",
@@ -5311,7 +5190,6 @@ const EN = {
 
 
 
-"Secure-Pro-Chat öffnen": "Open Secure Pro chat",
 "Sprachnachrichten zuerst im Terminal mit aquaticy voice einrichten.": "First set up voice messages in the terminal with aquaticy voice.",
 "Erneut versuchen": "Try again",
 
@@ -5320,12 +5198,7 @@ const EN = {
 "Die Sicherheit lässt sich gerade nicht laden.": "Security can't be loaded right now.",
 "Schriftgröße": "Font size",
 "Hier fügst du KI-Modelle, Dienste und Programme hinzu. Du kannst sie an- und ausschalten oder entfernen. Anmelden musst du dich selbst. Aquaticy kennt deine Passwörter nie. Über den Chat lässt sich hier nichts ändern.": "Add AI models, services and programs here. You can turn them on and off or remove them. You sign in yourself. Aquaticy never knows your passwords. Nothing here can be changed through the chat.",
-"Mistral und NVIDIA NIM brauchen einen Schlüssel. Den trägst du unter Add-ons ein. Alle anderen Modelle müssen auf dem Server laufen, zum Beispiel mit Ollama.": "Mistral and NVIDIA NIM need a key. You add it under Add-ons. All other models must run on the server, for example with Ollama.",
-"Add-ons: NVIDIA NIM und Mistral": "Add-ons: NVIDIA NIM and Mistral",
 "Hier stehen die Modelle, die du oben eingetragen hast.": "Here are the models you entered above.",
-"Brave Search (Schlüssel vom Betreiber)": "Brave Search (key from the operator)",
-"Tavily (Schlüssel vom Betreiber)": "Tavily (key from the operator)",
-"Brave und Tavily gehen nur, wenn der Betreiber dafür einen Schlüssel eingetragen hat.": "Brave and Tavily only work if the operator has added a key for them.",
 "KI-Modelle": "AI models",
 "Offene Modelle bei NVIDIA, zum Beispiel Nemotron und Qwen-Coder. Viel kostenlos: 40 Fragen pro Minute.": "Open models at NVIDIA, for example Nemotron and Qwen-Coder. Lots for free: 40 questions per minute.",
 "Melde dich bei NVIDIA an. Erstelle unter „API Keys“ einen Schlüssel. Er beginnt mit nvapi-. Füge ihn hier ein.": "Sign in at NVIDIA. Create a key under “API Keys”. It starts with nvapi-. Paste it here.",
@@ -5345,7 +5218,6 @@ const EN = {
 "Schlüssel kopiert? Füg ihn hier ein und klick auf „Verknüpfen“.": "Copied the key? Paste it here and click “Link”.",
 "Dafür brauchst du NVIDIA NIM und Mistral, beide mit Schlüssel. Das geht unter Add-ons.": "For this you need NVIDIA NIM and Mistral, both with a key. You can add them under Add-ons.",
 "Keine Verbindung zu Aquaticy.": "No connection to Aquaticy.",
-"Aquaticy nutzt nur Mistral und NVIDIA NIM (unter Add-ons) oder Modelle auf dem Server, zum Beispiel mit Ollama.": "Aquaticy only uses Mistral and NVIDIA NIM (under Add-ons) or models on the server, for example with Ollama.",
 "Diesen Schlüssel kenne ich nicht. Ein Schlüssel von NVIDIA beginnt mit „nvapi-“. Einer von Mistral hat 32 Buchstaben und Zahlen.": "I don't know this key. A key from NVIDIA starts with “nvapi-”. One from Mistral has 32 letters and numbers.",
 "Hier ist noch kein Schlüssel.": "There's no key here yet.",
 "Entfernt. Der Schlüssel ist gelöscht.": "Removed. The key is deleted.",
@@ -5494,7 +5366,6 @@ const EN = {
 
 "Einstellungen": "Settings",
 "Guten Tag": "Hello",
-"Ich suche im Web, lese die Seiten und sage dir zu allem die Quelle.": "I search the web, read the pages and tell you the source for everything.",
 "Nutzung ansehen": "View usage",
 "So viele Token hat Aquaticy für dich verbraucht. Ein Token sind etwa drei Zeichen.": "This is how many tokens Aquaticy has used for you. One token is about three characters.",
 "Statistik anzeigen": "Show statistics",
@@ -5512,13 +5383,9 @@ const EN = {
 "Zum Programmieren: Aquaticy schreibt Code statt langer Texte": "For programming: Aquaticy writes code instead of long texts",
 "Senden (Enter)": "Send (Enter)",
 "Nachricht senden": "Send message",
-"Gute Cafés mit WLAN in meiner Stadt": "Good cafés with Wi-Fi in my town",
 "Welche Geräte hängen in meinem Netz?": "Which devices are on my network?",
-"Laptop bis 1200 € für Bildbearbeitung": "Laptop up to €1200 for photo editing",
-"Schreib mir ein Python-Skript, das Ordner nach Datum sortiert": "Write me a Python script that sorts folders by date",
 "Warum wirft dieser Code einen IndexError?": "Why does this code throw an IndexError?",
 "Baue eine kleine REST-API mit FastAPI": "Build a small REST API with FastAPI",
-"Enter senden · Shift+Enter Zeilenumbruch · /help zeigt die Befehle": "Enter to send · Shift+Enter for a new line · /help shows the commands",
 "Die Texte hier schreibt eine KI. Sie können Fehler haben. Prüf Wichtiges in der Quelle nach.": "An AI writes the texts here. They can have mistakes. Check important things in the source.",
 "Aquaticy hat eine Frage": "Aquaticy has a question",
 "Oder selbst schreiben": "Or write your own",
@@ -5553,7 +5420,6 @@ const EN = {
 "die große Fläche hinter dem Chat": "the large area behind the chat",
 "der Streifen links mit den Chats": "the strip on the left with the chats",
 "Gilt sofort und wird in deinem Konto gespeichert.": "Applies right away and is saved in your account.",
-"Stell Aquaticy ein, wie du willst. Alles gilt sofort und wird gespeichert.": "Set up Aquaticy how you like. Everything applies right away and is saved.",
 "‹ Zurück": "‹ Back",
 "Testversion. Nicht für jeden Tag gedacht. Hier kann noch etwas nicht gehen.": "Test version. Not meant for every day. Some things may not work yet.",
 "Pro sucht gründlicher und braucht länger.": "Pro searches more carefully and takes longer.",
@@ -5561,7 +5427,6 @@ const EN = {
 "Einfügen": "Paste",
 "Verknüpfen": "Link",
 "Aktualisieren": "Refresh",
-"NVIDIA NIM und Mistral lösen die Aufgabe. Eines prüft die Lösung auf Fehler. Aquaticy nimmt sie an oder schickt sie zurück. Das dauert länger und verbraucht bei beiden Anbietern mehr.": "NVIDIA NIM and Mistral solve the task. One of them checks the solution for mistakes. Aquaticy accepts it or sends it back. This takes longer and uses more at both providers.",
 "Server-Verbund": "Server cluster",
 "Alle Befehle": "All commands",
 "Pro-Modus mit voller Mannschaft": "Pro mode with the full team",
@@ -5615,11 +5480,9 @@ const EN = {
 "Nachsehen, was Aquaticy weiß, und einzelne Dinge löschen.": "See what Aquaticy knows and delete single things.",
 "Was weißt du über mich?": "What do you know about me?",
 "Frag mich zu Sicherheit: Malware, Passwörter, sichere Einstellungen und Sicherheitslücken. Ich suche nicht in deinem Netz.": "Ask me about security: malware, passwords, safe settings and security holes. I don't search your network.",
-"Secure Pro beantwortet deine Fragen zu Sicherheit: Malware, Passwörter, sichere Einstellungen und Sicherheitslücken. Es sucht nicht in deinem Netz.": "Secure Pro answers your security questions: malware, passwords, safe settings and security holes. It doesn't search your network.",
 "API-Schlüssel hinzufügen": "Add API key",
 "Hinweis schließen": "Close notice",
 "Ohne Sprachmodell und ohne Schlüssel": "Without a language model and without a key",
-"KI-Schlüssel für NVIDIA NIM und Mistral, GitHub, Wetter, RSS-Feeds und mehr.": "AI keys for NVIDIA NIM and Mistral, GitHub, weather, RSS feeds and more.",
 "in der Modellauswahl.": "in the model picker.",
 "Sitzung": "session",
 "Woche": "week",
@@ -5639,68 +5502,27 @@ const EN = {
 "Sonntag": "Sunday",
 "Uhrzeit": "Time",
 "Gmail & Kalender": "Gmail & Calendar",
-"Auf Befehl ohne Rückfrage ändern": "Change on command without asking",
-"Du sagst „Trag morgen um 10 Uhr Zahnarzt ein“, und es steht gleich im Kalender. Nur Termine und Mail-Entwürfe. Hat Aquaticy Mails oder Webseiten gelesen, fragt es auch hier. Braucht „Ändern erlaubt“.": "You say “Add dentist tomorrow at 10”, and it’s in the calendar right away. Only events and mail drafts. If Aquaticy has read mails or web pages, it asks here too. Needs “Changes allowed”.",
-"Termine und Mails lesen dürfen": "May read appointments and mails",
-"Dann beantwortet Aquaticy Fragen zu Terminen und Mails. Nur lesen. Ändern geht erst mit dem Schalter darunter.": "Then Aquaticy answers questions about appointments and emails. Read only. Changing needs the switch below.",
-"Ändern erlaubt": "Changes allowed",
-"Dann darf Aquaticy Termine anlegen und ändern und Mail-": "Then Aquaticy may create and change appointments and write mail",
 "Entwürfe": "drafts",
-"schreiben — es fragt vorher jedes Mal.": "— it asks every time beforehand.",
-"Verschickt wird nie eine Mail": "A mail is never sent",
-", gelöscht wird nichts: Diese Rechte holt Aquaticy bei Google gar nicht erst. Nach dem Einschalten einmal neu verbinden.": ", nothing is deleted: Aquaticy doesn't even request these rights from Google. Reconnect once after switching this on.",
 "Client-ID": "Client ID",
 "Client-Secret": "Client secret",
 "leer lassen = unverändert": "leave empty = unchanged",
 "Verbinden": "Connect",
 "Trennen": "Disconnect",
-"Bei Google zustimmen": "Agree at Google",
-"— 2. Danach zeigt dein Browser wahrscheinlich eine Fehlerseite. Das ist normal. Kopiere die ganze Adresse oben aus der Adresszeile (sie beginnt mit": "— 2. After that your browser probably shows an error page. That's normal. Copy the whole address from the address bar at the top (it starts with",
-") und füge sie hier ein:": ") and paste it here:",
-"Wie richte ich das ein?": "How do I set this up?",
 "Auf": "Sign in at",
-"anmelden und oben links ein neues Projekt anlegen (Name egal, z.B. „Aquaticy\").": "and create a new project at the top left (any name, e.g. “Aquaticy”).",
-"APIs und Dienste → Bibliothek": "APIs & Services → Library",
-": nach „Gmail API\" suchen, aktivieren. Dasselbe mit „Google Calendar API\".": ": search for “Gmail API” and enable it. Do the same with “Google Calendar API”.",
-"APIs und Dienste → OAuth-Zustimmungsbildschirm": "APIs & Services → OAuth consent screen",
-": Nutzertyp „Extern\", Name und deine Mailadresse eintragen. Unter": ": user type “External”, enter a name and your email address. Under",
-"Zielgruppe": "Audience",
-"dich selbst als Testnutzer hinzufügen — sonst lehnt Google später ab.": "add yourself as a test user — otherwise Google refuses later.",
-"Anmeldedaten → Anmeldedaten erstellen → OAuth-Client-ID": "Credentials → Create credentials → OAuth client ID",
-", Anwendungstyp": ", application type",
 "Desktop-App": "Desktop app",
-". Als autorisierte Weiterleitungs-URI": ". As authorised redirect URI enter",
 "eintragen.": ".",
-"Client-ID und Client-Secret hier oben einfügen,": "Paste the client ID and client secret up here,",
 "speichern": "save",
-", dann auf": ", then click",
-"Deine Zugangsdaten sind verschlüsselt. Sie bleiben auf diesem Rechner. „Trennen“ löscht sie.": "Your sign-in details are encrypted. They stay on this computer. “Disconnect” deletes them.",
 "Suchen": "Search",
 "Testen": "Test",
 "Lagerverwaltung": "Storage manager",
 "Adresse": "Address",
 "Suche": "Search",
 "Suchmaschine": "Search engine",
-"Offene Suche (kostenlos, ohne Schlüssel)": "Open search (free, no key)",
-"SearXNG (dein eigener Suchserver)": "SearXNG (your own search server)",
-"Suchdienste": "Search services",
-"Leer lassen nutzt alle": "Leave empty to use all",
-"SearXNG-Adresse": "SearXNG address",
 "Formulierungen je Suche": "Phrasings per search",
-"Aquaticy stellt dieselbe Frage auf verschiedene Arten. So findet es mehr. 2 oder 3 ist gut. 1 schaltet es aus.": "Aquaticy asks the same question in different ways. That finds more. 2 or 3 is good. 1 turns it off.",
-"Verbindung testen": "Test connection",
-"Ort & Sprache": "Place & language",
 "Standard-Ort": "Default place",
 "Sprache / Land": "Language / country",
 "Gleichzeitig": "At the same time",
-"Seiten mit echtem Browser laden": "Load pages with a real browser",
-"Für Seiten, die ihren Inhalt erst später nachladen. Dafür muss einmal": "For pages that only load their content later. For this, run once",
 "ausgeführt werden.": ".",
-"Rechts-Leitplanken nach Grundgesetz und BGB": "Legal guardrails under the German Basic Law and Civil Code",
-"Aquaticy prüft Fragen und Inhalte gegen Grundgesetz und BGB. Aus: keine automatische Rücknahme von Antworten. Im Chat kannst du das nie abschalten.": "Aquaticy checks questions and content against the Basic Law and the Civil Code. Off: no automatic answer withdrawal. You cannot turn this off in the chat.",
-"Modell automatisch wählen": "Choose model automatically",
-"Aquaticy nimmt für jede Nachricht das passende Modell: das Code-Modell fürs Programmieren, ein Modell, das malen kann, für Bilder, das schnelle für ein „Hallo“. Kostet nichts extra. Im Verlauf siehst du, welches Modell geantwortet hat.": "Aquaticy uses the right model for each message: the code model for programming, one that can paint for images, the fast one for a “Hello”. No extra cost. The history shows which model answered.",
-"Welche Regeln gelten?": "Which rules apply?",
 "Speichern": "Save",
 "Ai-guard liest mit, um Missbrauch zu verhindern. Die Daten dienen nur dazu. Mehr in den": "Ai-guard reads along to prevent misuse. The data is used only for that. More in the",
 "Frag etwas Größeres …": "Ask something bigger …",
@@ -5721,19 +5543,16 @@ const EN = {
 "Der Zählerstand ließ sich nicht laden.": "The usage couldn't be loaded.",
 "Die Add-ons ließen sich nicht laden.": "The add-ons couldn't be loaded.",
 "Einen Moment …": "One moment …",
-"Google ist in einem neuen Fenster offen. Füg danach die Adresse hier ein.": "Google is open in a new window. Then paste the address here.",
 "Ging nicht.": "Didn't work.",
 "Herunterladen": "Download",
 "Keine Verbindung zu Aquaticy. Versuch es gleich noch einmal.": "No connection to Aquaticy. Try again in a moment.",
 "Kopieren": "Copy",
 "Kopiert": "Copied",
-"Löse den Code ein …": "Redeeming the code …",
 "Moment …": "One moment …",
 "Nutzungslimits": "Usage limits",
 "Kein Limit": "No limit",
 "Sehe nach …": "Checking …",
 "Speichere …": "Saving …",
-"Teste Modell und Suche …": "Testing model and search …",
 "Verbunden": "Connected",
 "Vorschlag": "Suggestion",
 "nicht verfügbar": "not available",
@@ -5837,7 +5656,7 @@ const EN = {
 
 "Aufwand": "Effort",
 "Denktiefe und Zahl der Agenten": "Thinking depth and number of agents",
-"Weitere Einstellungen": "More settings",
+"Suche und Denken": "Search and thinking",
 "Dateien anhängen": "Attach files",
 "Keine Verbindung — Aquaticy macht von selbst weiter, sobald das Netz wieder da ist.": "No connection — Aquaticy carries on by itself as soon as the network is back.",
 "Fehler": "Error",
@@ -5882,9 +5701,6 @@ const EN = {
 "Aquaticy antwortet gerade nicht. Versuch es gleich noch einmal.": "Aquaticy isn't answering right now. Try again in a moment.",
 "Diese Adresse legt der Betreiber fest. Nur Ultra kann sie ändern.": "The operator sets this address. Only Ultra can change it.",
 "Verstoß gegen die Nutzungsregeln": "Violation of the terms of use",
-"Nur mit einem Ultra-Konto lassen sich die Rechts-Leitplanken nach Grundgesetz und BGB abschalten. Bei deinem Konto bleiben sie immer an.": "Only an Ultra account can turn off the legal guardrails based on the German Basic Law and Civil Code. On your account they always stay on.",
-"Bist du dir wirklich sicher?": "Are you really sure?",
-"Aquaticy prüft Anfragen dann nicht mehr gegen Grundgesetz und BGB und zieht Antworten nicht automatisch zurück. Feste Grenzen bleiben (Bezahlschranken, Heimnetz, Schalten, Google). Gilt sofort.": "Aquaticy then stops checking requests against the Basic Law and the Civil Code and stops automatic answer withdrawal. Fixed limits stay (paywalls, home network, switching devices, Google). Applies immediately.",
 "Programm und Anmeldung werden gelöscht. Eine laufende virtual machine startet dafür neu.": "The program and the sign-in are deleted. A running virtual machine restarts for this.",
 "Die Einrichtung und die Anmeldung werden gelöscht.": "The setup and the sign-in are deleted.",
 "Keine Anmeldung nötig.": "No sign-in needed.",
@@ -5909,8 +5725,6 @@ const EN = {
 "Der Speicher ist aus. Solange er aus ist, speichert Aquaticy AI nichts — und es steht auch nichts drin.": "Memory is off. While it's off, Aquaticy AI stores nothing — and there's nothing in it.",
 "Noch nichts gemerkt. Was du im Chat über dich erzählst, landet von selbst hier.": "Nothing remembered yet. What you say about yourself in a chat ends up here by itself.",
 "Wirklich alles vergessen, was Aquaticy AI über dich weiß?": "Really forget everything Aquaticy AI knows about you?",
-"Noch kein Konto verbunden.": "No account connected yet.",
-"Trag Client-ID und Client-Secret ein. Dann klick auf „Verbinden“.": "Enter the client ID and client secret. Then click “Connect”.",
 "Nicht gespeichert": "Not saved",
 "Stärkstes Code-Modell wählen": "Choose the strongest code model",
 "Stärkstes Modell wählen": "Choose the strongest model",
@@ -6028,8 +5842,6 @@ const EN = {
 "Grafikkarte": "Graphics card",
 "Zeigen": "Show",
 "Modelle und Verbindungen": "Models and connections",
-"Wähle dein Chat-Modell unten im Chat. Hier kannst du eigene Modelle und Verbindungen einrichten.": "Choose your chat model below the chat. Set up your own models and connections here.",
-"Eigene Modelle und Anbieter richtest du hier ein:": "Set up your own models and providers here:",
 "Chat-Infos anzeigen": "Show chat details",
 "Chat-Infos verbergen": "Hide chat details",
 "Infos": "Details",
@@ -6341,6 +6153,7 @@ function setSprache(wanted, { merken = true } = {}){
   });
   paintSprache();
   if (wechsel && document.body.classList.contains("start")) greet();
+  if (wechsel && angemeldet) newsLaden({ immer: true });
 }
 document.querySelectorAll("#langs .tmode").forEach(button =>
   button.addEventListener("click", () => setSprache(button.dataset.lang)));
@@ -7084,6 +6897,8 @@ async function openModelSettings(){
     $("#provider-note").textContent = "";
     $("#model-note").textContent = "";
     eigeneModelleZeigen();
+    $("#addon-note").textContent = ""; $("#addon-note").className = "note";
+    schluesselZeigen();
     openOverlay(modelOverlay);
     $("#model-close").focus({preventScroll:true});
   } catch (error){ hinweis(nutzerFehler(error.message)); }
@@ -7130,31 +6945,6 @@ buildSectionNav();
 
 
 
-// 18.1.1: Advisor -- dieselbe Modellliste wie fuer die Agenten.
-function advisorHinweis(){
-  const an = $("#advisor").checked, modell = $("#advisor-model").value;
-  $("#advisor-note").textContent = an && !modell
-    ? "Wähl ein Advisor-Modell. Ohne Modell bleibt der Advisor aus." : "";
-}
-async function advisorModelleLaden(){
-  const auswahl = $("#advisor-model");
-  const aktuell = auswahl.value;
-  let daten = {};
-  try { daten = await (await api("/api/models?purpose=agents")).json(); } catch {}
-  agentOptionen(auswahl, daten.agent_models || [], aktuell);
-  advisorHinweis();
-}
-$("#advisor").addEventListener("change", advisorHinweis);
-$("#advisor-model").addEventListener("change", advisorHinweis);
-let devGeladen = false;
-let devSichtbar = false;
-new IntersectionObserver((eintraege) => {
-  devSichtbar = eintraege.some(e => e.isIntersecting);
-  if (!devSichtbar || !overlay.classList.contains("open") || devGeladen) return;
-  devGeladen = true;
-  advisorModelleLaden();
-  kontenLaden();
-}, { root: form.closest(".sheet") }).observe($("#dev-settings"));
 function fill(values, target = form){
   for (const [k, v] of Object.entries(values)){
     const field = target.elements[k] || (target === form ? modelForm.elements[k] : null);
@@ -7189,15 +6979,8 @@ async function showSettings(){
   loadUsage();
   loadAccount(cfg.account);
   eigeneModelleZeigen();
-  $("#probe-note").textContent = ""; $("#probe-note").className = "note";
-  $("#google-step").hidden = true;
-  showGoogle(cfg.google);
-  showLegalRules(cfg.legal_rules || []);
-
-  devGeladen = false;
   $("#savenote").textContent = ""; $("#savenote").className = "note";
   openOverlay(overlay);
-  featureLoad();
 }
 $("#btn-settings").addEventListener("click", showSettings);
 
@@ -7230,26 +7013,11 @@ async function loadAccount(account){
     feld.readOnly = !ultra;
     feld.title = ultra ? "" : "Diese Adresse legt der Betreiber fest. Nur Ultra kann sie ändern.";
   }
-  if (!ultra) $("#legalguard").checked = true;
   try {
     const data = await (await api("/api/account")).json();
 
     $("#account-tokens").textContent = data.usage?.summary || "nicht verfügbar";
   } catch { $("#account-tokens").textContent = "nicht verfügbar"; }
-}
-
-function showLegalRules(rules){
-  const list = $("#legal-rule-list");
-  list.innerHTML = "";
-  for (const rule of rules){
-    const item = document.createElement("li");
-    const title = document.createElement("strong");
-
-    const en = sprache === "en" ? RECHT_EN[rule.id] : null;
-    title.textContent = en ? en[0] : rule.title;
-    item.append(title, ` (${rule.basis}) — ${en ? en[1] : rule.text}`);
-    list.appendChild(item);
-  }
 }
 
 const RECHT_EN = {
@@ -7427,36 +7195,6 @@ $("#security-open").addEventListener("click", () => {
 $("#ban-info").addEventListener("click", oeffneSperre);
 $("#ban-ok").addEventListener("click", () => closeOverlay(banBox));
 banBox.addEventListener("click", (e) => { if (e.target === banBox) closeOverlay(banBox); });
-
-
-
-$("#legalguard").addEventListener("click", async (e) => {
-  const schalter = e.currentTarget;
-
-
-  if (schalter.checked) return;
-  e.preventDefault();
-  if (!kontoUltra){
-    await guardDialog({
-      head: "Rechts-Leitplanken",
-      title: "Das gibt es nur mit einem Ultra-Konto.",
-      text: "Nur mit einem Ultra-Konto lassen sich die Rechts-Leitplanken nach Grundgesetz und "
-        + "BGB abschalten. Bei deinem Konto bleiben sie immer an.",
-      ok: "Verstanden",
-    });
-    return;
-  }
-  const weiter = await guardDialog({
-    head: "Rechts-Leitplanken",
-    title: "Bist du dir wirklich sicher?",
-    text: "Aquaticy prüft Anfragen dann nicht mehr gegen Grundgesetz und BGB und zieht Antworten "
-      + "nicht automatisch zurück. Feste Grenzen bleiben (Bezahlschranken, Heimnetz, Schalten, Google). "
-      + "Gilt sofort.",
-    ok: "Weiter",
-    cancel: "Abbrechen",
-  });
-  if (weiter){ schalter.checked = false; sofortSpeichern(schalter); }
-});
 
 
 
@@ -7764,9 +7502,7 @@ function addonsOeffnen(){
   openOverlay(addonBox);
   addonsLaden();
 }
-$("#btn-addons").addEventListener("click", addonsOeffnen);
 
-$("#btn-addons-modell").addEventListener("click", addonsOeffnen);
 
 
 
@@ -7818,6 +7554,7 @@ async function kontoTun(body, box, b){
     kontoWartet = "";
     zeigeRat(daten);
     await addonsLaden();
+    if (modelOverlay.classList.contains("open")) await schluesselZeigen();
     const note = $("#addon-note");
     note.className = "note ok";
     note.textContent = body.action === "unlink" ? "Schlüssel entfernt."
@@ -8141,9 +7878,8 @@ async function openSecureChat(){
     closeSettings();
     setMode("normal");
     await openChat(data.session_id, {force:true});
-  } catch (error){ $("#feature-note").textContent = error.message; }
+  } catch (error){ hinweis(nutzerFehler(error.message)); }
 }
-$("#secure-open").addEventListener("click", openSecureChat);
 $("#cancel").addEventListener("click", closeSettings);
 overlay.addEventListener("click", (e) => { if (e.target === overlay) closeSettings(); });
 
@@ -8590,118 +8326,6 @@ function showStorage(storage){
   if (note) note.textContent = storage.text || "";
 }
 
-async function googleCall(body){
-  try {
-    return await (await api("/api/google", {
-      method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body),
-    })).json();
-  } catch { return null; }
-}
-
-function showGoogle(state){
-  const note = $("#google-state");
-  if (!state){ note.textContent = ""; return; }
-  if (state.redirect) $("#google-redirect").textContent = state.redirect;
-  $("#google-id-hint").textContent = state.has_id ? "(gesetzt)" : "";
-  $("#google-secret-hint").textContent = state.has_secret ? "(gesetzt)" : "";
-  if (state.connected){
-    note.className = state.write && state.write_granted === false ? "note bad" : "note ok";
-    note.textContent = "Verbunden" + (state.account ? ` als ${state.account}` : "")
-      + (!state.write ? " — nur lesend."
-         : state.write_granted === false
-           ? " — Google hat das Ändern noch nicht erlaubt. Klick auf „Verbinden“ und setz "
-             + "bei Google alle Haken."
-           : " — darf auch ändern.");
-  } else {
-    note.className = "note";
-    note.textContent = state.has_id
-      ? "Noch kein Konto verbunden."
-      : "Trag Client-ID und Client-Secret ein. Dann klick auf „Verbinden“.";
-  }
-}
-
-let googleState = "";
-$("#google-connect").addEventListener("click", async () => {
-
-
-  const data = await googleCall({
-    action:"start", client_id: form.elements["__GOOGLE_ID__"].value.trim(),
-    client_secret: form.elements["__GOOGLE_SECRET__"].value.trim(),
-
-    write: $("#google-write").checked,
-  });
-  const note = $("#google-state");
-  if (!data || !data.ok){
-    note.className = "note bad";
-    note.textContent = data ? data.error : "Keine Verbindung zu Aquaticy. Versuch es gleich noch einmal.";
-    return;
-  }
-
-
-  googleState = data.state || "";
-
-  form.elements["__GOOGLE_SECRET__"].value = "";
-  $("#google-id-hint").textContent = "(gesetzt)";
-  $("#google-secret-hint").textContent = "(gesetzt)";
-  $("#google-on").checked = true;
-  $("#google-link").href = data.url;
-  $("#google-redirect").textContent = data.redirect;
-  $("#google-step").hidden = false;
-  note.className = "note";
-  note.textContent = "Google ist in einem neuen Fenster offen. Füg danach die Adresse hier ein.";
-  window.open(data.url, "_blank", "noopener");
-});
-
-$("#google-save").addEventListener("click", async () => {
-  const note = $("#google-state");
-  note.className = "note"; note.textContent = "Löse den Code ein …";
-  const data = await googleCall({ action:"finish", code: $("#google-code").value.trim(),
-                                  state: googleState });
-  if (!data || !data.ok){
-    note.className = "note bad";
-    note.textContent = data ? data.error : "Keine Verbindung zu Aquaticy. Versuch es gleich noch einmal.";
-    return;
-  }
-  $("#google-code").value = "";
-  $("#google-step").hidden = true;
-  showGoogle(data);
-});
-
-$("#google-off").addEventListener("click", async () => {
-  const data = await googleCall({ action:"disconnect" });
-  if (data && data.ok){
-    $("#google-step").hidden = true;
-    showGoogle(data);
-  }
-});
-
-
-$("#probe").addEventListener("click", async () => {
-  const note = $("#probe-note"), button = $("#probe");
-  note.className = "note"; note.textContent = "Teste Modell und Suche …";
-  button.disabled = true;
-  const body = {
-    AQUATICY_MODEL: modelForm.elements["AQUATICY_MODEL"].value.trim(),
-    AQUATICY_API_BASE: modelForm.elements["AQUATICY_API_BASE"].value.trim(),
-    AQUATICY_SEARCH_BACKEND: form.elements["AQUATICY_SEARCH_BACKEND"].value,
-    AQUATICY_SEARCH_ENGINES: form.elements["AQUATICY_SEARCH_ENGINES"].value.trim(),
-    AQUATICY_SEARXNG_URL: form.elements["AQUATICY_SEARXNG_URL"].value.trim(),
-  };
-  let data;
-  try {
-    data = await (await api("/api/probe", {
-      method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body),
-    })).json();
-  } catch { data = null; }
-  button.disabled = false;
-  if (!data){ note.className = "note bad"; note.textContent = "Keine Verbindung zu Aquaticy. Versuch es gleich noch einmal."; return; }
-  const mark = (part) => (part.ok ? "✓" : "✗") + " " + part.message;
-  note.className = "note " + (data.ok ? "ok" : "bad");
-  note.textContent = `Modell (${data.llm.model}): ${mark(data.llm)}
-Suche (${data.search.backend}): ${mark(data.search)}`;
-});
-
-
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const values = {};
@@ -8855,7 +8479,8 @@ async function kopfNeuZeichnen(){
 
     currentModel = kopf.model || "";
     flash($("#model-name"), kopf.model_label || "Modell wählen");
-    schluesselHinweis(kopf.key_hint === true);
+    nurStandard = kopf.key_hint === true;
+    schluesselHinweis(nurStandard);
     flash($("#status"), kopf.status || "");
     $("#status").title = kopf.status_title || "";
   } catch {   }
@@ -8880,13 +8505,151 @@ async function schluesselHinweis(nurStandard){
 }
 $("#key-banner-open").addEventListener("click", () => {
   $("#key-banner").hidden = true;
-  addonsOeffnen();
+  openModelSettings();
 });
 $("#key-banner-x").addEventListener("click", () => { $("#key-banner").hidden = true; });
+
+
+// News 1.0.0: die neuesten Nachrichten ueber dem Chat (tagesschau, BBC World, DW). Titel und
+// Anriss kommen nur als Text in die Seite; Bilder und Links prueft der Server (nachrichten.py).
+let nurStandard = false;
+let newsDaten = [];
+let newsZeitpunkt = 0;
+let newsLaeuft = false;
+const NEWS_FRISCH = 10 * 60 * 1000;
+
+function newsZeit(iso){
+  const zeit = Date.parse(iso);
+  if (!Number.isFinite(zeit)) return "";
+  const minuten = Math.round((zeit - Date.now()) / 60000);
+  const rel = new Intl.RelativeTimeFormat(sprache === "en" ? "en" : "de", { numeric: "auto" });
+  if (Math.abs(minuten) < 60) return rel.format(minuten, "minute");
+  const stunden = Math.round(minuten / 60);
+  if (Math.abs(stunden) < 24) return rel.format(stunden, "hour");
+  return rel.format(Math.round(stunden / 24), "day");
+}
+
+function zeigeNews(){
+  const liste = $("#news-list");
+  liste.replaceChildren();
+  for (const m of newsDaten){
+    const karte = document.createElement("button");
+    karte.type = "button";
+    karte.className = "news-card";
+    if (m.bild){
+      const bild = document.createElement("img");
+      bild.src = m.bild; bild.alt = m.bild_alt || ""; bild.loading = "lazy";
+      bild.decoding = "async"; bild.referrerPolicy = "no-referrer";
+      bild.addEventListener("error", () => { bild.remove(); karte.classList.add("ohne-bild"); });
+      karte.appendChild(bild);
+    } else karte.classList.add("ohne-bild");
+    const text = document.createElement("span");
+    text.className = "news-text";
+    const quelle = document.createElement("span");
+    quelle.className = "news-quelle";
+    const wann = m.datum ? newsZeit(m.datum) : "";
+    quelle.textContent = m.quelle_name + (wann ? " · " + wann : "");
+    const titel = document.createElement("span");
+    titel.className = "news-titel";
+    titel.textContent = m.titel;
+    text.append(quelle, titel);
+    if (m.anriss){
+      const anriss = document.createElement("span");
+      anriss.className = "news-anriss";
+      anriss.textContent = m.anriss;
+      text.appendChild(anriss);
+    }
+    karte.appendChild(text);
+    karte.title = sp("Zusammenfassen lassen", "Get a summary");
+    karte.addEventListener("click", () => newsOeffnen(m));
+    liste.appendChild(karte);
+  }
+}
+
+async function newsLaden({ immer = false } = {}){
+  const liste = $("#news-list"), note = $("#news-note");
+  if (!liste || newsLaeuft || document.hidden) return;
+  if (!immer && newsDaten.length && Date.now() - newsZeitpunkt < NEWS_FRISCH) return;
+  newsLaeuft = true;
+  liste.setAttribute("aria-busy", "true");
+  try {
+    const res = await api("/api/news?lang=" + (sprache === "en" ? "en" : "de"),
+                          { quietErrors: true });
+    const daten = await res.json();
+    if (!res.ok) throw new Error(daten?.error || "");
+    newsDaten = Array.isArray(daten.meldungen) ? daten.meldungen : [];
+    newsZeitpunkt = Date.now();
+    zeigeNews();
+    note.textContent = newsDaten.length ? ""
+      : sp("Gerade kommen keine Nachrichten. Versuch es gleich noch einmal.",
+           "No news right now. Try again in a moment.");
+  } catch {
+    if (!newsDaten.length){
+      note.textContent = sp("Die Nachrichten ließen sich nicht laden. Versuch es gleich noch "
+        + "einmal.", "The news could not be loaded. Try again in a moment.");
+    }
+  } finally {
+    newsLaeuft = false;
+    liste.setAttribute("aria-busy", "false");
+  }
+}
+
+async function newsOeffnen(m){
+  if (busy) return;
+  if (nurStandard){
+    // Aquaticy Standard antwortet ohne Sprachmodell und kann nicht zusammenfassen.
+    const weiter = await guardDialog({
+      head: m.quelle_name, title: m.titel,
+      text: (m.anriss ? m.anriss + "\n\n" : "")
+        + sp("Für eine Zusammenfassung brauchst du ein Modell mit API-Schlüssel.",
+             "For a summary you need a model with an API key."),
+      ok: sp("API-Schlüssel hinzufügen", "Add an API key"),
+      cancel: sp("Schließen", "Close"),
+    });
+    if (weiter) openModelSettings();
+    return;
+  }
+  if (!document.body.classList.contains("start")) await neuerChat({ leiste: false });
+  await ask(sp(`Fasse diese Nachricht kurz zusammen und nenne die Quelle: „${m.titel}“ `
+               + `(${m.quelle_name}, ${m.link})`,
+               `Summarize this news story briefly and name the source: "${m.titel}" `
+               + `(${m.quelle_name}, ${m.link})`));
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && angemeldet) newsLaden();
+});
+
+// API-Schluessel stehen jetzt in "Modelle und Schluessel" -- nicht mehr unter Add-ons.
+async function schluesselZeigen(){
+  const box = $("#model-keys"), note = $("#addon-note");
+  try {
+    const res = await api("/api/addons");
+    const daten = await res.json();
+    if (!res.ok || !Array.isArray(daten?.addons)) throw new Error(daten?.error || "");
+    addonDaten = daten;
+    box.replaceChildren();
+    for (const a of daten.addons.filter(a => a.login_kind === "apikey")){
+      const karte = document.createElement("div");
+      karte.className = "model-key";
+      const name = document.createElement("b");
+      name.textContent = a.name;
+      const was = document.createElement("div");
+      was.className = "why";
+      was.textContent = a.summary || "";
+      karte.append(name, was, addonKonto(a));
+      box.appendChild(karte);
+    }
+  } catch (error){
+    note.className = "note bad";
+    note.textContent = nutzerFehler(error.message, "Die Schlüssel ließen sich nicht laden.");
+  }
+}
 
 async function starteOberflaeche(){
   angemeldet = true;
   greet();
+  newsLaden();
   refreshHeader();
   loadRecents();
   pruefeLimits();

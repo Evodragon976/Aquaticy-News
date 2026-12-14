@@ -515,7 +515,7 @@ ARTEN: tuple[Art, ...] = (
             "Ich kenne dich nur aus unserem Gespräch. Wenn du möchtest, dass ich mir etwas "
             "über dich merke, schalte den Speicher ein und erzähl es mir.",
             "Du bist mein Gegenüber in diesem Chat! Was ich darüber hinaus weiß, siehst du unter "
-            "„Was weißt du über mich?“ in den Einstellungen.",
+            "„Was weißt du über mich?“ unter Konto → Speicher.",
             "So genau weiß ich das nicht — ich weiß nur, was du mir erzählst und was im "
             "Speicher steht. Magst du dich vorstellen?",
             "Du bist die Person, für die ich heute arbeite. Details kenne ich nur, wenn du sie "

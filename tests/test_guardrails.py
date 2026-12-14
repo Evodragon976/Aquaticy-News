@@ -482,8 +482,10 @@ def test_only_ultra_may_save_it_off(sitzung: web.ChatSession, tmp_path: Path) ->
 def test_the_form_shows_the_switch_and_the_rules(sitzung: web.ChatSession) -> None:
     assert web.current_values()["AQUATICY_LEGAL_GUARD"] == "true"
     html = web.UI_FILE.read_text(encoding="utf-8")
-    assert '<legend>Dev settings</legend>' in html
-    assert 'name="AQUATICY_LEGAL_GUARD"' in html
+    # 1.0.0 (Aquaticy News): keine Dev settings mehr in der Oberflaeche. Abschalten kann der
+    # Server weiter nur fuer Ultra (Test oben) -- die Leitplanken bleiben also an.
+    assert '<legend>Dev settings</legend>' not in html
+    assert 'name="AQUATICY_LEGAL_GUARD"' not in html
     overview = guardrails.rules_overview()
     assert [item["id"] for item in overview] == [rule.id for rule in RULES]
     json.dumps(overview)

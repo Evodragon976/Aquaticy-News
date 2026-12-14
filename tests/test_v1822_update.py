@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from aquaticy import VERSION_LABEL, startup
+from aquaticy import startup
 
 
 class Konsole:
@@ -155,9 +155,11 @@ def test_the_update_source_matches_the_readme() -> None:
     19.2.4: Beide Ausgaben liegen in Aquaticy-Ai, der Server in server/ (vorher ein eigenes
     Repo Aquaticy-Server).
     """
-    assert startup.REPOSITORY == "https://github.com/Evodragon976/Aquaticy-Ai.git"
-    erwartet = "server" if "Server" in VERSION_LABEL else ""
-    assert erwartet == startup.UNTERORDNER
+    # 1.0.0: Aquaticy News hat ein eigenes Repo, ohne Unterordner.
+    assert startup.REPOSITORY == "https://github.com/Evodragon976/Aquaticy-News.git"
+    assert startup.UNTERORDNER == ""
+    readme = Path(__file__).resolve().parents[1] / "README.md"
+    assert "Evodragon976/Aquaticy-News" in readme.read_text(encoding="utf-8")
 
 
 # -- echte Signaturpruefung mit git und ssh-keygen ------------------------------------------

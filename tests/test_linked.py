@@ -230,17 +230,15 @@ def _sitzung(tmp_path: Path, gespeichert: dict[str, str], monkeypatch: pytest.Mo
     monkeypatch.setattr(web, "forget_strong_models", lambda *a: None)
 
 
-def test_web_link_needs_the_addon_and_stores_the_key_only_when_accepted(
+def test_web_link_stores_the_key_only_when_accepted(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from aquaticy import web
 
     gespeichert: dict[str, str] = {}
     _sitzung(tmp_path, gespeichert, monkeypatch)
-    monkeypatch.setattr(linked, "inspect", lambda provider, key: pytest.fail("gefragt"))
-
-    antwort, status = web.linked_action({"action": "link", "provider": "mistral",
-                                         "key": MISTRAL_KEY})
-    assert status == 400 and "Installiere zuerst" in antwort["error"] and not gespeichert
+    # 1.0.0 (Aquaticy News): Das Add-on muss nicht mehr vorher installiert sein -- der Schluessel
+    # kommt aus "Modelle und Schluessel" und installiert es nach dem Ja des Anbieters
+    # (tests/test_news_100.py). Hier: mit installiertem Add-on wie bisher.
     addons.mark_installed(_settings(tmp_path, {}), "mistral")
 
     def abgelehnt(provider: str, key: str) -> dict[str, Any]:

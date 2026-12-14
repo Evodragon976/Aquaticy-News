@@ -12,8 +12,9 @@ from pathlib import Path
 import aquaticy
 
 ROOT = Path(__file__).resolve().parents[1]
-NUMMER = "20.1.0"
-NAME = "Server"
+NUMMER = "1.0.0"
+# 1.0.0: Aquaticy News faengt neu bei 1.0.0 an, ohne Namen.
+NAME = ""
 # Seit 15.0.0 darf der Name fehlen.
 LABEL = " ".join(t for t in (NUMMER, NAME) if t)
 
@@ -24,7 +25,7 @@ def test_release_version_is_consistent() -> None:
 
     assert metadata["project"]["version"] == aquaticy.__version__
     assert (ROOT / "README.md").read_text(encoding="utf-8").startswith(
-        f"# Aquaticy AI {label}\n"
+        f"# Aquaticy News {label}\n"
     )
     assert f'window.__AQUATICY_VERSION__ || "{label}"' in (
         ROOT / "aquaticy" / "webui.html"

@@ -59,7 +59,8 @@ def test_ui_uses_the_logo_everywhere() -> None:
     assert 'rel="apple-touch-icon"' in head
 
     assert '<img class="mark" src="/logo.png"' in html
-    assert '<span class="name">Aquaticy</span>' in html
+    # 1.0.0: Die Marke heisst Aquaticy News.
+    assert '<span class="name">Aquaticy News</span>' in html
     assert "flex-direction:column" in html.split(".brand-logo{", 1)[1].split("}", 1)[0]
 
     assert "data:image/svg+xml" not in head
@@ -396,7 +397,8 @@ def test_settings_save_themselves_with_a_small_note() -> None:
         '<form id="settings">'))]
     assert 'type="submit"' not in form, "kein Speichern-Knopf mehr"
     kopf = html[html.index('<div class="sheet-head">'):html.index('<form id="settings">')]
-    assert kopf.index('id="cancel"') < kopf.index("<h2>Einstellungen</h2>"), "Zurück oben links"
+    # 1.0.0 (Aquaticy News): Aus den Einstellungen wird das Konto.
+    assert kopf.index('id="cancel"') < kopf.index("<h2>Konto</h2>"), "Zurück oben links"
     assert 'id="saved-pill"' in kopf
     pille = html[html.index(".saved-pill{"):]
     assert "color:var(--accent)" in pille[:pille.index("}")], "in der Farbe des Designs"

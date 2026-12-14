@@ -3,6 +3,53 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.0.0:** Aus Aquaticy-Server wird **Aquaticy News**, mit eigenem Repo und neuer
+Zählung ab 1.0.0. Grundlage ist Aquaticy-Server 20.1.0.
+
+- **Nachrichten auf der Startseite:** die neuesten Meldungen von tagesschau, BBC World und
+  Deutsche Welle, mit Bild, Quelle und Uhrzeit. Ein Tipp auf eine Meldung startet einen Chat:
+  Aquaticy liest den Artikel und fasst ihn zusammen. Danach fragst du weiter. Im Chat stehen
+  die Meldungen als schmale Leiste oben. Ohne Schlüssel (nur Aquaticy Standard) zeigt ein Tipp
+  den Anriss und führt zu den Schlüsseln.
+- **So holt der Server die Meldungen** (`aquaticy/nachrichten.py`, `/api/news`): nur feste
+  Adressen, über netguard, höchstens 2 MB, ohne Weiterleitung. RSS liest nur defusedxml (keine
+  DTD, keine Entitäten). Links und Bilder gelten nur mit https und nur von den Hosts der
+  Quelle. Text kommt ohne HTML an. Die Oberfläche setzt alles nur als Text ein. Zehn Minuten
+  Cache, kein Thread. Mit Konten braucht `/api/news` eine Anmeldung.
+- **Chat unten in der Mitte:** schmaler und runder, mit Modellauswahl, 🎤 Mikrofon und Senden.
+  📎 Anhängen und der Fast-Knopf stehen nicht mehr in der Eingabe. Den Aufwand stellst du in
+  der Modellauswahl ein.
+- **Schlüssel in der Modellauswahl:** Das Fenster heißt jetzt „Modelle und Schlüssel“. Dort
+  trägst du die API-Schlüssel für Mistral und NVIDIA NIM ein und verwaltest deine Modelle.
+  Neu: Wer dort einen Schlüssel einträgt, bekommt das Add-on dazu installiert, sobald der
+  Anbieter den Schlüssel annimmt. Vorher hieß es „Installiere zuerst das Add-on“, und das
+  Add-on-Fenster gibt es nicht mehr. Abgelehnte Schlüssel installieren nichts.
+- **Keine Einstellungen mehr, nur Design und Konto.** „Einstellungen“ heißt jetzt „Konto“ und
+  enthält nur noch Konto (mit Sicherheit, Abmelden, Daten und Konto löschen), Nutzung und
+  Speicher. **Entfernt aus der Weboberfläche:**
+  - Gmail & Kalender verbinden, Suche (Anbieter, Schlüssel), Ort & Sprache mit Standard-Ort
+    (die Sprache stellst du unter Design ein), Secure Pro öffnen.
+  - Das Add-on-Fenster (GitHub, Wetter, RSS-Feeds und die übrigen Dienste). Ihre Befehle im
+    Chat wie `/wetter` bleiben.
+  - Dev settings: Rechts-Leitplanken-Schalter, Auto-Modell, AI Council, Advisor.
+  - Die Prüfung von Modell und Suche.
+  - Gespeicherte Werte dieser Einstellungen gelten weiter. Die Schutzregeln (netguard,
+    injection, aiguard, guardrails, Rückfragen) sind unverändert.
+  - Websuche, Denken, Strukturieren und Gegenprüfen gehören zum Chat. Sie bleiben in der
+    Modellauswahl, jetzt unter „Suche und Denken“ (vorher „Weitere Einstellungen“).
+- **Repo und Installation:** `install.sh` und `install.ps1` laden Aquaticy News nach
+  `~/Aquaticy-News`. Das Auto-Update holt aus `Evodragon976/Aquaticy-News`. Der Workflow
+  `security.yml` liegt jetzt in diesem Repo.
+- **Hinweise zeigen auf die neuen Orte:** Fehlermeldungen und Antworten nennen jetzt
+  „Modelle und Schlüssel“ statt „Add-ons“ und „Konto“ statt „Einstellungen“. Gmail und
+  Kalender verbindest du im Terminal mit `aquaticy google`; das sagen jetzt auch die Antworten.
+- **Tests:** Neu `tests/test_news_100.py`. Angepasst, weil sich das Verhalten absichtlich
+  ändert: die Tests zum Add-on-Fenster, zu den entfernten Einstellungen, zur Meldung
+  „Installiere zuerst das Add-on“ und zu den Repo-Adressen. Der Rundgang im Browser nimmt den
+  neuen Weg.
+- **Hinweis:** Die tagesschau erlaubt ihre Inhalte nur für den privaten, nicht kommerziellen
+  Gebrauch. Die Oberfläche sagt das unter den Meldungen.
+
 **Neu in 20.1.0 Server:** Aquaticy-Server läuft auf dem Mac.
 
 - **Mac:** `install-server.sh` prüft zuerst die Xcode-Werkzeuge und schlägt `brew install uv`

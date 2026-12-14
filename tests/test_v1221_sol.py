@@ -65,7 +65,8 @@ def test_model_fields_belong_only_to_the_chat_model_form():
     for name in ("AQUATICY_MODEL", "AQUATICY_VISION_MODEL", "AQUATICY_SUBAGENT_MODEL",
                  "AQUATICY_CODE_MODEL", "AQUATICY_API_BASE"):
         assert parsed.fields[name] == ["model-settings"]
-    assert parsed.fields["AQUATICY_SEARCH_BACKEND"] == ["settings"]
+    # 1.0.0 (Aquaticy News): Die Suche hat kein Feld mehr in der Oberflaeche.
+    assert "AQUATICY_SEARCH_BACKEND" not in parsed.fields
     assert 'id="picker-settings"' in source and 'id="model-close"' in source
     assert "Bilderstellung" not in source and "imageMode" not in source
 

@@ -272,6 +272,16 @@ class Protokoll:
         return bool(ok)
 
 
+def atem_holen() -> None:
+    """1.0.0: Der Rundgang klickt viel schneller als ein Mensch. Mit den Nachrichten und den
+    Schluesseln im Modellfenster kommen mehr Anfragen dazu -- vor jedem Abschnitt beginnt die
+    Grenze je Konto (240 je Minute) darum neu. Die Grenze selbst bleibt, wie sie ist."""
+    from aquaticy import web
+
+    with web.REQUEST_LIMIT._lock:
+        web.REQUEST_LIMIT._events.clear()
+
+
 def freier_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -293,6 +303,20 @@ def starte_server(agent: FakeAgent) -> int:
                 "tier": "", "tokens": None}
 
     linked.inspect = _gestellter_anbieter                # type: ignore[assignment]
+
+    # 1.0.0: Die Nachrichten kommen gestellt -- der Rundgang braucht kein Netz. Ohne Bild,
+    # damit der Browser nichts von aussen laedt.
+    from aquaticy import nachrichten
+
+    def _gestellte_nachrichten(sprache: str = "de", **_: Any) -> dict[str, Any]:
+        return {"stand": "2026-12-14T08:00:00+00:00", "meldungen": [
+            {"id": f"tagesschau-{n}", "quelle": "tagesschau", "quelle_name": "tagesschau",
+             "titel": f"Rundgang-Meldung {n}", "anriss": f"Anriss der Meldung {n}.",
+             "link": f"https://www.tagesschau.de/inland/meldung-{n}.html", "bild": "",
+             "bild_alt": "", "datum": "2026-12-14T07:5{n}:00+00:00", "credit": "",
+             "sprache": sprache} for n in range(1, 5)]}
+
+    nachrichten.neueste = _gestellte_nachrichten         # type: ignore[assignment]
 
 
 
@@ -495,85 +519,42 @@ def normales_konto(browser: Any, port: int, log: Protokoll, fehler: list[str]) -
 
     log.pruefe(pg.locator("#keys").count() == 0 and pg.locator("#linked-quick-key").count() == 0,
                "kein Schlüsselfeld in den Einstellungen und kein Sammelfeld")
-    pg.click("#btn-addons-modell")
-    pg.wait_for_selector('#addon-list .addon[data-id="mistral"]', timeout=10_000)
-    pg.wait_for_timeout(400)
-    reihe = pg.eval_on_selector_all("#addon-list .addon", "es => es.map(e => e.dataset.id)")
-    log.pruefe(reihe[:2] == ["nvidia_nim", "mistral"],
+    # 1.0.0 (Aquaticy News): Die Schluessel stehen direkt in "Modelle und Schluessel".
+    pg.wait_for_selector("#model-keys .model-key", timeout=10_000)
+    reihe = pg.locator("#model-keys .model-key > b").all_inner_texts()
+    log.pruefe(reihe[:2] == ["NVIDIA NIM", "Mistral"],
                f"NVIDIA NIM und darunter Mistral stehen oben: {reihe[:3]}")
-    karte = pg.locator('.addon[data-id="mistral"]')
-    log.pruefe(karte.locator("input[type=password]").count() == 0,
-               "vor dem Installieren gibt es kein Schlüsselfeld")
-    karte.locator("button", has_text="Installieren").click()
-    pg.wait_for_selector('.addon[data-id="mistral"] .addon-konto input[type=password]',
-                         timeout=10_000)
-    karte = pg.locator('.addon[data-id="mistral"]')
+    karte = pg.locator("#model-keys .model-key", has_text="Mistral")
     wege = karte.locator(".anmelden a").all_inner_texts()
-    # 16.0.0 (Aquaticy-Test): kein "Mit Google" mehr -- ein Link zur Schluessel-Seite.
-    log.pruefe(wege == ["Schlüssel bei Mistral AI holen"]
-               and not any("Google" in w for w in wege),
-               f"nach dem Installieren: Link zur Schlüssel-Seite des Anbieters ({wege})")
+    log.pruefe(wege == ["Schlüssel bei Mistral AI holen"],
+               f"ein Link zur Schlüssel-Seite des Anbieters ({wege})")
     ziel = karte.locator(".anmelden a").first.get_attribute("href") or ""
     log.pruefe(ziel == "https://console.mistral.ai/api-keys", f"der Link führt zu Mistral: {ziel}")
-    log.pruefe(karte.locator(".schalter").count() == 0, "kein Schalter: installiert heißt an")
     karte.locator("input[type=password]").fill("rundgang" + "x" * 24)
-    karte.locator("button", has_text="Verknüpfen").click()
-    pg.wait_for_selector(
-        '.addon[data-id="mistral"] .addon-konto button:has-text("Schlüssel entfernen")',
-        timeout=10_000)
-    stand = pg.inner_text('.addon[data-id="mistral"] .addon-konto')
-    log.pruefe(stand.startswith("Verknüpft") and "Mistral Small" in stand,
+    karte.get_by_role("button", name="Verknüpfen").click()
+    pg.wait_for_function(
+        """() => [...document.querySelectorAll('#model-keys .model-key')]
+             .some(k => k.textContent.includes('Mistral')
+                        && k.textContent.includes('Schlüssel entfernen'))""", timeout=10_000)
+    stand = pg.locator("#model-keys .model-key", has_text="Mistral").inner_text()
+    log.pruefe("Verknüpft" in stand and "Mistral Small" in stand,
                f"verknüpft, mit den Modellen: {stand[:60]!r}")
     log.pruefe("rundgangxxxx" not in pg.content(), "der Schlüssel steht nirgends auf der Seite")
-    pg.locator('.addon[data-id="mistral"] button', has_text="Schlüssel entfernen").click()
+    pg.locator("#model-keys .model-key", has_text="Mistral").get_by_role(
+        "button", name="Schlüssel entfernen").click()
     pg.wait_for_selector("#guardbox.open", state="visible")
     # 19.0.1: Der Titel heisst "Kurz bestätigen" (Einfache Sprache: ohne "bitte").
     log.pruefe("kurz bestätigen" in pg.inner_text("#guard-head").lower(),
                "Entfernen fragt im eigenen Fenster nach")
     pg.click("#guard-ok")
-    pg.wait_for_selector('.addon[data-id="mistral"] .addon-konto input[type=password]',
+    pg.wait_for_selector("#model-keys .model-key input[type=password] >> nth=1",
                          timeout=10_000)
     log.pruefe(True, "und der Schlüssel ist wieder weg")
-    pg.locator('.addon[data-id="mistral"] button', has_text="Deinstallieren").click()
-    pg.wait_for_selector("#guardbox.open", state="visible")
-    pg.click("#guard-ok")
-    pg.wait_for_selector('.addon[data-id="mistral"] button:has-text("Installieren")',
-                         timeout=10_000)
-    pg.click("#addon-close")
-    pg.wait_for_selector("#addonbox", state="hidden")
     pg.click("#model-close")
     pg.wait_for_selector("#modelbox.open", state="hidden")
-    pg.click("#btn-settings")
-    pg.wait_for_selector("#overlay.open", state="visible")
-    log.pruefe(
-        pg.is_checked("#legalguard") and pg.is_enabled("#legalguard"),
-        "der Schalter ist an und nicht ausgegraut",
-    )
-    deckkraft = pg.eval_on_selector("#dev-settings", "e => getComputedStyle(e).opacity")
-    log.pruefe(deckkraft == "1", f"die Dev settings sind nicht blass ({deckkraft})")
-    pg.click('#secnav button:has-text("Dev settings")')
-    pg.wait_for_timeout(700)
-    pg.click("#legalguard")
-    pg.wait_for_selector("#guardbox.open", state="visible")
-    pg.wait_for_timeout(300)
-    log.pruefe(
-        "nur mit einem Ultra-Konto" in pg.inner_text("#guard-title"),
-        f"beim Draufdruecken kommt der Hinweis: {pg.inner_text('#guard-title')[:60]!r}",
-    )
-    log.pruefe(not pg.is_visible("#guard-cancel"), "dort gibt es nichts abzubrechen")
-    pg.click("#guard-ok")
-    pg.wait_for_selector("#guardbox", state="hidden")
-    log.pruefe(pg.is_checked("#legalguard"), "und die Leitplanken bleiben an")
-
-    pg.evaluate("() => document.querySelector('#settings').requestSubmit()")
-    pg.wait_for_timeout(1200)
-    log.pruefe(
-        "Gespeichert" in pg.inner_text("#saved-pill"),
-        f"Speichern klappt trotzdem: {pg.inner_text('#saved-pill')[:50]!r}",
-    )
-
-    pg.click("#cancel")
-    pg.wait_for_selector("#overlay", state="hidden")
+    # 1.0.0 (Aquaticy News): Keine Dev settings mehr in der Oberflaeche -- der Server bleibt
+    # bei seiner Regel: Die Leitplanken schaltet nur Ultra ab.
+    log.pruefe(pg.locator("#legalguard").count() == 0, "kein Leitplanken-Schalter mehr")
     antwort = pg.evaluate(
         """async () => {
           const r = await fetch("/api/config", {method: "POST",
@@ -592,14 +573,11 @@ def normales_konto(browser: Any, port: int, log: Protokoll, fehler: list[str]) -
         "und danach steht der Schalter weiter auf an",
     )
 
-    pg.click("#btn-settings")
-    pg.wait_for_selector("#overlay.open", state="visible")
-    pg.wait_for_timeout(700)
     log.pruefe(pg.locator("#usermode").count() == 0, "16.0.0 (Aquaticy-Test): kein User mode mehr")
-
-    log.pruefe(pg.eval_on_selector('[name="AQUATICY_API_BASE"]', "e => e.readOnly")
-               and pg.eval_on_selector('[name="AQUATICY_SEARXNG_URL"]', "e => e.readOnly"),
-               "Modell- und SearXNG-Adresse sind schreibgeschuetzt")
+    # 1.0.0 (Aquaticy News): Die SearXNG-Adresse hat kein Feld mehr; die Modelladresse ist
+    # oben schon als schreibgeschuetzt geprueft.
+    log.pruefe(pg.locator('[name="AQUATICY_SEARXNG_URL"]').count() == 0,
+               "kein Feld für die SearXNG-Adresse")
     antwort = pg.evaluate(
         """async () => {
           const r = await fetch("/api/config", {method: "POST",
@@ -622,10 +600,10 @@ def normales_konto(browser: Any, port: int, log: Protokoll, fehler: list[str]) -
     # 16.0.1 (Aquaticy-Test): Den User mode gibt es nicht mehr -- der Server speichert ihn nie.
     log.pruefe("AQUATICY_VM_USER_MODE" not in str(antwort.get("values", antwort)),
                "am Formular vorbei speichert der Server keinen User mode")
-    pg.click("#btn-addons")
-    pg.wait_for_selector("#addon-list .addon", timeout=10_000)
-    pg.wait_for_timeout(400)
-    log.pruefe(pg.locator('.addon[data-id="whatsapp"]').count() == 0,
+    # 1.0.0 (Aquaticy News): kein Add-on-Fenster mehr; der Server zaehlt weiter.
+    liste = pg.evaluate("async () => (await (await fetch('/api/addons')).json()).addons"
+                        ".map(a => a.id)")
+    log.pruefe("whatsapp" not in liste,
                "16.0.0 (Aquaticy-Test): WhatsApp steht nicht mehr bei den Add-ons")
     antwort = pg.evaluate(
         """async () => {
@@ -637,9 +615,16 @@ def normales_konto(browser: Any, port: int, log: Protokoll, fehler: list[str]) -
     )
     log.pruefe(not antwort.get("ok") and "gibt es nicht" in str(antwort.get("error", "")),
                "am Fenster vorbei kennt der Server keine virtual-machine-Add-ons")
-    pg.locator('.addon[data-id="feeds"] button', has_text="Installieren").click()
-    pg.wait_for_selector('.addon[data-id="feeds"] textarea', timeout=10_000)
-    log.pruefe(True, "Add-ons ohne virtual machine (RSS-Feeds) gehen auch mit dem normalen Konto")
+    antwort = pg.evaluate(
+        """async () => {
+          const r = await fetch("/api/addons", {method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({action: "install", id: "feeds"})});
+          return await r.json();
+        }"""
+    )
+    log.pruefe(antwort.get("ok") is not False,
+               "Add-ons ohne virtual machine (RSS-Feeds) gehen auch mit dem normalen Konto")
     antwort = pg.evaluate(
         """async () => {
           const r = await fetch("/api/config", {method: "POST",
@@ -849,7 +834,10 @@ def lege_chats_an() -> None:
 def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
              nur: set[str]) -> None:
     def dran(name: str) -> bool:
-        return not nur or name in nur
+        if not nur or name in nur:
+            atem_holen()
+            return True
+        return False
 
     def foto(name: str) -> None:
         if bilder:
@@ -865,7 +853,13 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         log.abschnitt("1. Der erste Eindruck")
         log.pruefe(pg.is_visible("#greeting"), "Begrüßung steht da")
         log.pruefe(pg.inner_text("#version").startswith("v"), "Version in der Kopfzeile")
-        log.pruefe(pg.locator(".chip").count() >= 2, "Beispielfragen vorhanden")
+        # 1.0.0: Statt der Beispielfragen stehen die neuesten Nachrichten da.
+        pg.wait_for_selector("#news-list .news-card", state="visible")
+        log.pruefe(pg.locator("#news-list .news-card").count() == 4,
+                   "die Nachrichten stehen da")
+        log.pruefe(pg.locator(".chip:visible").count() == 0, "keine Beispielfragen mehr")
+        log.pruefe("tagesschau" in pg.inner_text(".news-credit"),
+                   "unter den Nachrichten stehen Quellen und Nutzung")
         log.pruefe(
             pg.is_visible(".ki-hinweis") and "schreibt eine KI" in pg.inner_text(".ki-hinweis"),
             "unten steht, dass die Texte von einer KI kommen",
@@ -907,11 +901,13 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         pg.fill("#input", "langsam bitte")
         pg.click("#send")
         pg.wait_for_selector("#stop", state="visible")
-        log.pruefe(not pg.is_visible("#clip"), "das Anhängen weicht dem Abbruch")
+        # 1.0.0: Die Eingabe hat kein Anhaengen mehr -- nur Modell, Mikrofon und Senden.
+        log.pruefe(pg.is_disabled("#send"), "Senden ruht, solange Aquaticy arbeitet")
         pg.click("#stop")
         pg.wait_for_timeout(1200)
         log.pruefe(agent.abgebrochen, "der Lauf wird wirklich gestoppt")
-        log.pruefe(pg.is_visible("#clip"), "danach ist das Anhängen wieder da")
+        log.pruefe(pg.is_enabled("#send") and not pg.is_visible("#stop"),
+                   "danach geht Senden wieder")
         agent.abgebrochen = False
 
     if dran("modi"):
@@ -1313,44 +1309,15 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
                    "wer ihn zu Ende gesehen hat, bekommt ihn nicht wieder")
 
     if dran("vorschlaege"):
-        log.abschnitt("4d. Vorschläge passen zum Modus")
+        log.abschnitt("4d. Nachrichten statt Vorschlägen (1.0.0)")
         pg.reload()
-        pg.wait_for_selector("#chips")
-        vorschlag = pg.inner_text("#chips")
-
-
-
-        aus_liste = pg.evaluate(
-            """() => [...document.querySelectorAll("#chips .chip")]
-                     .every(c => TEXTE.suggestions.normal.includes(c.textContent.trim()))"""
-        )
-        log.pruefe(aus_liste,
-                   f"im Standardmodus geht es ums Suchen ({vorschlag[:40]!r})")
-        log.pruefe(not pg.is_visible("#chips-code"), "die Coding-Vorschläge sind weg")
-        pg.click('#modes .mode[data-mode="code"]')
-        pg.wait_for_timeout(400)
-        log.pruefe(pg.is_visible("#chips-code"), "im Code-Modus stehen die anderen da")
-        log.pruefe(not pg.is_visible("#chips"), "und die Suchvorschläge sind weg")
-
-
-
-        aus_liste = pg.evaluate(
-            """() => [...document.querySelectorAll("#chips-code .chip")]
-                     .every(c => TEXTE.suggestions.code.includes(c.textContent.trim()))"""
-        )
-        code_text = pg.inner_text("#chips-code")
-        log.pruefe(aus_liste, f"es geht ums Programmieren ({code_text[:40]!r})")
-        pg.click('#modes .mode[data-mode="pro"]')
-        pg.wait_for_timeout(400)
-        log.pruefe(pg.is_visible("#chips") and not pg.is_visible("#chips-code"),
-                   "im Pro-Modus wieder die Suchvorschläge")
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(400)
-
-        pg.click("#chips .chip >> nth=0")
-        pg.wait_for_timeout(200)
-        log.pruefe(len(pg.input_value("#input")) > 5, "ein Klick füllt die Eingabe")
-        pg.fill("#input", "")
+        pg.wait_for_selector("#news-list .news-card", state="visible")
+        for modus in ("code", "pro", "normal"):
+            pg.click(f'#modes .mode[data-mode="{modus}"]')
+            pg.wait_for_timeout(400)
+            log.pruefe(pg.locator(".chip:visible").count() == 0
+                       and pg.is_visible("#news-list"),
+                       f"{modus}: Nachrichten, keine Vorschläge")
 
     if dran("rueckfrage"):
         log.abschnitt("5. Rückfrage")
@@ -1462,183 +1429,62 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
     # 16.0.0 (Aquaticy-Test): Abschnitt "usermode" entfaellt -- keine virtual machine.
 
     if dran("addons"):
-        log.abschnitt("6c. Add-ons und Login-Apps")
-        pg.click("#btn-settings")
-        pg.wait_for_selector("#overlay.open", state="visible")
-        pg.wait_for_timeout(700)
-        pg.click('#secnav button:has-text("Add-ons")')
-        pg.wait_for_timeout(700)
-        log.pruefe(pg.locator("#btn-loginapps").count() == 0,
-                   "16.0.0 (Aquaticy-Test): keine Login-Apps mehr")
-        pg.click("#btn-addons")
-        pg.wait_for_selector("#addonbox.open", state="visible")
-        pg.wait_for_selector("#addon-list .addon", timeout=10_000)
-        pg.wait_for_timeout(500)
-        karten = pg.locator("#addon-list .addon")
-        namen = [karten.nth(i).locator(".addon-name").inner_text() for i in range(karten.count())]
-        log.pruefe(
-            {"GitHub", "Wetter"} <= set(namen)
-            and not {"WhatsApp Web", "Signal", "Blender"} & set(namen),
-            f"die gewuenschten Add-ons sind da, ohne die der VM: {namen}",
-        )
-        log.pruefe(pg.locator(".addon-badge", has_text="Vorschlag").count() >= 2,
-                   "und Vorschlaege dazu")
-        log.pruefe(
-            all(karten.nth(i).locator("button", has_text="Installieren").count() == 1
-                for i in range(karten.count())),
-            "jedes Add-on hat einen Installieren-Knopf",
-        )
-        wetter = pg.locator('.addon[data-id="wetter"]')
-        wetter.locator("button", has_text="Installieren").click()
-        pg.wait_for_selector('.addon[data-id="wetter"] .schalter', timeout=10_000)
-        wetter = pg.locator('.addon[data-id="wetter"]')
-        log.pruefe(wetter.locator(".schalter").is_checked(), "installiert ist es gleich an")
-        log.pruefe(wetter.locator("button", has_text="Deinstallieren").count() == 1,
-                   "und laesst sich wieder deinstallieren")
-        log.pruefe("Keine Anmeldung" in wetter.inner_text(), "darunter: wie man sich anmeldet")
-        log.pruefe(wetter.locator(".addon-rechte .seg button").count() == 2,
-                   "darunter die Rechte als einfache Wahl")
-        wetter.locator(".seg button", has_text="Nur mein Ort").click()
-        pg.wait_for_timeout(900)
-        knopf = pg.locator('.addon[data-id="wetter"] .seg button', has_text="Nur mein Ort")
-        log.pruefe(knopf.get_attribute("aria-checked") == "true", "die Wahl ist markiert")
-        rechte = pg.evaluate("""async () => (await (await fetch('/api/addons')).json())
-            .addons.find(a => a.id === 'wetter').rechte""")
-        log.pruefe(rechte.get("orte") == "meiner", "und beim Server gespeichert")
-        wetter.locator(".schalter").click()
-        pg.wait_for_timeout(900)
-        log.pruefe(not pg.locator('.addon[data-id="wetter"] .schalter').is_checked(),
-                   "ausschalten klappt")
-        stand = pg.evaluate("async () => (await (await fetch('/api/addons')).json()).active")
-        log.pruefe("wetter" not in stand, "und der Server sieht es auch aus")
-        pg.locator('.addon[data-id="github"] button', has_text="Installieren").click()
-        pg.wait_for_selector('.addon[data-id="github"] input[type=password]', timeout=10_000)
-        log.pruefe(True, "nach dem Installieren von GitHub steht das Token-Feld darunter")
-        pg.locator('.addon[data-id="wetter"] button', has_text="Deinstallieren").click()
+        log.abschnitt("6c. Schlüssel unter Modelle und Schlüssel (1.0.0)")
+        log.pruefe(pg.locator("#btn-addons").count() == 0, "kein Add-on-Fenster mehr")
+        menue(pg)
+        pg.click("#picker-settings")
+        pg.wait_for_selector("#modelbox.open", state="visible")
+        pg.wait_for_selector("#model-keys .model-key", timeout=10_000)
+        namen = pg.locator("#model-keys .model-key > b").all_inner_texts()
+        log.pruefe({"Mistral", "NVIDIA NIM"} <= set(namen), f"Schlüssel für {namen}")
+        mistral = pg.locator("#model-keys .model-key", has_text="Mistral")
+        mistral.locator("input[type=password]").fill("A1b2" * 8)
+        mistral.get_by_role("button", name="Verknüpfen").click()
+        pg.wait_for_function(
+            """() => [...document.querySelectorAll('#model-keys .model-key')]
+                 .some(k => k.textContent.includes('Mistral')
+                            && k.textContent.includes('Verknüpft'))""", timeout=10_000)
+        stand = pg.evaluate("""async () => (await (await fetch('/api/addons')).json())
+            .addons.find(a => a.id === 'mistral')""")
+        log.pruefe(stand.get("installed") and stand.get("konto", {}).get("linked"),
+                   "verknüpft, und das Add-on ist dabei mitgekommen")
+        log.pruefe("A1b2A1b2" not in pg.content(), "der Schlüssel steht nicht in der Seite")
+        foto("06c-schluessel")
+        mistral = pg.locator("#model-keys .model-key", has_text="Mistral")
+        mistral.get_by_role("button", name="Schlüssel entfernen").click()
         pg.wait_for_selector("#guardbox.open", state="visible")
-        log.pruefe("deinstallieren" in pg.inner_text("#guard-title"),
-                   "vor dem Deinstallieren wird gefragt")
         pg.click("#guard-ok")
-        pg.wait_for_selector("#guardbox", state="hidden")
-        pg.wait_for_timeout(900)
-        log.pruefe(
-            pg.locator('.addon[data-id="wetter"] button', has_text="Installieren").count() == 1,
-            "deinstalliert steht wieder Installieren da",
-        )
-        foto("addons")
-        pg.click("#addon-close")
-        pg.wait_for_selector("#addonbox", state="hidden")
-        pg.click('#secnav button:has-text("Dev settings")')
-        pg.wait_for_timeout(700)
-        log.pruefe(pg.locator('#dev-settings [name="AQUATICY_AUTO_MODEL"]').count() == 1,
-                   "Dev settings: Schalter 'Modell automatisch wählen'")
-        pg.check("#automodel")
-        pg.wait_for_timeout(1500)
-        log.pruefe("Gespeichert" in pg.inner_text("#saved-pill"),
-                   "oben im Fenster steht kurz 'Gespeichert'")
-        log.pruefe(pg.locator('#settings button[type="submit"]').count() == 0,
-                   "einen Speichern-Knopf gibt es nicht mehr")
-        log.pruefe("Auto · " in pg.inner_text("#model-name"),
-                   f"oben steht Auto: {pg.inner_text('#model-name')!r}")
-        pg.wait_for_timeout(700)
-        pg.uncheck("#automodel")
-        pg.wait_for_timeout(1500)
-        log.pruefe("Auto" not in pg.inner_text("#model-name"), "und wieder aus")
-        if pg.is_visible("#overlay.open"):
-            pg.click("#cancel")
-        pg.wait_for_timeout(500)
+        pg.wait_for_function(
+            """() => [...document.querySelectorAll('#model-keys .model-key')]
+                 .some(k => k.textContent.includes('Mistral')
+                            && !k.textContent.includes('Verknüpft'))""", timeout=10_000)
+        log.pruefe(True, "und wieder entfernt")
+        pg.click("#model-close")
+        pg.wait_for_selector("#modelbox", state="hidden")
 
     if dran("einstellungen"):
-        log.abschnitt("7. Einstellungen")
+        log.abschnitt("7. Konto statt Einstellungen (1.0.0)")
+        log.pruefe(pg.inner_text("#btn-settings").strip() == "Konto",
+                   "in der Seitenleiste steht Konto")
         pg.click("#btn-settings")
         pg.wait_for_selector("#overlay.open", state="visible")
         pg.wait_for_timeout(700)
         marken = pg.locator("#secnav button").count()
         abschnitte = pg.locator("#settings fieldset").count()
         log.pruefe(marken == abschnitte, f"{marken} Sprungmarken zu {abschnitte} Abschnitten")
-        for feld in ("AQUATICY_MODEL", "AQUATICY_CODE_MODEL", "AQUATICY_LOCATION"):
-            log.pruefe(pg.locator(f'[name="{feld}"]').count() == 1, f"{feld} im Formular")
-        # 16.0.0 (Aquaticy-Test): kein Heimnetz und kein Lager mehr.
-        for feld in ("AQUATICY_LAN_SUBNET", "AQUATICY_STORAGE_URL"):
-            log.pruefe(pg.locator(f'[name="{feld}"]').count() == 0, f"{feld} ist weg")
-        pg.click('#secnav button:has-text("Suche")')
-        # Seit 14.1.3 Luna steht "Suche" weiter oben: Von weit unten dauert das sanfte
-        # Scrollen laenger. Warten, bis die Seite stillsteht (hoechstens 4 Sekunden).
-        vorher = -1.0
-        for _ in range(20):
-            pg.wait_for_timeout(200)
-            jetzt = pg.eval_on_selector("#overlay .sheet", "e => e.scrollTop")
-            if jetzt == vorher:
-                break
-            vorher = jetzt
-        kopf = pg.eval_on_selector("#overlay .sheet-head", "e => e.getBoundingClientRect().bottom")
-        ziel = pg.eval_on_selector(
-            '#settings fieldset:has(legend:text-is("Suche"))',
-            "e => e.getBoundingClientRect().top",
-        )
-        log.pruefe(ziel >= kopf - 4,
-                   f"der Sprung landet unter dem stehenden Kopf ({ziel:.0f} / {kopf:.0f})")
-        for knopf, notiz in (
-            ("#probe", "#probe-note"),
-        ):
-            pg.click(knopf)
-            pg.wait_for_timeout(1400)
-            gesagt = pg.inner_text(notiz).strip()
-            log.pruefe(bool(gesagt), f"{knopf} meldet etwas: {gesagt[:50]!r}")
-        # 16.0.0 (Aquaticy-Test): keine Auslastung, kein Mitlesen, keine virtual machine.
-        log.pruefe(all(pg.locator(i).count() == 0 for i in ("#showload", "#showtrace",
-                                                             "#usermode")),
-                   "Auslastung, Mitlesen und User mode sind weg")
-
-        log.pruefe(
-            pg.locator('#secnav button:has-text("Dev settings")').count() == 1,
-            "die Dev settings haben eine Sprungmarke",
-        )
-        log.pruefe(
-            pg.is_checked("#legalguard") and pg.is_enabled("#legalguard"),
-            "die Rechts-Leitplanken stehen auf an, und Pro darf sie umstellen",
-        )
-        regeln = pg.locator("#legal-rule-list li").count()
-        log.pruefe(regeln == 11, f"die Regeln stehen in der Liste ({regeln})")
-        pg.click('#secnav button:has-text("Dev settings")')
-        pg.wait_for_timeout(700)
-        pg.click("#legalguard")
-        pg.wait_for_selector("#guardbox.open", state="visible")
-        pg.wait_for_timeout(300)
-        log.pruefe(
-            "wirklich sicher" in pg.inner_text("#guard-title")
-            and pg.inner_text("#guard-cancel").strip() == "Abbrechen"
-            and pg.inner_text("#guard-ok").strip() == "Weiter",
-            "Ausschalten fragt: wirklich sicher? -- mit Abbrechen und Weiter",
-        )
-        log.pruefe(pg.is_checked("#legalguard"), "solange gefragt wird, bleibt er an")
-        pg.click("#guard-cancel")
-        pg.wait_for_selector("#guardbox", state="hidden")
-        log.pruefe(
-            pg.is_checked("#legalguard"),
-            "wer abbricht, behaelt die Leitplanken",
-        )
-        pg.click("#legalguard")
-        pg.wait_for_selector("#guardbox.open", state="visible")
-        pg.wait_for_timeout(300)
-        pg.click("#guard-ok")
-        pg.wait_for_selector("#guardbox", state="hidden")
-        log.pruefe(not pg.is_checked("#legalguard"), "mit Weiter geht er aus")
-        pg.click("#legalguard")
-        pg.wait_for_timeout(400)
-        log.pruefe(
-            pg.is_checked("#legalguard") and not pg.is_visible("#guardbox.open"),
-            "Einschalten geht ohne Rueckfrage",
-        )
-        pg.click("#legalguard")
-        pg.wait_for_selector("#guardbox.open", state="visible")
-        pg.keyboard.press("Escape")
-        pg.wait_for_selector("#guardbox", state="hidden")
-        log.pruefe(
-            pg.is_checked("#legalguard") and pg.is_visible("#overlay.open"),
-            "Escape bricht nur die Rueckfrage ab, die Einstellungen bleiben offen",
-        )
-        foto("07-einstellungen")
+        legenden = pg.locator("#settings fieldset > legend").all_text_contents()
+        log.pruefe(legenden == ["Konto", "Nutzung", "Speicher"],
+                   f"nur Konto, Nutzung und Speicher ({legenden})")
+        for feld in ("AQUATICY_LOCATION", "AQUATICY_SEARCH_BACKEND", "AQUATICY_GOOGLE",
+                     "AQUATICY_LEGAL_GUARD", "AQUATICY_AUTO_MODEL", "AQUATICY_LAN_SUBNET",
+                     "AQUATICY_STORAGE_URL"):
+            log.pruefe(pg.locator(f'#settings [name="{feld}"]').count() == 0, f"{feld} ist weg")
+        log.pruefe(pg.is_visible("#account-logout") and pg.locator("#account-delete").count(),
+                   "Abmelden und Konto löschen sind da")
+        werte = pg.evaluate("async () => (await (await fetch('/api/config')).json()).values")
+        log.pruefe(werte.get("AQUATICY_LEGAL_GUARD") == "true",
+                   "die Rechts-Leitplanken bleiben beim Server an")
+        foto("07-konto")
         pg.click("#cancel")
         pg.wait_for_timeout(500)
         log.pruefe(not pg.is_visible("#overlay.open"), "das Fenster geht wieder zu")
@@ -2185,15 +2031,51 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         log.pruefe(pg.locator("#btn-coworker").count() == 0, "es gibt keinen Coworker-Knopf")
 
         log.abschnitt("16. Google")
-        log.pruefe(pg.locator("#google-write").count() == 1, "der Schalter zum Ändern ist da")
-        log.pruefe(
-            "Verschickt wird nie eine Mail" in pg.inner_text("#google-write + label"),
-            "und sagt, dass nichts verschickt wird",
-        )
+        # 1.0.0 (Aquaticy News): Gmail & Kalender verbindet man im Terminal (aquaticy google).
+        log.pruefe(pg.locator("#google-write").count() == 0,
+                   "kein Google-Bereich mehr in der Oberfläche")
         pg.click("#cancel")
         pg.wait_for_timeout(500)
 
     # 16.0.0 (Aquaticy-Test): Abschnitt "werkstatt2" entfaellt -- keine virtual machine.
+
+    if dran("nachrichten"):
+        log.abschnitt("17. Nachrichten (1.0.0)")
+        pg.click("#btn-new")
+        pg.wait_for_selector("#news-list .news-card", state="visible")
+        mitte = pg.evaluate("""() => { const r = document.querySelector('.composer')
+                                .getBoundingClientRect();
+                              return Math.abs((r.left + r.right) / 2
+                                - (document.querySelector('main').getBoundingClientRect().left
+                                   + document.querySelector('main').getBoundingClientRect()
+                                     .right) / 2); }""")
+        log.pruefe(mitte < 4, f"die Eingabe steht unten in der Mitte ({mitte:.1f} px daneben)")
+        log.pruefe(pg.is_visible("#mic") and pg.is_visible("#btn-model")
+                   and pg.is_visible("#send"), "in der Eingabe: Mikrofon, Modell und Senden")
+        # Nur Aquaticy Standard: Es kann nicht zusammenfassen. Ein Tipp zeigt den Anriss und
+        # fuehrt zu den Schluesseln.
+        pg.evaluate("nurStandard = true")
+        vorher = len(agent.gesehen)
+        pg.click("#news-list .news-card >> nth=0")
+        pg.wait_for_selector("#guardbox.open", state="visible")
+        log.pruefe("Anriss der Meldung 1." in pg.inner_text("#guardbox")
+                   and len(agent.gesehen) == vorher,
+                   "nur mit Standard: der Anriss, keine Frage an das Modell")
+        pg.click("#guard-ok")
+        pg.wait_for_selector("#modelbox.open", state="visible")
+        log.pruefe(pg.is_visible("#model-keys"), "und der Knopf führt zu den Schlüsseln")
+        pg.click("#model-close")
+        pg.wait_for_selector("#modelbox", state="hidden")
+        pg.evaluate("nurStandard = false")
+        pg.click("#news-list .news-card >> nth=1")
+        pg.wait_for_selector(".msg.bot .bubble", state="visible")
+        pg.wait_for_timeout(500)
+        frage = agent.gesehen[-1]["text"] if len(agent.gesehen) > vorher else ""
+        log.pruefe("Rundgang-Meldung 2" in frage
+                   and "https://www.tagesschau.de/inland/meldung-2.html" in frage,
+                   f"ein Tipp fragt nach einer Zusammenfassung ({frage[:60]!r})")
+        log.pruefe(pg.is_visible("#news-list"), "im Chat bleiben die Nachrichten oben")
+        foto("17-nachrichten-chat")
 
     if dran("bewegung"):
         log.abschnitt("18. Bewegung")

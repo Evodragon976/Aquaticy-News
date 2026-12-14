@@ -100,7 +100,8 @@ def _kasten(settings: Settings, scopes: list[str], *, direct: bool = False, writ
 def test_read_only_rights_are_explained_before_anything_is_sent(settings: Settings) -> None:
     kasten, gefragt, anfragen = _kasten(settings, LESEN)
     fehler = kasten.call("calendar_add", dict(TERMIN))["error"]
-    assert "Verbinden" in fehler and "Haken" in fehler and "Termine" in fehler
+    # 1.0.0 (Aquaticy News): neu verbunden wird im Terminal.
+    assert "aquaticy google --aendern" in fehler and "Haken" in fehler and "Termine" in fehler
     assert "Mail-Entwuerfe" in kasten.call("mail_draft", dict(ENTWURF))["error"]
     assert gefragt == [] and anfragen == []
 
@@ -216,9 +217,9 @@ def test_the_model_cannot_turn_the_switch_on() -> None:
 def test_the_switch_is_in_the_form_and_the_english_texts() -> None:
     assert "AQUATICY_GOOGLE_DIRECT" in web.SETTING_KEYS
     html = (Path(web.__file__).parent / "webui.html").read_text(encoding="utf-8")
-    assert 'name="AQUATICY_GOOGLE_DIRECT"' in html
-    assert '"Auf Befehl ohne Rückfrage ändern": "Change on command without asking"' in html
-    assert "Google hat das Ändern noch nicht erlaubt" in html
+    # 1.0.0 (Aquaticy News): Gmail & Kalender haben keinen Bereich mehr in der Oberflaeche.
+    # Der Schalter bleibt fuer den Server (SETTING_KEYS) und das Terminal.
+    assert 'name="AQUATICY_GOOGLE_DIRECT"' not in html
 
 
 def test_the_state_says_what_google_granted(settings: Settings) -> None:
@@ -260,7 +261,8 @@ def test_the_model_hears_where_changing_is_turned_on(
     monkeypatch.setattr(agent.toolbox, "calendar_events",
                         lambda days=7, query="", count=10: {"events": []})
     agent.ask("Welche Termine habe ich morgen?", stream=False)
-    assert "Ändern erlaubt" in json.dumps(modell.verlaeufe[0], ensure_ascii=False)
+    # 1.0.0 (Aquaticy News): Das Aendern erlaubt man im Terminal.
+    assert "aquaticy google --aendern" in json.dumps(modell.verlaeufe[0], ensure_ascii=False)
     assert "calendar_add" not in modell.werkzeuge[0]
 
 

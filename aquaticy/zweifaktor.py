@@ -422,7 +422,7 @@ def mail_code(zweck: str, name: str, email: str, code: str, website: str,
                     f"{email} an. Mit diesem Code bestätigst du, dass du es bist:",
                     "Der Code gilt 10 Minuten. Gib ihn an niemanden weiter.",
                     "Warst du das nicht? Dann kennt jemand dein Passwort. Ändere es in Aquaticy "
-                    "unter Einstellungen → Konto."]
+                    "unter Konto."]
     return (betreff, _text(titel, absaetze, code, website, sprache),
             _html(titel, absaetze, code, website, sprache))
 
@@ -448,7 +448,7 @@ def mail_warnung(name: str, email: str, jetzt: float, geraet: str, website: str,
                     f"Zeit: {zeit}\nGerät: {geraet or 'unbekannt'}",
                     "Warst du das? Dann musst du nichts tun.",
                     "Warst du das nicht? Dann kennt jemand dein Passwort. Ändere es jetzt in "
-                    "Aquaticy unter Einstellungen → Konto. Danach sind alle anderen Geräte "
+                    "Aquaticy unter Konto. Danach sind alle anderen Geräte "
                     "abgemeldet."]
     return (betreff, _text(titel, absaetze, "", website, sprache),
             _html(titel, absaetze, "", website, sprache))

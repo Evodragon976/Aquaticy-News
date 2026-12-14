@@ -192,7 +192,7 @@ def provider_view() -> list[dict[str, str]]:
         if schluessel:
             hinweis = (f"{name} braucht einen Schlüssel"
                        + (f" (beginnt mit {form})" if form else "")
-                       + f". Den verknüpfst du unter Add-ons → {name} — sonst gilt der "
+                       + ". Den trägst du unter „Modelle und Schlüssel“ ein — sonst gilt der "
                        "gestellte, falls der Betreiber einen hat.")
         else:
             hinweis = f"{name} läuft auf deinem Rechner. Kein Schlüssel nötig."

@@ -72,7 +72,8 @@ def test_dev_settings_load_only_when_seen() -> None:
     oeffnen = html[html.index('async function showSettings()'):]
     oeffnen = oeffnen[:oeffnen.index("openOverlay(overlay);")]
     assert "verbundLaden()" not in oeffnen and "kontenLaden(" not in oeffnen
-    assert '.observe($("#dev-settings"))' in html
+    # 1.0.0 (Aquaticy News): keine Dev settings mehr, also auch nichts nachzuladen.
+    assert 'id="dev-settings"' not in html
     # 16.0.0 (Aquaticy-Test): kein Server-Verbund mehr.
     assert "verbundLaden" not in html
 

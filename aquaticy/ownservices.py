@@ -124,10 +124,6 @@ NAMES = {
 }
 
 
-WHERE = {
-    "de": {"calendar": "Gmail & Kalender", "mail": "Gmail & Kalender"},
-    "en": {"calendar": "Gmail & Calendar", "mail": "Gmail & Calendar"},
-}
 
 
 def own_sources(text: str) -> tuple[str, ...]:
@@ -214,19 +210,20 @@ def missing_text(sources: tuple[str, ...] | list[str], language: str = "de") -> 
     """Der Satz, wenn keiner der gemeinten Dienste eingerichtet ist."""
     sprache = "en" if language == "en" else "de"
     namen = [NAMES[sprache][q] for q in sources]
-    orte = list(dict.fromkeys(WHERE[sprache][q] for q in sources))
+    # 1.0.0: Die Weboberflaeche von Aquaticy News hat keine Einstellungen mehr -- verbunden
+    # wird im Terminal.
     if sprache == "en":
         was = " and ".join(namen)
-        wo = " and ".join(f"“{o}”" for o in orte)
-        verb, es = ("aren’t", "them") if len(namen) > 1 else ("isn’t", "it")
+        verb = "aren’t" if len(namen) > 1 else "isn’t"
         return (f"I can’t look that up yet: {was} {verb} connected. "
-                f"You can connect {es} in Settings under {wo}. "
+                "In Aquaticy News you connect Gmail and Calendar in the terminal with "
+                "`aquaticy google`. "
                 "I won’t search the internet for it, because the answer is only there.")
     was = " und ".join(namen)
-    wo = " und ".join(f"„{o}“" for o in orte)
     verb = "sind" if len(namen) > 1 else "ist"
     return (f"Das kann ich noch nicht nachsehen: {was[0].upper() + was[1:]} {verb} nicht "
-            f"verbunden. Das geht in den Einstellungen unter {wo}. Im Internet "
+            "verbunden. In Aquaticy News verbindest du Gmail und Kalender im Terminal "
+            "mit `aquaticy google`. Im Internet "
             "suche ich dafür nicht, denn die Antwort steht nur dort.")
 
 

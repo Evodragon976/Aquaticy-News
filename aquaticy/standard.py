@@ -52,9 +52,10 @@ TIMEOUT = 8.0
 Holen = Callable[[str], Any]
 
 KEY_HINT = ("\n\n*Übrigens: Ich bin Aquaticy Standard und komme ohne Sprachmodell aus. Mit "
-            "einem API-Schlüssel (Einstellungen → Add-ons) kann ich dir zu allem frei antworten.*")
+            "einem API-Schlüssel (Modellauswahl → Modelle und Schlüssel) kann ich dir zu allem "
+            "frei antworten.*")
 KEY_HINT_EN = ("\n\n*Aquaticy Standard answers without a language model. With an API key "
-               "(Settings → Add-ons) you get free answers to anything.*")
+               "(model picker → Models and keys) you get free answers to anything.*")
 
 
 # -- Netz ---------------------------------------------------------------------------------------

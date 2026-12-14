@@ -83,7 +83,8 @@ def test_follow_up_weather_question() -> None:
 def test_unknown_questions_are_honest_and_point_to_keys() -> None:
     antwort = frag("Wie geht es dem Universum?")
     # 16.0.2: menschlicher formuliert -- ehrlich bleibt es, und der Weg zu den Schluesseln auch.
-    assert "ohne Sprachmodell" in antwort and "Add-ons" in antwort
+    # 1.0.0 (Aquaticy News): Die Schluessel stehen unter "Modelle und Schluessel".
+    assert "ohne Sprachmodell" in antwort and "Modelle und Schlüssel" in antwort
     assert "Was kannst du?" in antwort
 
 
@@ -148,14 +149,16 @@ def test_the_header_offers_keys_while_only_standard_is_there() -> None:
     assert web.header_for(eigene)["key_hint"] is False
 
 
-def test_the_ui_shows_the_key_hint_with_the_way_to_the_add_ons() -> None:
+def test_the_ui_shows_the_key_hint_with_the_way_to_the_keys() -> None:
     from aquaticy import web
 
     html = web.UI_FILE.read_text(encoding="utf-8")
     assert 'id="key-banner"' in html and 'id="key-banner-open"' in html
-    assert "schluesselHinweis(kopf.key_hint === true);" in html
+    assert "nurStandard = kopf.key_hint === true;\n    schluesselHinweis(nurStandard);" in html
     teil = html[html.index('$("#key-banner-open")'):]
-    assert "addonsOeffnen();" in teil[:200]
+    # 1.0.0 (Aquaticy News): Schluessel stehen unter "Modelle und Schluessel", nicht mehr
+    # unter Add-ons.
+    assert "openModelSettings();" in teil[:200]
     assert '"/api/key-hint"' in html and "localStorage" not in html
 
 

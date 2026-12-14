@@ -425,8 +425,8 @@ class Google:
         tokens = self.tokens()
         if not tokens.refresh_token:
             raise NotConnected(
-                "Kein Google-Konto verbunden. In den Einstellungen unter "
-                "'Gmail & Kalender' verbinden."
+                "Kein Google-Konto verbunden. Im Terminal mit "
+                "'aquaticy google' verbinden."
             )
         if tokens.stale:
             with self.store._refresh_lock:
@@ -557,8 +557,8 @@ class Google:
         if response.status_code == 403:
             raise GoogleError(
                 "Google verweigert das Schreiben. Wahrscheinlich wurde beim "
-                "Verbinden nur Lesen erlaubt -- in den Einstellungen "
-                "'Ändern erlaubt' setzen und neu verbinden."
+                "Verbinden nur Lesen erlaubt -- im Terminal mit "
+                "'aquaticy google --aendern' neu verbinden."
             )
         if response.status_code >= 400:
             raise GoogleError(_explain(response))

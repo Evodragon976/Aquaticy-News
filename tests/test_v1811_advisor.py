@@ -281,19 +281,10 @@ def test_the_settings_are_saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 
 
 def test_the_switch_and_the_model_sit_in_the_dev_settings() -> None:
-    start = SEITE.index('id="dev-settings"')
-    teil = SEITE[start:SEITE.index("</fieldset>", start)]
-    assert 'role="switch" class="schalter" id="advisor"' in teil
-    assert 'name="AQUATICY_ADVISOR"' in teil
-    assert '<select name="AQUATICY_ADVISOR_MODEL" id="advisor-model">' in teil
-    beschreibung = " ".join(teil.split())
-    assert "an den Anbieter des Advisor-Modells" in beschreibung, "alle Fakten zum Datenschutz"
-    assert "gespeicherten Schlüssel und Tokens entfernt Aquaticy vorher" in beschreibung
-    assert "Was du selbst eintippst, geht mit." in beschreibung
-    lade = SEITE[SEITE.index("  devGeladen = true;\n"):][:200]
-    assert "advisorModelleLaden();" in lade, "Modelle erst, wenn die Dev settings sichtbar sind"
-    assert '"Advisor-Modell": "Advisor model",' in SEITE
-    assert '"Keins": "None",' in SEITE
+    # 1.0.0 (Aquaticy News): Die Dev settings sind aus der Oberflaeche entfernt. Der Advisor
+    # bleibt aus, solange niemand ihn ueber den Server einschaltet.
+    assert 'id="dev-settings"' not in SEITE
+    assert 'name="AQUATICY_ADVISOR"' not in SEITE and 'id="advisor-model"' not in SEITE
 
 
 def test_provider_errors_reach_the_model_without_keys(

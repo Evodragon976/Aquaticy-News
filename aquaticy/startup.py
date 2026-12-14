@@ -13,10 +13,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-REPOSITORY = "https://github.com/Evodragon976/Aquaticy-Ai.git"
+REPOSITORY = "https://github.com/Evodragon976/Aquaticy-News.git"
 #: 19.2.4: Aquaticy und Aquaticy-Server liegen im selben Repo -- der Server in server/. Jede
 #: Ausgabe holt beim Update nur ihren Teil (sparse checkout) und installiert nur ihn.
-UNTERORDNER = "server"
+UNTERORDNER = ""
 BRANCH = "Aquaticy-ai"
 
 

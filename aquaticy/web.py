@@ -1139,9 +1139,9 @@ HELP_MARKDOWN = """### Befehle
 - `/quit`, `/exit`, `/q` — im Browser das Fenster schließen
 - `/help` — diese Übersicht
 - `/<plugin>` — ein eingeschaltetes Plugin gezielt nutzen, z. B. `/code-review`,
-  `/security-review`, `/github` oder `/wetter` (Add-ons → einschalten)
+  `/security-review`, `/github` oder `/wetter`, wenn es eingeschaltet ist
 
-Dauerhaft ändern lassen sich Modell, Suche und Ort oben unter **Einstellungen**."""
+Modell und API-Schlüssel stellst du in der **Modellauswahl** unten in der Eingabe ein."""
 
 
 class ChatSession:
@@ -1911,7 +1911,7 @@ class ChatSession:
         settings = self.settings()
         if not settings.memory_enabled:
             return (
-                "Der Speicher ist ausgeschaltet. Unter **Einstellungen → Speicher** "
+                "Der Speicher ist ausgeschaltet. Unter **Konto → Speicher** "
                 "lässt er sich wieder einschalten."
             )
         store = self.memory()
@@ -2479,7 +2479,7 @@ def google_cut(account_id: str) -> None:
 
 
 GOOGLE_STALE = ("Diese Google-Anmeldung ist überholt: Du hast inzwischen getrennt oder neu "
-                "verbunden. Verbinde in den Einstellungen neu, wenn du Google nutzen willst.")
+                "verbunden. Verbinde neu, wenn du Google nutzen willst.")
 
 
 def google_state_redirect(state: str) -> str:
@@ -2731,8 +2731,9 @@ def linked_action(payload: dict[str, Any]) -> tuple[dict[str, Any], int]:
         return {"ok": False, "error": "Diesen Anbieter gibt es hier nicht."}, 400
     d = linked.PROVIDERS[provider]
     name = d["key"]
-    if aktion == "link" and not addons.installed(session.settings(), provider):
-        return {"ok": False, "error": f"Installiere zuerst das Add-on {d['label']}."}, 400
+    # News 1.0.0: Schluessel gibt es in der Modellauswahl -- ohne eigenen Add-on-Schritt. Das
+    # Add-on wird erst installiert, wenn der Anbieter den Schluessel angenommen hat (unten).
+    installieren = aktion == "link" and not addons.installed(session.settings(), provider)
     if aktion == "link" and erkannt and erkannt != provider:
         anders = linked.PROVIDERS[erkannt]["label"]
         return {"ok": False, "error": f"Das ist ein Schlüssel von {anders} — füg ihn beim "
@@ -2754,6 +2755,8 @@ def linked_action(payload: dict[str, Any]) -> tuple[dict[str, Any], int]:
                 if not wert:
                     return {"ok": False, "error": "Hier ist noch kein Schlüssel."}, 400
             info = linked.inspect(provider, wert)
+            if installieren:
+                addons.install(session.settings(), provider)
             if aktion == "link":
                 if session.profile is not None:
                     account_vault(session.profile, session.account).set(name, wert)
@@ -3632,6 +3635,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, legal_page(route), "text/html; charset=utf-8")
         elif route == "/api/linked":
             self._json(linked_view(SESSION.current()))
+        elif route == "/api/news":
+            # News 1.0.0: die neuesten Meldungen (tagesschau, BBC, DW) -- feste Quellen, ohne
+            # Adresse von aussen. Zehn Minuten gemerkt (aquaticy/nachrichten.py).
+            from aquaticy import nachrichten
+
+            sprache = (parse_qs(urlsplit(self.path).query).get("lang") or ["de"])[0]
+            self._json(nachrichten.neueste("en" if sprache == "en" else "de"))
         elif route == "/api/plugins":
             from aquaticy import plugins as plugin_mod
 
@@ -4222,7 +4232,7 @@ class Handler(BaseHTTPRequestHandler):
         konto = self._account()
         abgelaufen = ("Diese Rückmeldung von Google gehört zu keiner Anmeldung, die du "
                       "hier begonnen hast (oder sie ist abgelaufen). Verbinde Google "
-                      "in den Einstellungen neu.")
+                      "neu.")
         # 15.5.5: Kommt die Rueckmeldung in einem Browser(-Fenster) an, in dem die Anmeldung
         # nicht begonnen wurde (anderes Geraet, andere Adresse), geht es trotzdem: Die Adresse
         # kopieren und in Aquaticy einfuegen -- dort wird derselbe einmalige state geprueft.
@@ -4233,7 +4243,7 @@ class Handler(BaseHTTPRequestHandler):
                  f"{urlencode({'code': code, 'state': state})}")
         anderswo = ("Die Anmeldung wurde in einem anderen Browser-Fenster oder unter einer "
                     "anderen Adresse begonnen. Kopiere die Adresse unten und füge sie in "
-                    "Aquaticy unter Einstellungen → Gmail & Kalender ein. Bist du dort nicht "
+                    "Aquaticy unter Gmail & Kalender ein. Bist du dort nicht "
                     "angemeldet, melde dich zuerst bei Aquaticy an.")
         if konto is not None or (AUTH is None and self._authorized()):
             if not google_state_take(state, getattr(konto, "id", "") or ""):
@@ -4251,7 +4261,7 @@ class Handler(BaseHTTPRequestHandler):
             konto = AUTH.account(kennung) if kennung else None
             if konto is None:
                 self._google_page(False, "Melde dich zuerst bei Aquaticy an. Verbinde "
-                                         "Google dann in den Einstellungen.")
+                                         "Google dann neu.")
                 return
             _REQUEST.session = SESSIONS.get(konto)
         self._queue_header(

@@ -1455,7 +1455,7 @@ class Toolbox:
         if not self.settings.google_enabled:
             return (
                 "Der Zugriff auf Gmail und Kalender ist abgeschaltet. Der Nutzer "
-                "schaltet ihn in den Einstellungen unter 'Gmail & Kalender' ein."
+                "schaltet ihn im Terminal mit 'aquaticy google' ein."
             )
         if not self.settings.google_client_id:
             return (
@@ -1544,7 +1544,7 @@ class Toolbox:
         if not getattr(self.settings, "google_write", False):
             return (
                 "Aquaticy AI darf bei Google nur lesen. Der Nutzer schaltet das "
-                "Aendern in den Einstellungen unter 'Gmail & Kalender' frei und "
+                "Aendern im Terminal mit 'aquaticy google --aendern' frei und "
                 "verbindet danach neu. Sag ihm das, statt es zu umgehen."
             )
 
@@ -1555,8 +1555,8 @@ class Toolbox:
                 return (
                     "Google hat bei der Anmeldung das Recht dafuer nicht erteilt "
                     f"({'Termine aendern' if kalender else 'Mail-Entwuerfe anlegen'}). "
-                    "Der Nutzer klickt in den Einstellungen unter 'Gmail & Kalender' noch "
-                    "einmal auf 'Verbinden' und setzt bei Google alle Haken. Sag ihm das, "
+                    "Der Nutzer verbindet im Terminal mit 'aquaticy google --aendern' "
+                    "noch einmal und setzt bei Google alle Haken. Sag ihm das, "
                     "statt es zu umgehen."
                 )
         return ""

@@ -67,7 +67,8 @@ def test_sign_in_and_registration_messages_have_english() -> None:
         "Das bisherige Passwort stimmt nicht.",
         "Der Nutzername braucht 2 bis 40 sichtbare Zeichen.",
         "Tippe zur Bestätigung LÖSCHEN ein.",
-        "(gesetzt)", "Produkt", "Aktuelle Sitzung",
+        # 1.0.0 (Aquaticy News): "(gesetzt)" stand nur in den entfernten Einstellungen.
+        "Produkt", "Aktuelle Sitzung",
         "5-Stunden-Fenster, beginnt mit deiner ersten Nachricht", "Diese Woche",
         "beginnt mit deiner nächsten Nachricht",
         "setzt sich jeden Montag um 14:30 zurück (Zeit deiner Kontoerstellung)",

@@ -1166,8 +1166,8 @@ def model_error_hint(exc: BaseException, model: str) -> str:
             re.search(rf"\b{c}\b", text) for c in codes))
 
     if "Authentication" in name or "PermissionDenied" in name or hat(401, 403):
-        return (f"{anbieter} lehnt deinen API-Schlüssel ab. Prüfe ihn im Add-on {anbieter} "
-                "oder erstelle dort einen neuen.")
+        return (f"{anbieter} lehnt deinen API-Schlüssel ab. Prüfe ihn unter „Modelle und "
+                "Schlüssel“ oder erstelle beim Anbieter einen neuen.")
     if "RateLimit" in name or hat(429):
         return (f"{anbieter} meldet zu viele Anfragen. Warte eine Minute und frag dann noch "
                 "einmal.")
@@ -2306,9 +2306,10 @@ class Agent:
         arbeiter, pruefer = linked.council_roles(self.settings)
         if not arbeiter or pruefer is None:
             self._emit("note", text="AI Council: dafür braucht es NVIDIA NIM und Mistral, "
-                                    "beide mit Schlüssel (unter Add-ons). Die Frage läuft normal.",
+                                    "beide mit Schlüssel (unter „Modelle und Schlüssel“). "
+                                    "Die Frage läuft normal.",
                        text_en="AI Council needs NVIDIA NIM and Mistral, both with a key "
-                               "(under Add-ons). The question runs normally.")
+                               "(under “Models and keys”). The question runs normally.")
             return None
         self._emit("triage", decision="council", source="einstellung")
         try:
@@ -3977,8 +3978,8 @@ class Agent:
                     and not getattr(self.settings, "google_write", False)):
                 inhalt += ("\n[Ändern ist aus: Bei Google darfst du nur lesen. Will der "
                            "Nutzer etwas eintragen, ändern oder entwerfen, sag ihm: Das "
-                           "geht in den Einstellungen unter „Gmail & Kalender“ mit „Ändern "
-                           "erlaubt“. Danach einmal neu verbinden.]")
+                           "geht im Terminal mit `aquaticy google --aendern`. Danach einmal neu "
+                           "verbinden.]")
         self.messages.append({"role": "user", "content": inhalt})
 
         budget = max(1, self.settings.max_tool_calls)

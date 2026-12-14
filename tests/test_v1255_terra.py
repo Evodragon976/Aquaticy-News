@@ -76,9 +76,10 @@ def test_one_question_can_name_two_services() -> None:
 
 
 def test_the_missing_text_says_where_to_connect() -> None:
-    assert "Gmail & Kalender" in missing_text(("mail",))
+    # 1.0.0 (Aquaticy News): verbunden wird im Terminal, nicht mehr in den Einstellungen.
+    assert "aquaticy google" in missing_text(("mail",))
     assert missing_text(("mail",)).startswith("Das kann ich noch nicht nachsehen: Dein Postfach")
-    assert "Gmail & Calendar" in missing_text(("calendar",), "en")
+    assert "Gmail and Calendar" in missing_text(("calendar",), "en")
 
 
 class Modell:

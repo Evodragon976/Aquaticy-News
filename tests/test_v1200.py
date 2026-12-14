@@ -225,16 +225,23 @@ def test_the_addon_cards_carry_the_key_entry_and_nothing_else_does() -> None:
                 "function zeichneKeys", "sk-ant-", "AIza"):
         assert weg not in html, weg
 
-    modell = html[html.index("<fieldset><legend>Modell</legend>"):]
-    modell = modell[: modell.index("</fieldset>")]
-    assert 'id="btn-addons-modell"' in modell
+    # 1.0.0 (Aquaticy News): Die Schluessel stehen selbst im Fenster "Modelle und Schluessel"
+    # -- kein Umweg mehr ueber das Add-on-Fenster.
+    assert 'id="btn-addons-modell"' not in html
+    fenster = html[html.index('id="modelbox"'):html.index('id="voicebox"')]
+    assert 'id="sec-keys"' in fenster and 'id="model-keys"' in fenster
 
 
 def test_the_server_takes_keys_only_through_the_addon() -> None:
     quelle = Path(web.__file__).read_text(encoding="utf-8")
     assert '"/api/keys"' not in quelle
     assert "API_KEY_FIELD" not in quelle and "SEARCH_KEY_FIELD" not in quelle
-    assert 'f"Installiere zuerst das Add-on {d[\'label\']}."' in quelle
+    # 1.0.0 (Aquaticy News): Ein angenommener Schluessel installiert sein Add-on selbst -- erst
+    # nach dem Ja des Anbieters (tests/test_news_100.py).
+    assert "Installiere zuerst das Add-on" not in quelle
+    teil = quelle[quelle.index("def linked_action"):]
+    assert (teil.index("info = linked.inspect(provider, wert)")
+            < teil.index("if installieren:") < teil.index("addons.install("))
 
 
 def test_the_setup_wizard_asks_for_no_key() -> None:
@@ -242,15 +249,17 @@ def test_the_setup_wizard_asks_for_no_key() -> None:
 
     quelle = Path(cli.__file__).read_text(encoding="utf-8")
     assert 'typer.prompt(f"{key_name}"' not in quelle
-    assert "unter Add-ons" in quelle
+    # 1.0.0 (Aquaticy News): Der Weg heisst jetzt "Modelle und Schluessel".
+    assert "unter Modelle und Schlüssel" in quelle and "unter Add-ons" not in quelle
 
 
 def test_twelve_is_the_version() -> None:
     import aquaticy
 
 
-    # Seit 13.0.0 Luna die naechste Hauptversion: mindestens 12.
-    assert int(aquaticy.__version__.split(".")[0]) >= 12
+    # Seit 13.0.0 Luna die naechste Hauptversion: mindestens 12. 1.0.0: Aquaticy News zaehlt
+    # neu ab 1.0.0 (Grundlage 20.1.0 Server).
+    assert int(aquaticy.__version__.split(".")[0]) >= 1
     # Seit 15.0.0 darf der Name fehlen ("15.0.0").
     label = " ".join(t for t in (aquaticy.__version__, aquaticy.__codename__) if t)
     assert f'window.__AQUATICY_VERSION__ || "{label}"' in _ui()

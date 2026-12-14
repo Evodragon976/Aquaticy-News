@@ -494,9 +494,11 @@ def test_the_ui_has_the_addon_window_and_login_apps() -> None:
     from aquaticy import web
 
     html = web.UI_FILE.read_text(encoding="utf-8")
-    for teil in ('id="btn-addons"', 'id="addonbox"', "Installieren", "Deinstallieren",
-                 "/api/addons"):
+    for teil in ('id="addonbox"', "Installieren", "Deinstallieren", "/api/addons"):
         assert teil in html, teil
+    # 1.0.0 (Aquaticy News): kein Add-on-Fenster mehr in der Seitenleiste. Schluessel stehen
+    # unter "Modelle und Schluessel" (tests/test_news_100.py).
+    assert 'id="btn-addons"' not in html
     # 16.0.0 (Aquaticy-Test): ohne virtual machine kein "Selbst anmelden" mehr.
     for weg in ('id="btn-loginapps"', 'id="screenbox"', "/api/werkstatt/eingabe",
                 'id="usermode"'):
