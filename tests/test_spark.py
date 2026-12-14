@@ -191,7 +191,11 @@ def test_help_lists_browser_commands_and_terminal_commands() -> None:
     text = ChatSession().command("/help")["text"]
 
     assert text.startswith(HELP_MARKDOWN) and "Plugins" in text[len(HELP_MARKDOWN):]
-    for command in ("location", "model", "max", "image", "export", "history", "notes",
+    # 1.1.0 (Aquaticy News): /max gehoerte zum Pro-Modus -- im Browser steht es nicht mehr in
+    # der Hilfe (im Terminal weiter).
+    assert "/max" not in text
+    assert "/max" in cli.HELP_TEXT
+    for command in ("location", "model", "image", "export", "history", "notes",
                     "clear", "memory", "uploads", "forget", "help", "quit", "exit", "q"):
         assert f"/{command}" in text
         assert f"/{command}" in cli.HELP_TEXT

@@ -896,8 +896,11 @@ def test_selected_agent_count_is_limited_to_one_turn(
 
 
 def test_chat_route_caps_agent_slider_by_mode(client, agent: FakeAgent) -> None:
+    # 1.1.0 (Aquaticy News): Pro gibt es nicht mehr. Auch ein gebastelter Aufruf mit "pro" und
+    # 50 Helfern laeuft als normal -- mit hoechstens 12.
     assert client("POST", "/api/chat", {"message": "pro", "mode": "pro", "agents": 50})[0] == 200
-    assert agent.seen_agent_limit == 50
+    assert agent.seen_agent_limit == 12
+    assert web.ui_state().read()["mode"] == "normal"
     assert client(
         "POST", "/api/chat", {"message": "normal", "mode": "normal", "agents": 50}
     )[0] == 200
@@ -2498,7 +2501,8 @@ def test_no_element_name_is_used_twice() -> None:
 
 def test_the_mode_reaches_the_agent(client, session: web.ChatSession, agent: FakeAgent) -> None:
     client("POST", "/api/chat", {"message": "Sortierfunktion", "mode": "code"})
-    assert agent.mode == "code"
+    # 1.1.0 (Aquaticy News): nur noch der normale Modus.
+    assert agent.mode == "normal"
 
 
 def test_the_structure_switch_reaches_the_agent(
@@ -2542,17 +2546,11 @@ def test_without_a_choice_the_stored_state_applies(
 
 def test_the_composer_offers_all_three_modes() -> None:
     html = web.UI_FILE.read_text(encoding="utf-8")
-    for modus in ("normal", "pro", "code"):
-        assert f'data-mode="{modus}"' in html
-
-
-    leiste = html[html.index("<aside>") : html.index("</aside>")]
-    assert leiste.index('class="brand"') < leiste.index('id="modes"') \
-        < leiste.index("Letzte Chats")
+    # 1.1.0 (Aquaticy News): keine Auswahl Normal, Pro und Code mehr.
+    assert 'id="modes"' not in html and "data-mode=" not in html
     row = html[html.index('<div class="crow">') :]
     # 19.1.3: Das Schild-Menue hat eigene <div> -- die Reihe endet am Senden-Knopf.
     row = row[: row.index("</button>", row.index('id="send"'))]
-    assert 'id="modes"' not in row
     reihe = [row.index(f'id="{teil}"') for teil in ("clip", "btn-model", "mic", "send")]
     assert reihe == sorted(reihe)
 
@@ -3181,8 +3179,9 @@ def test_the_state_can_be_read_and_written(client) -> None:
     status, data = client("POST", "/api/prefs", {"mode": "code", "effort": "high"})
     assert status == 200
     neu = json.loads(data)
-    assert neu["mode"] == "code" and neu["effort"] == "high"
-    assert json.loads(client("GET", "/api/prefs")[1])["mode"] == "code"
+    # 1.1.0 (Aquaticy News): "code" wird zu "normal", der Rest bleibt.
+    assert neu["mode"] == "normal" and neu["effort"] == "high"
+    assert json.loads(client("GET", "/api/prefs")[1])["mode"] == "normal"
 
 
 def test_the_state_does_not_believe_everything(client) -> None:
@@ -3213,7 +3212,7 @@ def test_the_page_carries_its_state_along(client) -> None:
 def test_the_chat_uses_the_stored_state(client, agent: FakeAgent) -> None:
     client("POST", "/api/prefs", {"mode": "code", "effort": "low", "structured": True})
     client("POST", "/api/chat", {"message": "Frage"})
-    assert agent.mode == "code"
+    assert agent.mode == "normal", "1.1.0: nur noch der normale Modus"
     assert agent.effort == "low"
     assert agent.structured is True
 
@@ -3227,8 +3226,9 @@ def test_what_the_chat_sends_is_checked_too(client, agent: FakeAgent) -> None:
 
 def test_a_chat_choice_is_remembered(client, agent: FakeAgent) -> None:
     """Was man beim Fragen umstellt, gilt auch beim nächsten Mal."""
-    client("POST", "/api/chat", {"message": "Frage", "mode": "code"})
-    assert json.loads(client("GET", "/api/prefs")[1])["mode"] == "code"
+    client("POST", "/api/chat", {"message": "Frage", "effort": "high"})
+    # 1.1.0 (Aquaticy News): ohne Modi am Beispiel der Denktiefe.
+    assert json.loads(client("GET", "/api/prefs")[1])["effort"] == "high"
 
 
 def test_an_endless_message_is_cut(client, agent: FakeAgent) -> None:
@@ -3250,21 +3250,15 @@ def test_the_pro_button_looks_like_the_others() -> None:
     anders aussieht, verspricht etwas anderes.
     """
     html = web.UI_FILE.read_text(encoding="utf-8")
-    modes = html[html.index('<div class="modes"') :]
-    modes = modes[: modes.index("</div>")]
-    knoepfe = re.findall(r'<button class="([^"]*)"\s+data-mode="([^"]+)"', modes)
-    assert [mode for _, mode in knoepfe] == ["normal", "pro", "code"]
-
-    assert {klassen.replace(" on", "") for klassen, _ in knoepfe} == {"mode"}
-
-    assert '[data-mode="pro"]' not in html
+    # 1.1.0 (Aquaticy News): Den Pro-Knopf gibt es nicht mehr.
+    assert '<div class="modes"' not in html and '[data-mode="pro"]' not in html
 
 
 def test_the_pro_mode_reaches_the_agent(
     client, session: web.ChatSession, agent: FakeAgent
 ) -> None:
     client("POST", "/api/chat", {"message": "Was taugt der Markt?", "mode": "pro"})
-    assert agent.mode == "pro"
+    assert agent.mode == "normal", "1.1.0: Pro gibt es nicht mehr"
 
 
 def test_the_recheck_reaches_the_agent_in_every_mode(
@@ -3294,11 +3288,9 @@ def test_the_code_mode_does_not_switch_the_web_back_on(
     client("POST", "/api/chat", {"message": "Frage", "online": False})
     assert agent.online is False
 
-    client("POST", "/api/chat", {"message": "Bau mir was", "mode": "code", "online": True})
-    assert agent.online is True
-
-    client("POST", "/api/chat", {"message": "Frage", "mode": "normal"})
-    assert agent.online is False, "die Einstellung von vorhin gilt weiter"
+    # 1.1.0 (Aquaticy News): "code" laeuft normal -- der Wunsch nach Web gilt also wie jeder.
+    client("POST", "/api/chat", {"message": "Bau mir was", "mode": "code"})
+    assert agent.online is False, "ein Wunsch nach Code schaltet das Web nicht an"
 
 
 def test_the_recheck_explains_itself_per_mode() -> None:
@@ -3321,8 +3313,9 @@ def test_the_page_arrives_in_the_pro_mode() -> None:
     web.ui_state().write({"mode": "pro"})
     try:
         html = web.with_state(web.UI_FILE.read_text(encoding="utf-8"))
-        assert '<body class="start pro-mode">' in html
-        assert '"mode": "pro"' in html
+        # 1.1.0 (Aquaticy News): Pro gibt es nicht mehr -- die Seite kommt normal an.
+        assert '<body class="start">' in html and "pro-mode" not in html.split("<body", 1)[1][:40]
+        assert '"mode": "normal"' in html
     finally:
         web.ui_state().reset()
 
@@ -3495,8 +3488,8 @@ def test_max_with_a_question_goes_through_the_research_path(
     _, roh = client("POST", "/api/command", {"line": "/max"})
     antwort = json.loads(roh)
     assert antwort["ok"] is True
-    assert "volle Mannschaft" in antwort["text"]
-    assert "Pro-Modus" in antwort["text"]
+    # 1.1.0 (Aquaticy News): /max gab es nur in Pro -- die Antwort sagt, dass es weg ist.
+    assert "nicht mehr" in antwort["text"] and "Pro-Modus" in antwort["text"]
 
 
 def test_opening_a_chat_ends_the_glow(client, session: web.ChatSession) -> None:
@@ -3620,8 +3613,9 @@ def test_the_header_comes_from_the_server_and_follows_the_switches(
     client("POST", "/api/prefs", {"mode": "code"})
     kopf = json.loads(client("GET", "/api/header")[1])
     # 16.0.1 (Aquaticy-Test): keine virtual machine mehr -- der Kopf nennt sie nie.
-    assert kopf["model"] == "x/code" and "virtual machine" not in kopf["status"]
-    assert json.loads(client("GET", "/api/config")[1])["header"]["model"] == "x/code"
+    # 1.1.0 (Aquaticy News): "code" laeuft normal -- also das normale Modell.
+    assert kopf["model"] == "mistral/mistral-large-latest"
+    assert "virtual machine" not in kopf["status"]
 
 
 def test_the_model_picker_is_decided_by_the_server(client, monkeypatch: pytest.MonkeyPatch) -> None:

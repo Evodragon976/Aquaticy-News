@@ -3,6 +3,28 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.1.0:** Mehr Nachrichten aus mehr offiziellen Quellen, und nur noch ein Modus.
+
+- **15 offizielle Quellen statt 3.** Auf Deutsch: tagesschau, ZDFheute, Deutschlandfunk, NDR,
+  Bundesregierung, Deutsche Welle, SRF und Euronews. Auf Englisch: BBC World, Deutsche Welle,
+  UN News, NPR, France 24, Euronews und Al Jazeera. Auf der Startseite stehen bis zu 90
+  Meldungen, je Quelle bis zu 15. Alle Feeds wurden am 14.12.2026 live geprüft.
+- **Fehler behoben: Die tagesschau kam nie an.** Die Adresse `/api2u/news/` leitet mit 308 auf
+  `/api2u/news` weiter, und netguard folgt keiner Weiterleitung. Jetzt steht die Adresse ohne
+  Schrägstrich da.
+- **Bilder aus mehr Formaten:** auch aus dem HTML der Beschreibung (Deutschlandfunk, NDR, SRF)
+  und aus RSS 1.0/RDF (NDR). Weiter gilt: nur https und nur von den Hosts der Quelle.
+- **Zeitgrenze:** Alle Quellen zusammen höchstens 15 Sekunden, jede höchstens 6. Was dann noch
+  fehlt, kommt beim nächsten Abruf.
+- **Nur noch der normale Modus.** Die Auswahl Normal, Pro und Code oben links ist weg. Der
+  Server nimmt nur noch „normal“ an, auch wenn jemand „pro“ schickt (höchstens 12 Helfer).
+  Alte Code-Chats laufen als normale Chats weiter und stehen wieder in der Liste. `/max` und
+  die Rückfragen-Einstellung „Selbstständig“ gab es nur in Pro und Code; sie wirken nicht mehr.
+- **Konten bleiben** wie in 1.0.0.
+- **Tests:** angepasst, weil sich das Verhalten absichtlich ändert (Pro/Code, Quellenliste,
+  Chat-Arten). Neu: Formate der neuen Quellen und die Zeitgrenze in `tests/test_news_100.py`.
+  Der Rundgang prüft, dass ein Wunsch nach Pro normal läuft.
+
 **Neu in 1.0.0:** Aus Aquaticy-Server wird **Aquaticy News**, mit eigenem Repo und neuer
 Zählung ab 1.0.0. Grundlage ist Aquaticy-Server 20.1.0.
 

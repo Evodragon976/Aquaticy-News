@@ -1,11 +1,13 @@
-# Aquaticy News 1.0.0
+# Aquaticy News 1.1.0
 
 **Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
 mich?“ oder „Wie ist es dazu gekommen?“.
 
-- **Nachrichten:** tagesschau, BBC World und Deutsche Welle. Die Seite holt sie alle zehn
-  Minuten neu.
+- **Nachrichten:** auf Deutsch von tagesschau, ZDFheute, Deutschlandfunk, NDR,
+  Bundesregierung, Deutsche Welle, SRF und Euronews. Auf Englisch von BBC World, Deutsche Welle,
+  UN News, NPR, France 24, Euronews und Al Jazeera. Die Seite holt sie alle zehn Minuten neu.
+- **Ein Modus:** Seit 1.1.0 gibt es nur noch den normalen Modus. Pro und Code sind weg.
 - **Chat unten in der Mitte:** Eingabe mit 🎤 Mikrofon, Modellauswahl und Senden. Er ist
   immer da, auch über den Nachrichten.
 - **Keine Einstellungen mehr:** Es gibt nur noch **Design** und dein **Konto**. API-Schlüssel
@@ -19,8 +21,10 @@ Aquaticy News ist aus Aquaticy-Server 20.1.0 entstanden und beginnt neu bei 1.0.
 
 > **Nutzung der tagesschau-Meldungen:** Die tagesschau erlaubt ihre Inhalte nur für den
 > privaten, nicht kommerziellen Gebrauch. Betreibst du Aquaticy News für andere oder mit
-> Werbung, nimm die tagesschau aus `aquaticy/nachrichten.py` heraus. BBC und DW verlinken
-> immer auf ihre eigene Seite.
+> Werbung, prüfe die Bedingungen jeder Quelle (auch BBC und NPR haben eigene) und nimm
+> Quellen bei Bedarf aus `aquaticy/nachrichten.py` heraus. Jede Meldung verlinkt auf die Seite
+> ihrer Quelle. Die Bilder lädt dein Browser direkt von den Servern der Quellen; die sehen
+> dabei deine IP-Adresse.
 >
 > **Cloudflare-Fassung:** Den Worker (`worker/`) gibt es weiterhin, aber ohne Nachrichten.
 > Mehr in [`worker/README.md`](worker/README.md).
@@ -57,8 +61,8 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 
 ## Was Aquaticy kann
 
-**Nachrichten** (seit 1.0.0)
-- Die Startseite zeigt die neuesten Meldungen von tagesschau, BBC World und Deutsche Welle, mit
+**Nachrichten** (seit 1.0.0, seit 1.1.0 aus 15 offiziellen Quellen)
+- Die Startseite zeigt die neuesten Meldungen der Quellen oben (bis zu 90), mit
   Bild, Quelle und Uhrzeit.
 - Ein Tipp auf eine Meldung startet einen Chat. Aquaticy liest den Artikel und fasst ihn
   zusammen. Danach kannst du nachfragen.
@@ -71,8 +75,8 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
 - **Nachrichten:** „Was gibt's Neues?“ bringt die aktuellen Meldungen selbst, mit Quelle und
   Uhrzeit.
 - **Karte:** findet kleine Läden, Werkstätten und Praxen über OpenStreetMap, auch ohne Website.
-- **Strukturieren:** zerlegt große Fragen und schickt für jeden Teil einen Helfer los. Im
-  Pro-Modus bis zu 50 gleichzeitig.
+- **Strukturieren:** zerlegt große Fragen und schickt für jeden Teil einen Helfer los, bis zu
+  12 gleichzeitig.
 - **Gegenprüfen:** sucht Ergebnisse auf anderen Seiten nach.
 - **Bilder:** Foto anhängen – Aquaticy erkennt, was darauf ist, und sucht danach.
 - **Screenshots von Webseiten** (seit 19.0.0): zeigt eine Seite als Bild im Chat, wenn
@@ -81,10 +85,8 @@ Was sich in jeder Fassung geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
   sein kann.
 - „Hallo“, „Danke“ oder „Wer bist du?“ beantwortet Aquaticy sofort, ohne Modell.
 
-**Arbeitsweisen** (links in der Seitenleiste, unter dem Logo)
-- **Normal:** ein Gespräch. Gesucht wird, wenn es nötig ist.
-- **Pro:** für große Fragen. Das stärkste Modell, bis zu 50 Helfer. Dauert länger, ist genauer.
-- **Code:** schreibt und erklärt Code. Ausgeführt wird er nicht.
+**Ein Modus** (seit 1.1.0): Du fragst einfach. Gesucht wird, wenn es nötig ist. Pro und
+Code gibt es nicht mehr; alte Code-Chats laufen als normale Chats weiter.
 
 **Oberfläche**
 - Terminal, Browser und Handy, jeweils passend aufgebaut.
@@ -128,7 +130,7 @@ Aquaticy News hat ein eigenes Repo:
 ```bash
 # 1. Installieren (nach ~/Aquaticy-News)
 curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
-aquaticy --version            # 1.0.0
+aquaticy --version            # 1.1.0
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup
@@ -373,7 +375,6 @@ aquaticy install-browser
 
 | Befehl | Wirkung |
 |---|---|
-| `/max <frage>` | im Pro-Modus mit allen Helfern recherchieren |
 | `/location <ort>` | Ortsfilter setzen (ohne Ort: aufheben) |
 | `/model <name>` | Modell wechseln, z. B. `mistral/mistral-large-latest` |
 | `/image <pfad>` | Bild beschreiben lassen und damit weitersuchen |
@@ -444,18 +445,9 @@ Meldung öffnet einen Chat, und Aquaticy fasst sie zusammen. Im Chat bleiben die
 schmale Leiste oben stehen. Ohne Schlüssel (nur Aquaticy Standard) zeigt ein Tipp den Anriss
 und führt dich zu den Schlüsseln.
 
-**Chat.** Links unter dem Logo Normal, Pro und Code, darunter die letzten Chats
-(durchsuchbar). Unten in der Mitte die Eingabe: die Modellauswahl, 🎤 Mikrofon und Senden. Während einer Recherche kannst du in einen anderen Chat wechseln. Die
+**Chat.** Links unter dem Logo die letzten Chats (durchsuchbar). Unten in der Mitte die Eingabe: die Modellauswahl, 🎤 Mikrofon und Senden. Während einer Recherche kannst du in einen anderen Chat wechseln. Die
 Recherche läuft weiter. Auf dem Handy liegt die Seitenleiste hinter ☰, Fenster füllen den
 ganzen Bildschirm.
-
-**Code-Chats für sich (seit 13.0.0 Luna).** Ein Chat ist entweder ein Code-Chat oder ein
-Chat für Normal und Pro – wie bei Claude. Ein Klick auf **Code** zeigt links nur die
-Code-Chats und beginnt einen neuen Code-Chat. Normal und Pro zeigen die anderen Chats; jeder
-trägt ein Schild „Normal“ oder „Pro“. Zwischen Normal und Pro wechselst du im selben Chat.
-Zwischen Code und Normal/Pro nicht: Dafür beginnt ein neuer Chat. Öffnest du einen Chat aus
-der Liste, stellt sich der Modus darauf ein. Auch der Server mischt nichts: Eine Code-Frage in
-einem Normal-Chat (oder umgekehrt) lehnt er ab.
 
 **Spracheingabe.** Tipp auf 🎤 und sprich. Sobald du aufhörst, geht das Gesagte als Frage los;
 nochmal tippen beendet das Zuhören, Esc bricht ab. Die Sprache erkennt dein Browser, nicht
@@ -472,7 +464,7 @@ Stopp oder beim Wechsel in einen anderen Chat.
 
 **Nachfragen statt raten.** Fehlt etwas, ohne das Aquaticy raten müsste (der Ort bei etwas
 Örtlichem, der Zeitraum, das Budget, welches von mehreren gleichnamigen Dingen gemeint ist),
-fragt es in einem Fenster nach. Im Denken- und Pro-Modus geschieht das vor der Recherche:
+fragt es in einem Fenster nach. Mit „Denken“ geschieht das vor der Recherche:
 erst die Frage, dann suchen die Agenten mit deiner Antwort.
 
 **Was du im Chat klärst, gilt im Chat.** Fragt Aquaticy nach (etwa nach dem Ort) und du
@@ -580,7 +572,7 @@ Schlägt Installation oder Start fehl, meldet Setup den Fehler und lädt kein Mo
 
 | | Normal | Pro | Ultra |
 |---|---|---|---|
-| Recherche, Chat, Code-Modus, Add-ons | ✔ | ✔ | ✔ |
+| Recherche, Chat, Add-ons | ✔ | ✔ | ✔ |
 | Nutzung je 5-Stunden-Sitzung | 300.000 Token | 533.333 Token | unbegrenzt |
 | Nutzung je Woche | 2 Mio. Token | 4 Mio. Token | unbegrenzt |
 | Eigene Adressen für Modell und Suche | – | – | ✔ |

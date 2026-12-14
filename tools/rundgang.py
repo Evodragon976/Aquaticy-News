@@ -912,20 +912,8 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
 
     if dran("modi"):
         log.abschnitt("4. Modi und Schalter")
-        pg.click('#modes .mode[data-mode="code"]')
-        pg.wait_for_timeout(200)
-        log.pruefe(
-            pg.eval_on_selector("body", "e => e.classList.contains('code-mode')"),
-            "Code-Modus schaltet um",
-        )
-        pg.fill("#input", "Schreib mir eine Funktion")
-        pg.click("#send")
-        pg.wait_for_timeout(900)
-        log.pruefe(agent.gesehen[-1]["modus"] == "code", "der Modus kommt an")
-        log.pruefe("[Code]" in schritte_lesen(pg),
-                   "das stärkste Modell wird genannt")
-        log.pruefe(pg.locator(".bubble pre").count() >= 1, "Code steht im Block")
-        pg.click('#modes .mode[data-mode="normal"]')
+        # 1.1.0 (Aquaticy News): nur noch der normale Modus -- keine Auswahl oben links.
+        log.pruefe(pg.locator("#modes").count() == 0, "keine Auswahl Normal, Pro und Code mehr")
 
         menue(pg, "aufwand")
         log.pruefe(pg.locator("#efforts .eff").count() == 3, "drei Stufen der Denktiefe")
@@ -1100,29 +1088,6 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
             pg.unroute("**/api/config", reject_model_change)
 
 
-        pg.click('#modes .mode[data-mode="pro"]')
-        pg.wait_for_timeout(700)
-        menue(pg)
-        pg.wait_for_selector("#picker-models", state="visible")
-        pg.wait_for_timeout(500)
-        log.pruefe(pg.inner_text("#picker-head").lower().startswith("stärkstes"),
-                   f"im Pro-Modus nur die stärksten ({pg.inner_text('#picker-head')!r})")
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(300)
-
-
-
-        pg.click('#modes .mode[data-mode="code"]')
-        pg.wait_for_timeout(700)
-        menue(pg)
-        pg.wait_for_selector("#picker-models", state="visible")
-        pg.wait_for_timeout(500)
-        log.pruefe("code" in pg.inner_text("#picker-head").lower(),
-                   f"im Code-Modus die Code-Modelle ({pg.inner_text('#picker-head')!r})")
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(300)
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(700)
 
     if dran("ungelesen"):
         log.abschnitt("4h. Ein Auftrag hat geantwortet")
@@ -1166,122 +1131,19 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         log.pruefe("ohne Web" not in pg.inner_text("#status"), "und wieder zurück")
 
     if dran("pro"):
-        log.abschnitt("4c. Pro-Modus")
-        pg.click('#modes .mode[data-mode="pro"]')
-        pg.wait_for_timeout(300)
-        log.pruefe(
-            pg.eval_on_selector("body", "e => e.classList.contains('pro-mode')"),
-            "Pro-Modus schaltet um",
-        )
-
-
-        masse = pg.eval_on_selector_all(
-            "#modes .mode",
-            "els => els.map(e => [Math.round(e.getBoundingClientRect().height),"
-            " getComputedStyle(e).fontSize, getComputedStyle(e).borderRadius])",
-        )
-        log.pruefe(len(masse) == 3, f"drei Knoepfe nebeneinander ({len(masse)})")
-        log.pruefe(len({str(m) for m in masse}) == 1,
-                   f"alle drei sehen gleich aus ({masse})")
-        menue(pg, "weitere")
-        pg.wait_for_timeout(500)
-        log.pruefe(pg.is_checked("#structure"),
-                   "Strukturieren geht beim Wechsel an -- ohne das keine Agenten")
-        log.pruefe(pg.is_visible("#recheck"), "Gegenprüfen gibt es auch hier")
-
-        erklaerung = pg.inner_text('label[for="recheck"]')
-        log.pruefe("Vier Prüfer" in erklaerung,
-                   f"und es steht dran, was er hier heißt ({erklaerung[:60]!r})")
-        log.pruefe("doppelt so lang" not in erklaerung,
-                   "die Erklärung aus dem Standardmodus ist weg")
-        log.pruefe(pg.is_visible("#online") and pg.is_visible("#denken")
-                   and pg.is_visible("#structure"),
-                   "alles andere aus dem Standardmodus steht bereit")
-        log.pruefe(not pg.is_visible("#werkstatt"), "die virtual machine bleibt beim Code")
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(400)
-        log.pruefe("Pro" in pg.inner_text("#status"), "die Kopfzeile sagt es")
-        pg.fill("#input", "Welche Lastenräder gibt es in Bremen?")
-        pg.click("#send")
-        pg.wait_for_timeout(1200)
-        letzte = agent.gesehen[-1]
-        log.pruefe(letzte["modus"] == "pro", f"der Modus kommt an ({letzte['modus']})")
-        schritte = schritte_lesen(pg)
-        log.pruefe("[Pro]" in schritte, "das stärkste Modell wird genannt")
-        log.pruefe("[Code]" not in schritte, "und zwar als Pro, nicht als Code")
-        log.pruefe("· Zahlen" in schritte, "die Rolle steht an der Teilfrage")
-        log.pruefe("[Master]" in schritte, "der Master stellt die Einheit auf")
-        log.pruefe("3 Agenten" in schritte and "starken Modell" in schritte,
-                   "mit Zahl und starken Agenten")
-        log.pruefe("Erst die Anbieter" in schritte, "und sagt, was er vorhat")
-        log.pruefe("[Karte]" in schritte, "die Karte wird befragt")
-        log.pruefe("Lücken" in schritte, "er bewertet die Rückmeldungen")
-        log.pruefe("[Nachrunde]" in schritte, "und schickt nach")
-        log.pruefe("die Rückmeldungen tragen" in schritte, "am Ende trägt es")
-
-
-        menue(pg, "weitere")
-        pg.wait_for_timeout(400)
-        pg.check("#recheck")
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(500)
-        log.pruefe("4 Prüfer" in pg.inner_text("#status"),
-                   f"die Kopfzeile sagt es ({pg.inner_text('#status')})")
-        pg.fill("#input", "Was kosten Lastenräder in Bremen?")
-        pg.click("#send")
-        pg.wait_for_timeout(1400)
-        log.pruefe(agent.gesehen[-1]["gegenprobe"] is True,
-                   "der Schalter kommt an")
-        schritte = schritte_lesen(pg)
-        log.pruefe("[Prüfer]" in schritte, "die Prüfer melden sich")
-        log.pruefe("prüfen mit, während" in schritte,
-                   "und sagen, dass sie nebenher laufen")
-        log.pruefe("Abweichung gefunden" in schritte, "ihr Urteil steht da")
-        log.pruefe("[Gegenprobe]" not in schritte,
-                   "und die zweite Runde entfällt dafür")
-        vermerk = pg.inner_text(".msg.bot >> nth=-1")
-        log.pruefe("Gegengeprüft" in vermerk and "abweichenden" in vermerk,
-                   "und an der Antwort steht der Vermerk")
-        foto("04c-pro")
-        menue(pg, "weitere")
-        pg.wait_for_timeout(400)
-        pg.uncheck("#recheck")
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(300)
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(700)
-        menue(pg, "weitere")
-        pg.wait_for_timeout(400)
-        log.pruefe(pg.is_visible("#recheck"), "im Standardmodus ist es wieder da")
-
-
-        pg.uncheck("#structure")
-        pg.wait_for_timeout(200)
-        log.pruefe(not pg.is_checked("#structure"), "und Strukturieren geht wieder aus")
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(300)
-
-    if dran("max"):
-        log.abschnitt("4e. /max stellt die volle Mannschaft auf")
-        pg.click('#modes .mode[data-mode="pro"]')
-        pg.wait_for_timeout(600)
-        pg.fill("#input", "/max Was kosten Lastenräder in Bremen?")
+        log.abschnitt("4c. Nur noch ein Modus (1.1.0)")
+        # Ein gebastelter Wunsch nach Pro kommt beim Agenten als normal an.
+        pg.evaluate("""async () => fetch('/api/prefs', {method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({mode: 'pro'})})""")
+        pg.fill("#input", "Was kostet ein Lastenrad?")
         pg.click("#send")
         pg.wait_for_timeout(1300)
-        letzte = agent.gesehen[-1]
-        log.pruefe(letzte["text"].startswith("/max"),
-                   f"der Befehl kommt beim Agenten an ({letzte['text'][:20]!r})")
-        schritte = schritte_lesen(pg)
-        log.pruefe("44 Agenten" in schritte, "und es sind alle")
-        log.pruefe("volle Mannschaft" in schritte, "die Anzeige sagt es")
-
-        pg.fill("#input", "/max")
-        pg.click("#send")
-        pg.wait_for_timeout(900)
-        log.pruefe("volle Mannschaft" in pg.inner_text(".msg.bot >> nth=-1"),
-                   "/max allein erklärt sich")
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(700)
+        log.pruefe(agent.gesehen[-1]["modus"] == "normal",
+                   f"auch ein Wunsch nach Pro läuft normal ({agent.gesehen[-1]['modus']})")
+        if pg.is_visible("#stop"):
+            pg.click("#stop")
+            pg.wait_for_timeout(800)
 
     if dran("weiterlaufen"):
         log.abschnitt("4f. Die Anfrage überlebt das Weggehen")
@@ -1312,12 +1174,8 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         log.abschnitt("4d. Nachrichten statt Vorschlägen (1.0.0)")
         pg.reload()
         pg.wait_for_selector("#news-list .news-card", state="visible")
-        for modus in ("code", "pro", "normal"):
-            pg.click(f'#modes .mode[data-mode="{modus}"]')
-            pg.wait_for_timeout(400)
-            log.pruefe(pg.locator(".chip:visible").count() == 0
-                       and pg.is_visible("#news-list"),
-                       f"{modus}: Nachrichten, keine Vorschläge")
+        log.pruefe(pg.locator(".chip:visible").count() == 0 and pg.is_visible("#news-list"),
+                   "Nachrichten, keine Vorschläge")
 
     if dran("rueckfrage"):
         log.abschnitt("5. Rückfrage")
@@ -1709,8 +1567,6 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
 
     if dran("denken"):
         log.abschnitt("10a. Denken sichtbar machen")
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(300)
         menue(pg, "weitere")
         pg.wait_for_timeout(400)
         log.pruefe(pg.is_visible("#denken"), "der Denken-Schalter steht im Standardmodus")
@@ -1789,8 +1645,6 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
 
     if dran("ablauf"):
         log.abschnitt("10c. Laufanzeige (9.6.0)")
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(300)
         pg.click("#btn-new")
         pg.wait_for_timeout(600)
         pg.fill("#input", "zwischen-probe warte")
@@ -1821,24 +1675,10 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         log.pruefe("Hier sind die neuesten Nachrichten" in pg.inner_text(".msg.bot >> nth=-1"),
                    "die richtige Antwort steht da")
 
-        pg.click('#modes .mode[data-mode="code"]')
-        pg.wait_for_timeout(500)
-        pg.fill("#input", "zwischen-probe warte")
-        pg.click("#send")
-        pg.wait_for_selector(".msg.bot >> nth=-1 >> .phase.think", timeout=10_000)
-        wort = pg.locator(".msg.bot >> nth=-1").locator(
-            ".phase.think .phase-name").first.inner_text()
-        log.pruefe(wort.strip("… ") not in ("Denken", "Gedacht") and len(wort) > 3,
-                   f"im Code-Modus heisst Denken anders: {wort!r}")
-        pg.wait_for_selector("#stop", state="hidden", timeout=20_000)
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(300)
         foto("10c-ablauf")
 
     if dran("einchat"):
         log.abschnitt("10b. Ein Chat bleibt ein Chat")
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(300)
         pg.click("#btn-new")
         pg.wait_for_timeout(700)
 
@@ -1869,25 +1709,6 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
 
 
 
-
-        log.abschnitt("10c. Arbeitsweise wechseln")
-        vorher = pg.locator(".msg").count()
-        log.pruefe(vorher > 0, "im Chat steht etwas")
-        pg.click('#modes .mode[data-mode="code"]')
-        pg.wait_for_timeout(900)
-        log.pruefe(pg.locator(".msg").count() == 0, "der Wechsel raeumt den Chat")
-        log.pruefe(
-            pg.eval_on_selector("body", "e => e.classList.contains('start')"),
-            "und die Begruessung ist wieder da",
-        )
-        pg.click('#modes .mode[data-mode="code"]')
-        pg.wait_for_timeout(600)
-        log.pruefe(
-            pg.eval_on_selector("body", "e => e.classList.contains('code-mode')"),
-            "zweimal derselbe Modus aendert nichts",
-        )
-        pg.click('#modes .mode[data-mode="normal"]')
-        pg.wait_for_timeout(600)
 
     if dran("zustand"):
         log.abschnitt("10d. Der Zustand liegt beim Server")
@@ -2302,10 +2123,6 @@ def handy(pg: Any, log: Protokoll, bilder: Path | None) -> None:
         pg.eval_on_selector(".crow", "e => e.scrollWidth <= e.clientWidth + 1"),
         "die Knopfzeile passt in die Breite",
     )
-    hoehen = pg.eval_on_selector_all(
-        "#modes .mode", "els => els.map(e => Math.round(e.getBoundingClientRect().top))"
-    )
-    log.pruefe(len(set(hoehen)) == 1, f"alle drei Modi stehen nebeneinander ({hoehen})")
     log.pruefe(
         pg.eval_on_selector("#send", "e => e.getBoundingClientRect().width") >= 28,
         "der Senden-Knopf wird nicht zusammengedrückt",

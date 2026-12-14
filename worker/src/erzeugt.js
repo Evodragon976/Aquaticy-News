@@ -32,9 +32,7 @@ export const DATEN = {
   ],
   "load": "bool",
   "mode": [
-   "normal",
-   "code",
-   "pro"
+   "normal"
   ],
   "online": "bool",
   "palette": [
@@ -1067,8 +1065,8 @@ export const DATEN = {
    "UNKLAR": "nothing solid found"
   }
  },
- "version": "1.0.0",
- "version_label": "1.0.0",
+ "version": "1.1.0",
+ "version_label": "1.1.0",
  "wetterlage": {
   "0": "klar",
   "1": "überwiegend klar",

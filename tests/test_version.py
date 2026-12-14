@@ -12,7 +12,7 @@ from pathlib import Path
 import aquaticy
 
 ROOT = Path(__file__).resolve().parents[1]
-NUMMER = "1.0.0"
+NUMMER = "1.1.0"
 # 1.0.0: Aquaticy News faengt neu bei 1.0.0 an, ohne Namen.
 NAME = ""
 # Seit 15.0.0 darf der Name fehlen.

@@ -73,7 +73,9 @@ THEMES = ("light", "dark", "system")
 FONT_SIZES = ("normal", "small", "large")
 
 
-MODES = ("normal", "code", "pro")
+#: 1.1.0 (Aquaticy News): nur noch der normale Modus -- Pro und Code gibt es nicht mehr. Was der
+#: Browser sonst schickt (auch ein alter gespeicherter Stand), wird zu "normal".
+MODES = ("normal",)
 
 
 EFFORTS = ("low", "medium", "high")

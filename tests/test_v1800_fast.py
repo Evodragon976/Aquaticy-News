@@ -129,9 +129,13 @@ def test_without_fast_nothing_changes(client, session) -> None:  # noqa: F811
 
 
 def test_the_server_ignores_fast_in_pro_mode(client, session) -> None:  # noqa: F811
+    # 1.1.0 (Aquaticy News): Pro gibt es nicht mehr -- die Frage laeuft normal, also gilt
+    # Fast (wenige Helfer, kurzes Nachdenken).
+    from aquaticy.agent import FAST_AGENTS
+
     agent = _frage(client, session, {"mode": "pro", "agents": 30, "effort": "high",
                                      "fast": True})
-    assert agent.seen_agent_limit == 30 and agent.effort == "high"
+    assert agent.seen_agent_limit == FAST_AGENTS and agent.effort == "low"
 
 
 def test_the_button_sits_right_of_the_model_picker() -> None:

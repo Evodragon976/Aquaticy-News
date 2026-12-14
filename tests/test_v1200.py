@@ -20,15 +20,10 @@ def _ui() -> str:
 def test_the_modes_sit_in_the_sidebar_under_the_logo() -> None:
     html = _ui()
     leiste = html[html.index("<aside>"): html.index("</aside>")]
-    assert leiste.index('class="brand"') < leiste.index('id="modes"') \
-        < leiste.index('id="btn-new"') < leiste.index("Letzte Chats")
-    fuss = html[html.index("<footer>"): html.index("</footer>")]
-    assert 'id="modes"' not in fuss and 'data-mode=' not in fuss
-
-    klick = html[html.index('document.querySelectorAll("#modes .mode").forEach(button =>\n'
-                            '  button.addEventListener("click"'):]
-    klick = klick[: klick.index("}));")]
-    assert 'if (narrow()) document.body.classList.add("collapsed");' in klick
+    # 1.1.0 (Aquaticy News): nur noch ein Modus -- die Auswahl oben links ist weg.
+    assert 'id="modes"' not in html and 'data-mode=' not in html
+    assert leiste.index('class="brand"') < leiste.index('id="btn-new"') \
+        < leiste.index("Letzte Chats")
 
 
 def test_the_composer_row_is_attach_model_microphone_send() -> None:

@@ -1493,14 +1493,6 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
     </span>
   </div>
 
-  <div class="modes" id="modes" role="group" aria-label="Arbeitsweise">
-    <button class="mode on" data-mode="normal"
-      title="Einfach fragen. Gesucht wird, wenn es nötig ist">Normal</button>
-    <button class="mode" data-mode="pro"
-      title="Für große Fragen: das beste Modell und bis zu 50 Helfer">Pro</button>
-    <button class="mode" data-mode="code"
-      title="Zum Programmieren: Aquaticy schreibt Code statt langer Texte">Code</button>
-  </div>
   <button class="newchat" id="btn-new"><span class="plus">+</span> <span
     id="btn-new-label">Neuer Chat</span></button>
   <div class="side-title" id="side-title">Letzte Chats</div>
@@ -1633,8 +1625,8 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
       <div class="news-list" id="news-list" aria-live="polite" aria-busy="true"></div>
       <p class="news-note" id="news-note" role="status"></p>
       <p class="news-credit">Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht
-        kommerzieller Gebrauch), BBC News und Deutsche Welle. Bilder und Texte gehören den
-        Sendern.</p>
+        kommerzieller Gebrauch), ZDFheute, Deutschlandfunk, NDR, Bundesregierung, Deutsche Welle,
+        SRF und Euronews. Bilder und Texte gehören den Quellen.</p>
     </section>
     <div class="security-banner" id="security-banner" role="alert" hidden>
       <span id="security-text"></span>
@@ -2113,7 +2105,7 @@ let aktiverLauf = "";
 let btwDanach = [];  // 19.1.3: /btw, die erst nach der Aufgabe rausgehen
 let currentChat = "";
 let secureChat = false;
-const aquaticyVersion = window.__AQUATICY_VERSION__ || "1.0.0";
+const aquaticyVersion = window.__AQUATICY_VERSION__ || "1.1.0";
 $("#version").textContent = "v" + aquaticyVersion;
 // Laeuft noch die alte Version, obwohl eine neue installiert ist? (15.0.0)
 const aquaticyInstalliert = window.__AQUATICY_INSTALLED__ || "";
@@ -5044,8 +5036,8 @@ try {
 const EN = {
   "Die neuesten Nachrichten. Tipp auf eine Meldung, und Aquaticy fasst sie zusammen. Danach kannst du Fragen stellen.":
     "The latest news. Tap a story and Aquaticy sums it up. Then you can ask questions.",
-  "Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht kommerzieller Gebrauch), BBC News und Deutsche Welle. Bilder und Texte gehören den Sendern.":
-    "Sources: tagesschau.de (ARD-aktuell, private and non-commercial use only), BBC News and Deutsche Welle. Pictures and texts belong to the broadcasters.",
+  "Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht kommerzieller Gebrauch), ZDFheute, Deutschlandfunk, NDR, Bundesregierung, Deutsche Welle, SRF und Euronews. Bilder und Texte gehören den Quellen.":
+    "Sources: BBC News, Deutsche Welle, UN News, NPR, France 24, Euronews and Al Jazeera. Pictures and texts belong to the sources.",
   "API-Schlüssel und eigene Modelle verwaltest du hier:": "Manage API keys and your own models here:",
   "Modelle und Schlüssel": "Models and keys",
   "Füg hier deine API-Schlüssel ein. Danach wählst du das Modell unten im Chat.":
@@ -5378,9 +5370,6 @@ const EN = {
 "Anfrage abbrechen": "Cancel request",
 "Abbrechen": "Cancel",
 "Arbeitsweise": "Mode",
-"Einfach fragen. Gesucht wird, wenn es nötig ist": "Just ask. It searches when needed",
-"Für große Fragen: das beste Modell und bis zu 50 Helfer": "For big questions: the best model and up to 50 helpers",
-"Zum Programmieren: Aquaticy schreibt Code statt langer Texte": "For programming: Aquaticy writes code instead of long texts",
 "Senden (Enter)": "Send (Enter)",
 "Nachricht senden": "Send message",
 "Welche Geräte hängen in meinem Netz?": "Which devices are on my network?",

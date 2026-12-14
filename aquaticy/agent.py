@@ -3907,8 +3907,9 @@ class Agent:
         if gewuenscht_max and not self.pro_mode:
             self._emit(
                 "note",
-                text="/max gibt es nur im Pro-Modus – die Frage läuft normal.",
-                text_en="/max is only available in Pro mode – the question runs normally.",
+                text="/max gibt es in Aquaticy News nicht mehr – die Frage läuft normal.",
+                text_en="/max is no longer available in Aquaticy News – the question runs "
+                        "normally.",
             )
         # 15.3.4: eine neue Marke statt clear(): Was von einer abgebrochenen Anfrage noch im
         # Hintergrund laeuft (Modellaufruf, Werkzeug, Subagenten), sieht weiter "abgebrochen".

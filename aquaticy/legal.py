@@ -75,8 +75,15 @@ Wetter und Uhrzeit), Frankfurter (Währungen), Tagesschau und Wikipedia (Suchbeg
 Installierte Add-ons ohne Anmeldung (Wetter, Tagesschau, Wikipedia, Währungsrechner, Feiertage)
 schicken nur das Nötige an den jeweiligen Dienst: den Ort, den Suchbegriff, die Währung oder
 Land und Jahr.
-Die Einstellungsseite zeigt die aktive Auswahl. Für externe Anbieter gelten zusätzlich deren
+Die Modellauswahl zeigt das aktive Modell. Für externe Anbieter gelten zusätzlich deren
 eigene Datenschutzhinweise.</p>
+<p><strong>Nachrichten (Aquaticy News):</strong> Der Server holt die Meldungen von festen
+Adressen der Quellen (tagesschau, ZDFheute, Deutschlandfunk, NDR, Bundesregierung, Deutsche
+Welle, SRF, Euronews, BBC, UN News, NPR, France 24, Al Jazeera). Dabei schickt er nichts über
+dich mit. Die Bilder der Meldungen lädt dein Browser direkt von den Servern der Quellen, ohne
+Referrer. Diese Server sehen dabei deine IP-Adresse und deinen Browser, wie bei jedem Besuch
+einer Seite. Tippst du auf eine Meldung, liest Aquaticy den Artikel auf der Seite der Quelle und
+schickt Titel, Adresse und Text an das gewählte Modell.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren
 Hersteller (Chrome: Google, Edge: Microsoft, Safari: Apple); kann der Browser es auf dem

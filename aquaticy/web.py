@@ -41,7 +41,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from aquaticy import INTERNAL, VERSION_LABEL, __version__, botguard, webview
 from aquaticy import zeit as deutsche_zeit
 from aquaticy.auth import Account, AuthStore, KdfBusy, RateLimiter, pro_code_for
-from aquaticy.cache import CHAT_KINDS, Cache, chat_kind_of
+from aquaticy.cache import Cache, chat_kind_of
 from aquaticy.config import (
     DEFAULT_ENV_PATH,
     SEARCH_BACKEND_KEYS,
@@ -1124,7 +1124,6 @@ HELP_MARKDOWN = """### Befehle
 
 - `/location <ort>` — Ortsfilter für diese Sitzung (leer = aufheben)
 - `/model <name>` — Modell wechseln, z. B. `mistral/mistral-large-latest`
-- `/max <frage>` — im Pro-Modus mit voller Mannschaft recherchieren
 - `/image <pfad>` — Bild ansehen lassen und damit recherchieren (Datei oder Ordner)
 - `/export html|md|csv` — die letzten Recherchen herunterladen
 - `/history` — frühere Recherchen
@@ -1783,13 +1782,9 @@ class ChatSession:
             if command == "max":
                 return {
                     "text": (
-                        "**/max** stellt im **Pro-Modus** die volle Mannschaft auf: "
-                        "alle Agenten, die beiden starken dazu und – wenn "
-                        "*Gegenprüfen* an ist – die vier Prüfer.\n\n"
-                        "Schreib die Frage dahinter:\n\n"
-                        "`/max Welche Fahrradläden in Bremen reparieren Lastenräder?`\n\n"
-                        "Ohne den Befehl entscheidet der Master selbst, wie viele "
-                        "Agenten die Frage braucht."
+                        "**/max** gab es nur im Pro-Modus. Den gibt es in Aquaticy News "
+                        "nicht mehr: Frag einfach, Aquaticy entscheidet selbst, wie viele "
+                        "Helfer die Frage braucht."
                     )
                 }
 
@@ -3787,8 +3782,9 @@ class Handler(BaseHTTPRequestHandler):
             frage = parse_qs(urlsplit(self.path).query)
             suche = (frage.get("q") or [""])[0].strip()
             # Seit 13.0.0 Luna: Code-Chats und Chats (Normal, Pro) stehen in eigenen Listen.
-            art = (frage.get("kind") or [""])[0].strip().lower()
-            art = art if art in CHAT_KINDS else ""
+            # 1.1.0 (Aquaticy News): nur noch ein Modus -- alle Chats in einer Liste, auch alte
+            # Code-Chats.
+            art = ""
             chats = (cache.search_chats(suche, limit=40, kind=art or None) if suche
                      else cache.recent_chats(limit=40, kind=art or None))
             for session in SESSION.chat_sessions():
@@ -5573,12 +5569,11 @@ def chat_kind_conflict(session: Any, mode: str) -> str:
         settings = session.settings()
         if Cache(settings.db_path).is_secure_chat(session.chat_id()):
             return "" if mode == "normal" else "Secure Pro nutzt seinen eigenen Chat-Modus."
-        art = Cache(settings.db_path, settings.cache_ttl_hours).chat_mode(session.chat_id())
     except Exception:
         return ""
-    if art is None or art["kind"] == chat_kind_of(mode):
-        return ""
-    return CODE_CHAT_ONLY if art["kind"] == "code" else CHAT_NOT_CODE
+    # 1.1.0 (Aquaticy News): Es gibt nur noch den normalen Modus. Alte Code-Chats laufen als
+    # normale Chats weiter, statt jede Nachricht mit 409 abzulehnen.
+    return ""
 
 
 def auth_banner(store: AuthStore) -> list[str]:

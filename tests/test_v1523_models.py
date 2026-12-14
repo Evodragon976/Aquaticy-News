@@ -91,7 +91,9 @@ def test_cloud_main_keeps_the_native_ollama_route_for_a_local_code_model(monkeyp
 
 
 @pytest.mark.skipif(not _browser_da(), reason='Playwright oder Browser fehlen')
-@pytest.mark.parametrize('mode', ['normal', 'pro', 'code'])
+# 1.1.0 (Aquaticy News): nur noch der normale Modus -- Pro und Code lassen sich im Browser nicht
+# mehr waehlen.
+@pytest.mark.parametrize('mode', ['normal'])
 def test_the_browser_displays_local_models_in_each_picker(server, monkeypatch, mode):  # noqa: F811
     import shutil
 
@@ -114,7 +116,7 @@ def test_the_browser_displays_local_models_in_each_picker(server, monkeypatch, m
             "Cookie": cookie, "Accept-Language": SPRACHE})
         page.goto(f'http://127.0.0.1:{server}')
         page.locator('#auth-gate').wait_for(state='hidden')
-        page.locator(f'.mode[data-mode="{mode}"]').click()
+        assert page.locator('.mode[data-mode]').count() == 0
         page.locator('#btn-model').click()
         choice = page.locator('#model-list .pick[title="ollama_chat/qwen3:8b"]')
         expect(choice).to_be_visible()

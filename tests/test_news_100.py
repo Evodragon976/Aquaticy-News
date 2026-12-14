@@ -1,7 +1,8 @@
 """Aquaticy News 1.0.0: Nachrichten oben, Chat unten in der Mitte, nur noch Design.
 
-* aquaticy/nachrichten.py liest tagesschau, BBC World und DW -- nur feste Quellen, Links und
-  Bilder nur per https auf den Hosts ihrer Quelle, Text ohne HTML, RSS mit defusedxml.
+* aquaticy/nachrichten.py liest feste offizielle Quellen (1.1.0: acht deutsche, sieben
+  englische) -- Links und Bilder nur per https auf den Hosts ihrer Quelle, Text ohne HTML, RSS
+  mit defusedxml.
 * /api/news liefert die Liste (nur angemeldet), zehn Minuten gemerkt, ohne Hintergrund-Thread.
 * Ein Klick auf eine Meldung fragt Aquaticy nach einer Zusammenfassung -- als normale Frage, so
   gelten alle Regeln fuer fremde Inhalte. Ohne Schluessel (Aquaticy Standard) zeigt er den Anriss
@@ -82,7 +83,9 @@ def _quellen(monkeypatch: pytest.MonkeyPatch, *, kaputt: str = "") -> list[str]:
             raise n.NachrichtenFehler("Die Quelle ist gerade nicht erreichbar.")
         if quelle == "tagesschau":
             return n.lies_tagesschau(TAGESSCHAU)
-        return n.lies_rss(BBC if quelle == "bbc" else DW, quelle, sprache)
+        if quelle in ("bbc", "dw"):
+            return n.lies_rss(BBC if quelle == "bbc" else DW, quelle, sprache)
+        return []
 
     monkeypatch.setattr(n, "_eine_quelle", eine)
     return geholt
@@ -142,30 +145,102 @@ def test_the_newest_come_first_and_are_kept_for_ten_minutes(monkeypatch) -> None
     geholt = _quellen(monkeypatch)
     ergebnis = n.neueste("de", client=object(), jetzt=1000.0)  # type: ignore[arg-type]
     titel = [m["titel"] for m in ergebnis["meldungen"]]
-    assert titel[:3] == ["Ceasefire talks resume", "Bundestag: Haushalt beschlossen",
-                         "Klimagipfel endet"]
-    assert geholt == [n.TAGESSCHAU, n.BBC_WORLD, n.DW["de"]]
+    assert titel[:2] == ["Bundestag: Haushalt beschlossen", "Klimagipfel endet"]
+    # 1.1.0: acht deutschsprachige Quellen, die tagesschau zuerst; auf Englisch sieben.
+    de = [url for _, _, url in n.quellen_fuer("de")]
+    assert geholt == de and len(de) == 8 and de[0] == n.TAGESSCHAU
     n.neueste("de", client=object(), jetzt=1000.0 + n.TTL - 1)  # type: ignore[arg-type]
-    assert len(geholt) == 3, "zehn Minuten aus dem Speicher"
-    n.neueste("en", client=object(), jetzt=1000.0)  # type: ignore[arg-type]
-    assert geholt[-1] == n.DW["en"], "auf Englisch die englische DW"
+    assert len(geholt) == 8, "zehn Minuten aus dem Speicher"
+    englisch = n.neueste("en", client=object(), jetzt=1000.0)  # type: ignore[arg-type]
+    assert geholt[8:] == [url for _, _, url in n.quellen_fuer("en")]
+    assert n.DW["en"] in geholt and n.BBC_WORLD in geholt and n.TAGESSCHAU not in geholt[8:]
+    assert englisch["meldungen"][0]["titel"] == "Ceasefire talks resume"
     n.neueste("de", client=object(), jetzt=1000.0 + n.TTL + 1)  # type: ignore[arg-type]
-    assert len(geholt) == 9
+    assert len(geholt) == 8 + 7 + 8
 
 
 def test_one_broken_source_does_not_hide_the_others(monkeypatch) -> None:
-    _quellen(monkeypatch, kaputt="bbc")
+    _quellen(monkeypatch, kaputt="dw")
     ergebnis = n.neueste("de", client=object(), jetzt=5.0)  # type: ignore[arg-type]
-    assert {m["quelle"] for m in ergebnis["meldungen"]} == {"tagesschau", "dw"}
-    assert ergebnis["fehler"] == ["BBC World: Die Quelle ist gerade nicht erreichbar."]
+    assert {m["quelle"] for m in ergebnis["meldungen"]} == {"tagesschau"}
+    assert ergebnis["fehler"] == ["DW: Die Quelle ist gerade nicht erreichbar."]
 
 
 def test_no_background_thread_and_only_fixed_sources() -> None:
     quelle = (ROOT / "aquaticy" / "nachrichten.py").read_text(encoding="utf-8")
     assert "Thread(" not in quelle and "daemon" not in quelle
     assert "xml.etree" not in quelle, "RSS nur mit defusedxml"
-    for url in [u for _, _, u in n.quellen_fuer("de") + n.quellen_fuer("en")]:
-        assert url.startswith("https://") and "?" not in url
+    for quelle, _, url in n.quellen_fuer("de") + n.quellen_fuer("en"):
+        # 1.1.0: Euronews braucht eine feste Abfrage (?format=mrss...) -- sie steht als Text im
+        # Modul, nichts darin kommt von aussen. Jede Adresse liegt auf einem eigenen Feed-Host.
+        assert url.startswith("https://") and f'"{url}"' in quelle_text(url)
+        assert quelle in n.NAMEN and quelle in n.LINK_HOSTS and quelle in n.BILD_HOSTS
+    assert not n.TAGESSCHAU.endswith("/"), "mit Schraegstrich leitet tagesschau.de weiter (308)"
+
+
+def quelle_text(url: str) -> str:
+    return (ROOT / "aquaticy" / "nachrichten.py").read_text(encoding="utf-8")
+
+
+# 1.1.0: die Formate der neuen Quellen, nachgebaut nach dem Stand vom 14.12.2026.
+NDR_RDF = """<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel rdf:about="https://www.ndr.de/"><title>NDR</title></channel>
+<item rdf:about="https://www.ndr.de/nachrichten/schule100.html">
+<title>Viele Lehrkr&#228;fte krank</title><link>https://www.ndr.de/nachrichten/schule100.html</link>
+<description>An einigen Schulen ist jede vierte Lehrkraft erkrankt.</description>
+<content:encoded>&lt;img src="https://images.ndr.de/image/schule.jpg" alt=""&gt;</content:encoded>
+<dc:date>2026-12-14T06:00:33+01:00</dc:date></item>
+</rdf:RDF>"""
+
+DLF = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>
+<item><title>Mieten steigen</title><link>https://www.deutschlandfunk.de/mieten-100.html</link>
+<description><![CDATA[<img src="https://bilder.deutschlandfunk.de/41/miete-1920x1920.jpg"
+ alt="Altbau"><br/><p>Die Mieten in Gro&szlig;st&auml;dten steigen weiter.</p>]]></description>
+<pubDate>Mon, 14 Dec 2026 11:30:17 +0100</pubDate></item>
+<item><title>Fremdes Bild</title><link>https://www.deutschlandfunk.de/x.html</link>
+<description><![CDATA[<img src="https://evil.example/x.jpg">Text]]></description></item>
+</channel></rss>"""
+
+SRF = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>
+<item><title>Spitzensport</title><link>https://www.srf.ch/news/sport-1</link>
+<description>&lt;img src="https://www.srf.ch/static/cms/images/320ws/0b2379.webp" hspace="5"
+ align="left" &gt;F&#252;r den Erfolg braucht es die richtigen Leute.</description>
+<pubDate>Mon, 14 Dec 2026 10:00:00 +0100</pubDate></item></channel></rss>"""
+
+EURONEWS = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+<item><title>EU-Gipfel</title><link>https://de.euronews.com/2026/12/14/eu-gipfel</link>
+<description>Die Staats- und Regierungschefs treffen sich.</description>
+<media:content url="https://images.euronews.com/articles/1/1024x576_cmsv2.jpg"
+ type="image/jpeg" medium="image" width="1024" height="576"/>
+<pubDate>Mon, 14 Dec 2026 11:42:22 +0100</pubDate></item></channel></rss>"""
+
+
+def test_rdf_feeds_and_pictures_in_the_description_are_read() -> None:
+    ndr = n.lies_rss(NDR_RDF, "ndr", "de")
+    assert [m.titel for m in ndr] == ["Viele Lehrkräfte krank"]
+    assert ndr[0].bild == "https://images.ndr.de/image/schule.jpg"
+    assert ndr[0].datum == "2026-12-14T05:00:33+00:00"
+    dlf = n.lies_rss(DLF, "dlf", "de")
+    assert dlf[0].bild == "https://bilder.deutschlandfunk.de/41/miete-1920x1920.jpg"
+    assert dlf[0].anriss == "Die Mieten in Großstädten steigen weiter."
+    assert dlf[1].bild == "", "ein Bild von einem fremden Host faellt weg"
+    srf = n.lies_rss(SRF, "srf", "de")
+    assert srf[0].bild.startswith("https://www.srf.ch/static/") and "<" not in srf[0].anriss
+    euro = n.lies_rss(EURONEWS, "euronews", "de")
+    assert euro[0].bild == "https://images.euronews.com/articles/1/1024x576_cmsv2.jpg"
+    assert euro[0].quelle_name == "Euronews"
+
+
+def test_a_slow_round_stops_at_the_time_limit(monkeypatch) -> None:
+    _quellen(monkeypatch)
+    uhr = iter([0.0] + [0.0] * 3 + [n.ZEIT_GESAMT + 1] * 20)
+    monkeypatch.setattr(n.time, "monotonic", lambda: next(uhr))
+    ergebnis = n.neueste("de", client=object(), jetzt=1.0)  # type: ignore[arg-type]
+    assert any("keine Zeit mehr" in f for f in ergebnis["fehler"])
 
 
 def test_finden_takes_only_ids_from_the_list(monkeypatch) -> None:
@@ -210,7 +285,7 @@ def test_api_news_lists_the_stories(monkeypatch, server) -> None:
     _quellen(monkeypatch)
     status, daten = server("/api/news?lang=de")
     assert status == 200
-    assert daten["meldungen"][0]["titel"] == "Ceasefire talks resume"
+    assert daten["meldungen"][0]["titel"] == "Bundestag: Haushalt beschlossen"
     assert set(daten["meldungen"][0]) >= {"id", "quelle_name", "titel", "anriss", "link", "bild",
                                           "datum", "credit"}
 

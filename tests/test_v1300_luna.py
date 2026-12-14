@@ -96,13 +96,12 @@ def test_a_mode_that_does_not_fit_the_open_chat_is_refused(cache: Cache, tmp_pat
         chat_id=lambda: "c1")
     assert web.chat_kind_conflict(sitzung, "code") == "", "ein neuer Chat nimmt alles"
     cache.add_history("c1", "Skript", "a", {}, mode="code")
-    assert web.chat_kind_conflict(sitzung, "code") == ""
-    assert web.chat_kind_conflict(sitzung, "normal") == web.CODE_CHAT_ONLY
-    assert web.chat_kind_conflict(sitzung, "pro") == web.CODE_CHAT_ONLY
+    # 1.1.0 (Aquaticy News): nur noch der normale Modus -- ein alter Code-Chat laeuft als
+    # normaler Chat weiter, statt jede Nachricht abzulehnen.
+    assert web.chat_kind_conflict(sitzung, "normal") == ""
     cache.add_history("c2", "Frage", "b", {}, mode="normal")
     sitzung.chat_id = lambda: "c2"
-    assert web.chat_kind_conflict(sitzung, "pro") == ""
-    assert web.chat_kind_conflict(sitzung, "code") == web.CHAT_NOT_CODE
+    assert web.chat_kind_conflict(sitzung, "normal") == ""
 
 
 def test_the_page_keeps_code_chats_apart() -> None:
@@ -327,24 +326,16 @@ def test_code_chats_and_chats_live_in_their_own_lists(server: int) -> None:
     zustimmung = _zustimmung(server)
     status, kopf, _ = _anlegen(server, zustimmung)
     cookie = zustimmung + "; " + kopf["Set-Cookie"].split(";", 1)[0]
+    # 1.1.0 (Aquaticy News): nur noch der normale Modus -- auch ein Wunsch nach Code laeuft
+    # normal, und alle Chats stehen in einer Liste.
     status, ereignisse = _chat(server, cookie, "Bau mir ein kleines Skript", mode="code")
     assert status == 200 and ereignisse[-1]["type"] == "done", ereignisse
     code = json.loads(_req(server, "GET", "/api/chats?kind=code", cookie=cookie)[2])["chats"]
     normal = json.loads(_req(server, "GET", "/api/chats?kind=chat", cookie=cookie)[2])["chats"]
-    assert [c["kind"] for c in code] == ["code"] and normal == []
-    code_chat = code[0]["session_id"]
+    assert [(c["kind"], c["mode"]) for c in normal] == [("chat", "normal")] and code == normal
     status, _, daten = _req(server, "POST", "/api/chat",
                             {"message": "Jetzt normal weiter", "mode": "normal"}, cookie)
-    assert status == 409 and json.loads(daten)["code"] == "chat_kind"
-    assert "Code-Chat" in json.loads(daten)["error"]
-    assert _req(server, "POST", "/api/clear", {}, cookie)[0] == 200
-    status, _ = _chat(server, cookie, "Was ist eine Primzahl?", mode="pro")
-    assert status == 200
-    normal = json.loads(_req(server, "GET", "/api/chats?kind=chat", cookie=cookie)[2])["chats"]
-    assert [(c["kind"], c["mode"]) for c in normal] == [("chat", "pro")]
-    status, _, daten = _req(server, "POST", "/api/open", {"session_id": code_chat}, cookie)
-    geoeffnet = json.loads(daten)
-    assert status == 200 and geoeffnet["kind"] == "code" and geoeffnet["mode"] == "code"
+    assert status == 200, daten
 
 
 # 16.0.1 (Aquaticy-Test): 1 Test(s) entfallen -- sie pruefen Teile, die es hier
@@ -497,27 +488,10 @@ def test_the_single_account_and_the_chat_lists_in_a_real_browser(server: int) ->
         assert page.inner_text(".recent .art") == "Normal"
         nachrichten = page.locator(".msg").count()
 
-        page.click('#modes .mode[data-mode="pro"]')
-        time.sleep(0.5)
-        assert page.locator(".msg").count() == nachrichten, "Normal zu Pro bleibt im Chat"
-
-        page.click('#modes .mode[data-mode="code"]')
-        _warte(lambda: page.inner_text("#side-title").strip().lower() == "code-chats")
-        time.sleep(1)
-        assert page.locator(".msg").count() == 0, "Code beginnt einen neuen Chat"
-        assert page.locator(".recent").count() == 0, "keine Code-Chats bisher"
-        assert page.inner_text("#btn-new-label") == "Neuer Code-Chat"
-        page.fill("#input", "Bau mir ein kleines Skript")
-        page.keyboard.press("Enter")
-        page.wait_for_selector(".recent", timeout=60000)
-        time.sleep(3)
-        assert page.locator(".recent .art").count() == 0, "Code-Chats ohne Schild"
-
-        page.click('#modes .mode[data-mode="normal"]')
-        _warte(lambda: page.inner_text("#side-title").strip().lower() == "letzte chats")
-        time.sleep(1.5)
+        # 1.1.0 (Aquaticy News): nur noch der normale Modus -- keine Auswahl, eine Liste.
+        assert page.locator("#modes").count() == 0 and nachrichten > 0
         titel = page.locator(".recent .name").all_inner_texts()
-        assert any("Primzahl" in t for t in titel) and not any("Skript" in t for t in titel)
+        assert any("Primzahl" in t for t in titel)
         assert fehler == [], fehler
         # Abmelden und wieder anmelden: nur Nutzername und Passwort
         page.context.clear_cookies()

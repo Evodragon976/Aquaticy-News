@@ -76,7 +76,8 @@ def test_an_unknown_mode_does_not_get_through() -> None:
 def test_unknown_fields_are_dropped() -> None:
     """Was hier nicht steht, gibt es nicht -- auch nicht als Beifang."""
     stand = clean({"mode": "code", "admin": True, "AQUATICY_HA_CONTROL": "true"})
-    assert stand["mode"] == "code"
+    # 1.1.0 (Aquaticy News): Code gibt es nicht mehr -- es wird "normal".
+    assert stand["mode"] == "normal"
     assert "admin" not in stand
     assert "AQUATICY_HA_CONTROL" not in stand
 
@@ -114,7 +115,7 @@ def test_the_state_survives_a_restart(tmp_path: Path) -> None:
     zustand.write({"theme": "dark", "mode": "code", "effort": "high"})
     frisch = UIState(tmp_path / "u.db")
     assert frisch.read()["theme"] == "dark"
-    assert frisch.read()["mode"] == "code"
+    assert frisch.read()["mode"] == "normal", "1.1.0: nur noch der normale Modus"
     assert frisch.read()["effort"] == "high"
 
 
@@ -164,11 +165,15 @@ def test_the_modes_are_the_same_on_both_sides() -> None:
     "normal" zurueck, ohne dass es jemandem auffiele."""
     from aquaticy.agent import MODES as AGENT_MODES
 
-    assert set(MODES) == set(AGENT_MODES)
-    assert "pro" in MODES
+    # 1.1.0 (Aquaticy News): Die Oberflaeche laesst nur noch "normal" durch; der Agent kennt
+    # die anderen weiter (Terminal).
+    assert set(MODES) <= set(AGENT_MODES)
+    assert MODES == ("normal",)
 
 
 def test_the_pro_mode_gets_through(tmp_path: Path) -> None:
+    # 1.1.0 (Aquaticy News): Pro gibt es nicht mehr -- auch ein alter gespeicherter Stand und ein
+    # gebastelter Wunsch werden zu "normal".
     zustand = UIState(tmp_path / "u.db")
-    assert zustand.write({"mode": "pro"})["mode"] == "pro"
-    assert zustand.read()["mode"] == "pro"
+    assert zustand.write({"mode": "pro"})["mode"] == "normal"
+    assert zustand.read()["mode"] == "normal"
