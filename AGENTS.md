@@ -47,7 +47,10 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
   - `agent.py` Schleife mit Werkzeugaufrufen, `tools.py` die Werkzeuge,
     `subagents.py`/`master.py` parallele Recherche, `ownservices.py` erkennt Fragen an
     Mails und Kalender (dann ohne Websuche), `standard.py` Aquaticy Standard (ohne Modell),
-    `max_antwort.py` Aquaticy Max (ohne Modell, mehr Fähigkeiten), `schreiber.py` wählt Sätze
+    `max_antwort.py` Aquaticy Max (ohne Modell, mehr Fähigkeiten: Netzsuche, Textwerkzeuge in
+    `texttools.py`, Vorlagen), `kontext.py` Gedächtnis (Verlauf, Nachrichten nachfragen),
+    `wissensantwort.py` Fragen aus Wikipedia, `ratgeber.py` feste Tipps/Checklisten/Rezepte/
+    Vokabeln, `schreiber.py` wählt Sätze
     aus und liest Seiten für beide.
   - `web.py` Server und API, `webui.html` die ganze Oberfläche (HTML, CSS, JS).
   - `nachrichten.py` (seit 1.0.0) holt die Meldungen für `/api/news`: nur feste Adressen
@@ -90,20 +93,24 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
 - `tools/` – `pruefung.py` (Prüfkette), `rundgang.py` (Oberfläche im Browser),
   `bandit-baseline.json` (geprüfte, bekannte Hinweise), Benchmarks.
 
-## Standard und Max in Aquaticy-Ai und Aquaticy-Server (erledigt in 20.2.0)
+## Standard und Max in Aquaticy-Ai und Aquaticy-Server (Stand: 20.2.0, nicht 1.2.0)
 
-Aquaticy Standard (schreibt Nachrichten, fasst Artikel zusammen) und Aquaticy Max stammen aus
-Aquaticy News 1.1.0 und sind seit 20.2.0 auch in **Aquaticy-Ai** (Hauptordner) und
-**Aquaticy-Server** (`server/`). Ohne `/api/news` und ohne Karten: Dort bleiben nur
-`nachrichten.py` (die Meldungen), `schreiber.py`, `max_antwort.py`, die Änderungen in
-`standard.py` und die Verdrahtung (`config.py`, `system.py`, `agent.py`, `web.py`). Ändert
-sich eines davon hier, muss es in den beiden anderen Paketen nachgezogen werden. Die
-Texte zu Schlüsseln (`KEY_HINT`, `HINWEIS`) unterscheiden sich je Paket.
+Aquaticy Standard und Max stammen aus Aquaticy News und sind seit 20.2.0 auch in **Aquaticy-Ai**
+(Hauptordner) und **Aquaticy-Server** (`server/`). **Die Neuerungen von News 1.2.0 sind dort noch
+nicht:** `kontext.py`, `wissensantwort.py`, `ratgeber.py`, `texttools.py`, die Änderungen in
+`schreiber.py`, `standard.py` (Hooks, `rueckfall`, `meldung_vertiefen`, nummerierte Meldungen),
+`max_antwort.py`, `wissensantwort`-Tests und die Listen-Nummerierung (`<ol start>`) in `webui.html`.
+Zum Übertragen: Module kopieren, die Hooks in `standard.py` setzen (Patch aus `git diff`), die
+Texte zu Schlüsseln (`KEY_HINT`) pro Paket lassen, `tests/test_kontext_120.py` mitnehmen, beide
+Prüfketten laufen lassen. Ändert sich in einem der drei Pakete etwas an diesen Modulen, muss es in
+den anderen nachgezogen werden.
 
 Weiter gilt: Max und Standard sind **keine Sprachmodelle** und sagen das. Nie behaupten, sie
 könnten frei schreiben, übersetzen oder programmieren. Seiten und Suchtreffer nur über
-`schreiber.seite_lesen` (netguard); Text daraus wird nur gezählt und zitiert. Max fragt vor
-dem Lesen und Suchen die Schranken der Werkzeuge ab (`gate`). Der User-Agent bleibt neutral.
+`schreiber.seite_lesen` (netguard); Text daraus wird nur gezählt und zitiert, fremder Text wird mit
+`_md` entschärft (nie ein Link aus fremdem Text). Max fragt vor dem Lesen und Suchen die Schranken
+der Werkzeuge ab (`gate`) und schickt nie Privates oder bloße Aussagen über den Nutzer an eine
+Suchmaschine (`_suchfrage`). Der User-Agent bleibt neutral. Tests der Netzsuche nie ins echte Netz.
 
 ## Regeln
 

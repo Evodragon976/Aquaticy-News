@@ -1,4 +1,4 @@
-# Aquaticy News 1.1.0
+# Aquaticy News 1.2.0
 
 **Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
@@ -134,7 +134,7 @@ Aquaticy News hat ein eigenes Repo:
 ```bash
 # 1. Installieren (nach ~/Aquaticy-News)
 curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
-aquaticy --version            # 1.1.0
+aquaticy --version            # 1.2.0
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup
@@ -306,10 +306,19 @@ nur Mitglieder deines Vercel-Teams auf die Seite.
 
 **Modelle.** Voreingestellt ist **Aquaticy Standard**: Es antwortet ohne Sprachmodell und ohne
 Schlüssel, rechnet, nennt Wetter, Datum und Wikipedia und schreibt dir die Nachrichten.
+Beide merken sich den ganzen Chat („Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“,
+„mal 3“, „Mehr zu Nummer 2“ bei den Nachrichten) und antworten auf Fragen wie „Wie weit ist der
+Mond entfernt?“ mit dem passenden Satz aus Wikipedia, samt Quelle (seit 1.2.0). Sie haben
+außerdem einen Ratgeber mit festen Tipps, Checklisten, Rezepten und Vokabeln.
 **Aquaticy Max** (seit 1.1.0) kann mehr, ebenfalls ohne Sprachmodell und ohne Schlüssel: Es
 fasst eingefügten Text oder eine Webseite zusammen, recherchiert im Netz (bis zu drei Seiten,
 mit Quellen), füllt Vorlagen für Briefe und E-Mails und vergleicht zwei Begriffe. Es wählt Sätze
-aus und füllt Vorlagen, es schreibt nicht frei und erfindet nichts. Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
+aus und füllt Vorlagen, es schreibt nicht frei und erfindet nichts. Seit 1.2.0 beantwortet Max
+auch offene Fragen aus dem Netz (bis zu drei Seiten, mit Quellen), vertieft Recherchen mit „Mehr
+dazu“, arbeitet mit der letzten Antwort („Kürzer“, „Stichpunkte dazu“) und hat exakte
+Textwerkzeuge (zählen, sortieren, Duplikate entfernen, ersetzen). Deine Frage geht dabei an
+eine Suchmaschine; Privates (E-Mail, Telefon- und Kontonummern, Passwörter) und bloße
+Aussagen über dich schickt Max nie. Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
 von Mistral oder NVIDIA NIM, zum Beispiel Gemma 4 (`nvidia_nim/google/gemma-4-31b-it`). NVIDIA
 bietet Gemma 4 mit 2 Milliarden Parametern (E2B) nicht als Online-Dienst an. Das kleinste Gemma
 dort ist `nvidia_nim/google/gemma-3n-e2b-it`.

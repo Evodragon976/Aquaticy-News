@@ -3,6 +3,60 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.2.0:** Aquaticy Standard und Max antworten wie ein Assistent, ohne ein Sprachmodell zu
+sein: Sie merken sich den ganzen Chat, beantworten Fragen mit den passenden Sätzen aus Wikipedia
+(Max auch aus dem Netz) und fragen bei Nachrichten nach. Max bleibt klar stärker als Standard.
+
+- **Gedächtnis** (`kontext.py`): Beide lesen den ganzen Verlauf (bis 400 Nachrichten), nicht nur
+  die letzte Frage. „Was habe ich vor 10 Nachrichten gefragt?“, „Was war meine erste Frage?“,
+  „Wiederhole das“, „Worüber haben wir gesprochen?“, „Wie viele Fragen habe ich gestellt?“.
+  Rechnen geht weiter: „mal 3“, „davon 20 Prozent“, „und das Doppelte“. „Ja“ nach „Möchtest du
+  mehr dazu?“ heißt „Mehr dazu“.
+- **Nachrichten nachfragen – vorher kam „Das kann ich nicht“:** Die Übersicht ist nummeriert.
+  „Mehr zu Nummer 3“, „Erzähl mir mehr über die zweite Meldung“, „Was ist da bei der FAZ
+  passiert?“ lesen den Artikel (nur Hosts der festen Quellen) und zeigen Kernaussage,
+  Einzelheiten und passende Meldungen. „Noch mehr Nachrichten“ blättert weiter, „Und was ist mit
+  der Ukraine?“ zeigt das Thema. „Mehr dazu“ zeigt nie zweimal dieselben Sätze. Die Oberfläche
+  nummeriert Listen jetzt ab ihrer ersten Zahl (7., 8. …).
+- **Fragen beantworten wie ein Assistent** (`wissensantwort.py`): „Wie weit ist der Mond
+  entfernt?“, „Warum ist der Himmel blau?“. Wikipedia sucht die Artikel, `schreiber` wählt die
+  Sätze, die die Frage beantworten (seltene Wörter, Zahlen bei Zahlfragen, Artikeltitel), und
+  zeigt „Kurz gesagt“, Einzelheiten und Quelle. Nachfragen gehen weiter: „Wann wurde er
+  geboren?“, „Mehr dazu“, „Kürzer“, „Erklär das einfacher“ (nur die kürzesten Kernsätze – ohne
+  Umformulieren), „Quelle?“. Sätze mit „21. Juli“ oder „z. B.“ werden nicht mehr zerschnitten.
+- **Ratgeber** (`ratgeber.py`, fest und vorher geschrieben, deutsch und englisch): Tipps
+  (Schlafen, Lernen, Programmieren, Strom sparen, Vorstellungsgespräch, Bewerbung, Stress,
+  gesund essen, Fitness, Geld sparen, Fokus, Kopfschmerzen mit Hinweis auf Arzt und Notruf),
+  Checklisten (Umzug, Koffer, Feier, Prüfung), Rezepte mit Einkaufsliste, Namensideen,
+  Vokabeln in sechs Sprachen und Plauderei („Kannst du singen?“). Freie Schreibaufgaben
+  (Gedicht, Geschichte, Code, Korrigieren) lehnen sie ehrlich ab und sagen, was sie stattdessen
+  können.
+- **Aquaticy Max kann mehr als Standard:**
+  - **Netzsuche für offene Fragen:** Weiß Wikipedia nichts, sucht Max, liest bis zu drei Seiten
+    und zeigt die Sätze, die die Frage beantworten, mit Quellen. Zu einer Wikipedia-Antwort
+    kommen bis zu zwei Stimmen aus dem Netz („Und im Netz“).
+  - **Recherche vertiefen:** „Mehr dazu“ nach „Recherchiere …“ zeigt die nächsten Quellen, nie
+    dieselben Seiten zweimal; „Pro und Contra von Homeoffice“ sucht Vor- und Nachteile.
+  - **Mit der letzten Antwort arbeiten:** „Fasse das zusammen“, „Stichpunkte dazu“, „Kürzer“,
+    „Schlüsselwörter dazu“, „In einem Satz“.
+  - **Textwerkzeuge** (`texttools.py`, exakt): Wörter und Zeichen zählen, sortieren, Duplikate
+    entfernen, Groß- und Kleinschreibung, Listen und Nummerierung, häufigste Wörter, Zahlen,
+    Adressen oder Links finden, Wörter ersetzen, bereinigen.
+  - **Mehr Vorlagen:** Urlaubsantrag, Absage, Zusage, Terminverschiebung, Besprechungsprotokoll,
+    Wochenplan, Tagesplan, Pro-und-Contra-Tabelle – dazu die Briefe aus 1.1.0.
+- **Sicherheit und Datenschutz (Prüfung bei der Arbeit):**
+  - Sätze aus Wikipedia, Artikeln und Netzseiten werden entschärft: Eckige Klammern fallen weg,
+    damit aus fremdem Text nie ein Link entsteht (Wikipedia kann jeder bearbeiten).
+  - **Max schickt nie Privates an eine Suchmaschine:** nicht bei E-Mail-Adressen, Telefon-, Konto-
+    oder Kartennummern oder Passwörtern, und nie eine bloße Aussage über dich („Ich wohne in
+    …“). Steht vor einer Frage eine solche Aussage, geht nur die Frage hinaus.
+  - Max fragt die Schranken der Werkzeuge ab (Netzsuche und Seiten lesen), auch bei Netzsuche,
+    Anreicherung und „Mehr dazu“.
+  - Das Gedächtnis liest nur Texte von Aquaticy und vom Nutzer; Links gelten nur auf den Hosts der
+    festen Quellen.
+- **Tests:** neu `tests/test_kontext_120.py` (Gedächtnis, Nachrichten, Wikipedia, Ratgeber,
+  Textwerkzeuge, Max, Sicherheit). Die Tests der Netzsuche laufen nie ins echte Netz.
+
 **Neu in 1.1.0:** Mehr Nachrichten aus mehr offiziellen Quellen, eine feste Rangfolge, zwei
 Modelle ohne Sprachmodell (Standard schreibt, Max kann mehr) und nur noch ein Modus.
 

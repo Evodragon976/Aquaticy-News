@@ -88,9 +88,11 @@ einem Sprachmodell geht Titel, Adresse und Text an dieses Modell. Bei Aquaticy S
 Max bleibt der Text auf dem Server: Dort wählt ein fester Ablauf die wichtigsten Sätze aus.</p>
 <p><strong>Aquaticy Max:</strong> Max arbeitet ohne Sprachmodell. Auf Wunsch liest es eine
 öffentliche Webseite, die du nennst, oder sucht im Netz („Recherchiere …“). Dann geht dein
-Suchbegriff an eine Suchmaschine, und der Server lädt bis zu drei Seiten aus den Treffern. Max
-liest nur öffentliche https-Adressen, nie Adressen in deinem Heimnetz. Eingefügte Texte
-verlassen den Server nicht.</p>
+Suchbegriff an eine Suchmaschine, und der Server lädt bis zu drei Seiten aus den Treffern.
+Weiß Wikipedia auf eine Frage nichts, sucht Max auch ohne „Recherchiere“: Dann geht nur deine
+Frage hinaus – nie eine bloße Aussage über dich und nie E-Mail-Adressen, Telefon- oder
+Kontonummern oder Passwörter. Max liest nur öffentliche https-Adressen, nie Adressen in deinem
+Heimnetz. Eingefügte Texte verlassen den Server nicht.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren
 Hersteller (Chrome: Google, Edge: Microsoft, Safari: Apple); kann der Browser es auf dem

@@ -17,6 +17,7 @@ liest ja kein Modell mit. Aufgerufen wird nur ueber ``schreiber.seite_lesen`` un
 
 from __future__ import annotations
 
+import contextlib
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -24,7 +25,7 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
-from aquaticy import schreiber, standard
+from aquaticy import kontext, ratgeber, schreiber, standard, texttools, wissensantwort
 
 MODEL_ID = "aquaticy/max"
 LABEL = "Aquaticy Max"
@@ -33,12 +34,22 @@ MAX_SEITEN = 3
 ZEIT_RECHERCHE = 18.0
 MIN_TEXT = 150
 
-HINWEIS = ("\n\n*Ich bin Aquaticy Max und arbeite ohne Sprachmodell: Ich suche, lese, wähle "
-           "Sätze aus und fülle Vorlagen. Frei formulieren oder erfinden kann ich nicht. Das "
-           "geht mit einem API-Schlüssel (Modellauswahl → Modelle und Schlüssel).*")
-HINWEIS_EN = ("\n\n*I am Aquaticy Max and work without a language model: I search, read, pick "
-              "sentences and fill templates. I can't write freely or make things up. That needs "
-              "an API key (model picker → Models and keys).*")
+def _hinweise() -> tuple[str, str]:
+    """Max' ehrlicher Hinweis -- mit dem Satz von Standard dazu, wie man ein Sprachmodell nimmt."""
+    de, en = standard.KEY_HINT, standard.KEY_HINT_EN
+    i, j = de.find("Mit "), en.find(". ")
+    weg_de = de[i:] if i != -1 else "*"
+    weg_en = en[j + 2:] if j != -1 else "*"
+    return (("\n\n*Ich bin Aquaticy Max und arbeite ohne Sprachmodell: Ich suche, lese, wähle "
+             "Sätze aus und fülle Vorlagen. Frei formulieren oder erfinden kann ich nicht. ")
+            + weg_de,
+            ("\n\n*I am Aquaticy Max and work without a language model: I search, read, pick "
+             "sentences and fill templates. I can't write freely or make things up. ") + weg_en)
+
+
+HINWEIS, HINWEIS_EN = _hinweise()
+WEB_MARKE = "Aus dem Netz zusammengestellt"
+WEB_MARKE_EN = "Compiled from the web"
 
 Suche = Callable[[str], list[Any]]
 Seite = Callable[[str], tuple[str, str]]
@@ -81,10 +92,22 @@ _VERGLEICH = (
     re.compile(r"^\s*(?:what(?:'s|\s+is)\s+the\s+)?difference\s+between\s+(.{2,80}?)\s+and\s+"
                r"(.{2,80})$", re.IGNORECASE),
 )
-_SCHREIB = re.compile(r"\b(?:schreib|verfass|erstell|entwirf|entwerf|formulier|setz\s+\w+\s+auf|"
-                      r"write|draft|compose|create)\w*\b")
+_SCHREIB = re.compile(
+    r"\b(?:schreib|verfass|erstell|entwirf|entwerf|formulier|setz\s+\w+\s+auf|mach\w*|plan|"
+    r"gib\s+mir|ich\s+brauche|brauche|hast\s+du|write|draft|compose|create|make|give\s+me|"
+    r"i\s+need)\w*\b")
 #: kind -> (Muster in gefalteter Frage DE/EN)
 _ARTEN = (
+    ("urlaub", re.compile(r"urlaubsantrag|urlaub\w*\s+beantrag|e-?mail.*\burlaub\b|"
+                          r"\burlaub\b.*e-?mail|vacation\s+request|time\s+off\s+request")),
+    ("absage", re.compile(r"\babsage\b|absagen|decline\s+(?:an\s+)?invitation|rejection")),
+    ("zusage", re.compile(r"\bzusage\b|zusagen|accept\s+(?:an\s+)?invitation")),
+    ("termin", re.compile(r"terminverschiebung|termin\s+verschieb\w*|reschedul\w*")),
+    ("protokoll", re.compile(r"protokoll|meeting\s+notes|minutes")),
+    ("wochenplan", re.compile(r"wochenplan|weekly\s+(?:plan|schedule)")),
+    ("tagesplan", re.compile(r"tagesplan|plane?\s+meinen\s+tag|daily\s+(?:plan|schedule)")),
+    ("procontra", re.compile(r"pro\s*(?:und|/|&)\s*contra\s+(?:tabelle|vorlage)|"
+                             r"pro-?\s*contra-?(?:tabelle|liste)|pros\s+and\s+cons\s+table")),
     ("kuendigung", re.compile(r"kuendigung|kuendige|resignation|cancel(?:lation)? letter")),
     ("bewerbung", re.compile(r"bewerbung|anschreiben|cover letter|job application")),
     ("beschwerde", re.compile(r"beschwerde|reklamation|complaint")),
@@ -181,6 +204,47 @@ def _text_auftrag(frage: str, kern: str, englisch: bool) -> str:
 
 # -- Webseite ------------------------------------------------------------------------
 
+#: Was nie an eine Suchmaschine geht: Kontaktdaten und Kontonummern.
+_PRIVAT = re.compile(
+    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b|"
+    r"(?<!\d)(?:\+|00)?\d[\d\s/().-]{8,}\d(?!\d)|\b(?:\d[ -]?){13,19}\b|"
+    r"\b(?:passwort|password|kennwort|pin|tan)\s*(?::|=|ist|is)\s*\S+", re.IGNORECASE)
+#: Eine Frage oder ein Auftrag -- nicht bloss eine Aussage ueber die eigene Person.
+_FRAGEND = re.compile(
+    r"^(?:wie|was|warum|wieso|weshalb|wer|wo|wann|welche\w*|wozu|woher|wohin|wieviel\w*|kann|"
+    r"kannst|gibt|ist|sind|hat|haben|wird|werden|muss|darf|soll|sollte|erklaer\w*|nenn\w*|"
+    r"zeig\w*|sag\w*|beschreib\w*|find\w*|such\w*|erzaehl\w*|how|what|why|who|where|when|"
+    r"which|can|could|does|do|is|are|explain|tell|show|list|describe|name)\b")
+_PERSOENLICH = re.compile(
+    r"\b(?:ich\s+(?:bin|heisse|wohne|lebe|arbeite|habe|hatte|komme|mag|liebe|hasse|fuehle|"
+    r"brauche)|mein\s+name|meine\s+(?:adresse|nummer|telefon\w*|mail|konto\w*)|i\s+(?:am|live|"
+    r"work|have|feel)|my\s+(?:name|address|phone|number|email|account))\b")
+
+
+def _suchfrage(frage: str) -> str:
+    """Der Teil der Eingabe, der an eine Suchmaschine darf -- oder "".
+
+    Nur Fragen und Auftraege gehen hinaus, nie eine Aussage ueber die eigene Person. Steht eine
+    Frage nach einer solchen Aussage ("Ich bin neu hier, wie ... ?"), geht nur die Frage.
+    """
+    if _PRIVAT.search(frage) or wissensantwort.EIGENES.search(standard.falten(frage)):
+        return ""
+    teile = [t.strip() for t in re.split(r"(?<=[.!;:,])\s+|\s+[-–—]\s+", frage) if t.strip()]
+    for index, teil in enumerate(teile):
+        gefaltet = standard.falten(teil)
+        if _FRAGEND.match(gefaltet) and not _PERSOENLICH.search(gefaltet):
+            rest = " ".join(teile[index:])
+            return "" if _PERSOENLICH.search(standard.falten(rest)) else rest
+    return ""
+
+
+def _privat(englisch: bool) -> str:
+    return ("That looks like private data (an e-mail address, phone or account number, or a "
+            "password). I don't send that to a search engine." if englisch else
+            "Das sieht nach privaten Angaben aus (E-Mail, Telefon- oder Kontonummer, Passwort). "
+            "Das schicke ich nicht an eine Suchmaschine.")
+
+
 def _gesperrt(englisch: bool) -> str:
     return ("I'm not allowed to read web pages or search the web in this chat."
             if englisch else
@@ -234,7 +298,7 @@ def _suche_standard(sprache: str) -> Suche:
         from aquaticy.search import SearchError, search_web
 
         try:
-            return list(search_web(frage, count=6, country="de" if sprache == "de" else "us",
+            return list(search_web(frage, count=10, country="de" if sprache == "de" else "us",
                                    lang=sprache))
         except SearchError:
             return []
@@ -250,27 +314,28 @@ def _recherche_thema(frage: str) -> str:
     return ""
 
 
-def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | None,
-               erlaubt: Erlaubt | None = None) -> str:
-    sprache = "en" if englisch else "de"
-    if erlaubt is not None and not erlaubt("web_search", {"query": thema}):
-        return _gesperrt(englisch)
-    treffer = (suche or _suche_standard(sprache))(thema)
+def _feld(t: Any, name: str) -> str:
+    return str(getattr(t, name, "") or (t.get(name) if isinstance(t, dict) else "") or "")
+
+
+def _eindeutig(treffer: list[Any], wieviele: int, ueberspringen: set[str]) -> list[Any]:
+    """Treffer mit https und je Host nur einer; schon gezeigte Hosts bleiben draussen."""
     wahl: list[Any] = []
-    gesehen: set[str] = set()
+    gesehen: set[str] = set(ueberspringen)
     for t in treffer:
-        url = str(getattr(t, "url", "") or (t.get("url") if isinstance(t, dict) else ""))
+        url = _feld(t, "url")
         host = (urlsplit(url).hostname or "").lower() if url.startswith("https://") else ""
         if host and host not in gesehen:
             gesehen.add(host)
             wahl.append(t)
-        if len(wahl) >= MAX_SEITEN:
+        if len(wahl) >= wieviele:
             break
-    if not wahl:
-        return (f"I found nothing online for “{_md(thema)}” right now. Try other words."
-                if englisch else
-                f"Zu „{_md(thema)}“ habe ich im Netz gerade nichts gefunden. Probier andere "
-                "Wörter.")
+    return wahl
+
+
+def _lesen_parallel(wahl: list[Any], seite: Seite | None,
+                    erlaubt: Erlaubt | None) -> dict[int, tuple[str, str]]:
+    """Die Seiten der Treffer gleichzeitig lesen -- hoechstens ZEIT_RECHERCHE Sekunden."""
     echt_lesen = seite or (lambda url: schreiber.seite_lesen(url))
 
     def lesen(url: str) -> tuple[str, str]:
@@ -278,36 +343,57 @@ def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | N
             return "", ""
         return echt_lesen(url)
 
-    def feld(t: Any, name: str) -> str:
-        return str(getattr(t, name, "") or (t.get(name) if isinstance(t, dict) else "") or "")
-
-    ergebnisse: dict[int, tuple[str, list[str]]] = {}
-    pool = ThreadPoolExecutor(max_workers=MAX_SEITEN)
+    ergebnisse: dict[int, tuple[str, str]] = {}
+    pool = ThreadPoolExecutor(max_workers=max(1, len(wahl)))
     try:
-        arbeit = {pool.submit(lesen, feld(t, "url")): i for i, t in enumerate(wahl)}
+        arbeit = {pool.submit(lesen, _feld(t, "url")): i for i, t in enumerate(wahl)}
         try:
             for fertig in as_completed(arbeit, timeout=ZEIT_RECHERCHE):
                 try:
-                    titel, text = fertig.result()
+                    ergebnisse[arbeit[fertig]] = fertig.result()
                 except Exception:
                     continue
-                satz = schreiber.kernsaetze(text, 2, frage=thema, max_zeichen=420) if text else []
-                ergebnisse[arbeit[fertig]] = (titel, satz)
         except TimeoutError:
             pass
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
+    return ergebnisse
+
+
+def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | None,
+               erlaubt: Erlaubt | None = None, ueberspringen: set[str] | None = None,
+               weiter: bool = False) -> str:
+    sprache = "en" if englisch else "de"
+    if _PRIVAT.search(thema):
+        return _privat(englisch)
+    if erlaubt is not None and not erlaubt("web_search", {"query": thema}):
+        return _gesperrt(englisch)
+    treffer = (suche or _suche_standard(sprache))(thema)
+    wahl = _eindeutig(treffer, MAX_SEITEN, ueberspringen or set())
+    if not wahl:
+        if weiter:
+            return ("I have no further sources for this right now." if englisch
+                    else "Weitere Quellen dazu habe ich gerade nicht.")
+        return (f"I found nothing online for “{_md(thema)}” right now. Try other words."
+                if englisch else
+                f"Zu „{_md(thema)}“ habe ich im Netz gerade nichts gefunden. Probier andere "
+                "Wörter.")
+    gelesen_roh = _lesen_parallel(wahl, seite, erlaubt)
+    ergebnisse: dict[int, tuple[str, list[str]]] = {}
+    for i, (titel, text) in gelesen_roh.items():
+        ergebnisse[i] = (titel, schreiber.kernsaetze(text, 2, frage=thema, max_zeichen=420)
+                         if text else [])
     zeilen: list[str] = []
     gelesen = 0
     for i, t in enumerate(wahl):
         titel, saetze = ergebnisse.get(i, ("", []))
-        url = feld(t, "url")
-        name = feld(t, "title") or titel or url
+        url = _feld(t, "url")
+        name = _feld(t, "title") or titel or url
         if saetze:
             gelesen += 1
             inhalt = " ".join(saetze)
         else:
-            snippet = feld(t, "snippet")
+            snippet = _feld(t, "snippet")
             inhalt = (schreiber.kuerzen(snippet, 300) + (" *(only the search snippet)*" if englisch
                                                           else " *(nur der Suchtext)*")
                       if snippet else "")
@@ -315,14 +401,67 @@ def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | N
         zeilen.append(f"- **{_link(name, url)}** ({_md(host)})" + (f"\n  {_md(inhalt)}" if inhalt
                                                                      else ""))
     if englisch:
-        kopf = f"**Research on “{_md(thema)}”** – I read {gelesen} of {len(wahl)} pages:\n\n"
+        wort = "More on" if weiter else "Research on"
+        kopf = f"**{wort} “{_md(thema)}”** – I read {gelesen} of {len(wahl)} pages:\n\n"
         fuss = ("\n\n*Sentences picked from the pages, not rewritten. Check important facts in "
                 "the sources.*")
     else:
-        kopf = f"**Recherche zu „{_md(thema)}“** – {gelesen} von {len(wahl)} Seiten gelesen:\n\n"
+        wort = "Mehr zur Recherche zu" if weiter else "Recherche zu"
+        kopf = f"**{wort} „{_md(thema)}“** – {gelesen} von {len(wahl)} Seiten gelesen:\n\n"
         fuss = ("\n\n*Sätze aus den Seiten ausgewählt, nicht umgeschrieben. Prüf wichtige "
                 "Angaben in den Quellen.*")
-    return kopf + "\n".join(zeilen) + fuss
+    return kopf + "\n".join(zeilen) + fuss + "\n\n" + wissensantwort._angebot(englisch)
+
+
+def _web_antwort(frage: str, englisch: bool, suche: Suche | None, seite: Seite | None,
+                 erlaubt: Erlaubt | None, anzahl_seiten: int = 3) -> str:
+    """Eine offene Frage aus dem Netz beantworten: suchen, lesen, die besten Saetze waehlen.
+
+    Der beste Satz steht oben ("Kurz gesagt"), darunter die Saetze der anderen Quellen mit
+    Link. Nichts wird umgeschrieben; ohne passenden Satz kommt "" (Max sagt es dann ehrlich).
+    """
+    sprache = "en" if englisch else "de"
+    anfrage = " ".join(_suchfrage(frage).split())[:200]
+    if not anfrage:
+        return ""
+    frage = anfrage
+    if erlaubt is not None and not erlaubt("web_search", {"query": anfrage}):
+        return _gesperrt(englisch)
+    treffer = (suche or _suche_standard(sprache))(anfrage)
+    wahl = _eindeutig(treffer, anzahl_seiten + 1, set())[:anzahl_seiten + 1]
+    if not wahl:
+        return ""
+    gelesen = _lesen_parallel(wahl, seite, erlaubt)
+    min_t = 2 if len(wissensantwort.suchwoerter(frage).split()) >= 3 else 1
+    kandidaten: list[tuple[float, str, str, str]] = []  # (Punkte, Satz, Name, Adresse)
+    for i, t in enumerate(wahl):
+        titel, text = gelesen.get(i, ("", ""))
+        url = _feld(t, "url")
+        name = _feld(t, "title") or titel or (urlsplit(url).hostname or url)
+        quellen = [text] if text else []
+        # Faellt eine Seite weg, hilft der Suchtext -- er ist ebenfalls ein echter Satz.
+        if not text and _feld(t, "snippet"):
+            quellen = [_feld(t, "snippet") + "."]
+        for stueck in quellen:
+            for punkte, satz in schreiber.antwortsaetze_bewertet(
+                    stueck, frage, anzahl=1, min_treffer=min_t, titel=name):
+                kandidaten.append((punkte, satz, name, url))
+    if not kandidaten:
+        return ""
+    kandidaten.sort(key=lambda e: -e[0])
+    beste = kandidaten[0]
+    weitere = [k for k in kandidaten[1:] if k[3] != beste[3]][:2]
+    teile = [("**In short:** " if englisch else "**Kurz gesagt:** ") + _md(beste[1])]
+    zeilen = [f"- {_md(k[1])} ({_link(k[2], k[3])})" for k in [beste, *weitere]]
+    teile.append(("**What the sources say:**\n" if englisch else "**Das sagen die Quellen:**\n")
+                 + "\n".join(zeilen))
+    marke = WEB_MARKE_EN if englisch else WEB_MARKE
+    teile.append(f"*{marke}: " + ("the sentences stand like this on the pages, I only picked them. "
+                                  "Check important facts in the sources.*" if englisch else
+                                  "Die Sätze stehen so auf den Seiten, ich habe sie nur "
+                                  "ausgewählt. Prüf wichtige Angaben in den Quellen.*"))
+    teile.append(wissensantwort._angebot(englisch))
+    return "\n\n".join(teile)
 
 
 # -- Vergleich -----------------------------------------------------------------------
@@ -398,6 +537,43 @@ _DE: dict[str, tuple[str, str]] = {
         "ich bin seit dem [Datum] krank und kann deshalb nicht zur Arbeit kommen. Die "
         "Krankschreibung reiche ich [nach / sofort] ein. Voraussichtlich bin ich bis [Datum] "
         "nicht da.\n\nMit freundlichen Grüßen\n\n{absender_kurz}")),
+    "urlaub": ("Urlaubsantrag", (
+        "Betreff: Urlaubsantrag {was}\n\n{anrede},\n\nich möchte gern Urlaub nehmen: vom "
+        "[Datum] bis zum [Datum] ([Anzahl] Arbeitstage). Meine Aufgaben übergebe ich vorher an "
+        "[Name].\n\nIst der Zeitraum für Sie in Ordnung? Über eine kurze Bestätigung freue ich "
+        "mich.\n\nViele Grüße\n{absender_kurz}")),
+    "absage": ("Absage {was}", (
+        "{anrede},\n\nvielen Dank für die Einladung {was}. Leider kann ich nicht teilnehmen: "
+        "[Grund in einem Satz].\n\nIch wünsche euch einen schönen Tag und hoffe, dass es beim "
+        "nächsten Mal klappt.\n\nViele Grüße\n{absender_kurz}")),
+    "zusage": ("Zusage {was}", (
+        "{anrede},\n\nvielen Dank für die Einladung {was}. Ich komme sehr gern!\n\nBitte sag "
+        "mir, ob ich etwas mitbringen soll.\n\nBis bald\n{absender_kurz}")),
+    "termin": ("Terminverschiebung", (
+        "Betreff: Terminverschiebung\n\n{anrede},\n\nleider kann ich unseren Termin am "
+        "[Datum, Uhrzeit] nicht wahrnehmen: [Grund in einem Satz].\n\nHätten Sie am [Datum] "
+        "oder [Datum] Zeit? Entschuldigen Sie bitte die Umstände.\n\nViele Grüße\n"
+        "{absender_kurz}")),
+    "protokoll": ("Besprechungsprotokoll", (
+        "BESPRECHUNGSPROTOKOLL\n\nDatum: {datum}\nOrt: [Ort / online]\nTeilnehmende: [Namen]\n"
+        "Protokoll: {absender_kurz}\n\n1. Themen\n   - [Thema 1]\n   - [Thema 2]\n\n"
+        "2. Ergebnisse und Beschlüsse\n   - [Beschluss 1]\n\n3. Aufgaben\n   | Was | Wer | "
+        "Bis wann |\n   |-----|-----|----------|\n   | [Aufgabe] | [Name] | [Datum] |\n\n"
+        "4. Nächster Termin: [Datum, Uhrzeit]")),
+    "wochenplan": ("Wochenplan", (
+        "WOCHENPLAN ab {datum}\n\n| Tag | Vormittag | Nachmittag | Abend |\n|-----|-----------|"
+        "------------|-------|\n| Montag | | | |\n| Dienstag | | | |\n| Mittwoch | | | |\n"
+        "| Donnerstag | | | |\n| Freitag | | | |\n| Samstag | | | |\n| Sonntag | | | |\n\n"
+        "Wichtigste drei Ziele der Woche:\n1. [Ziel]\n2. [Ziel]\n3. [Ziel]")),
+    "tagesplan": ("Tagesplan", (
+        "TAGESPLAN {datum}\n\n06:00–08:00  Aufstehen, Frühstück\n08:00–12:00  [Wichtigste "
+        "Aufgabe]\n12:00–13:00  Mittagspause\n13:00–16:00  [Aufgaben / Termine]\n16:00–18:00  "
+        "[Besorgungen, Sport]\n18:00–20:00  Abendessen, Zeit für mich\n20:00–22:00  [Ausklang]"
+        "\n\nDrei Dinge, die heute fertig werden sollen:\n1. [ ]\n2. [ ]\n3. [ ]")),
+    "procontra": ("Pro und Contra", (
+        "PRO UND CONTRA: [Thema]\n\n| Pro | Contra |\n|-----|--------|\n| [Argument] | "
+        "[Argument] |\n| [Argument] | [Argument] |\n| [Argument] | [Argument] |\n\n"
+        "Wichtigstes Pro: [ ]\nWichtigstes Contra: [ ]\nMeine Entscheidung: [ ]")),
     "glueckwunsch": ("Glückwunsch", (
         "{anrede},\n\nherzlichen Glückwunsch {was}! [Ein persönlicher Satz dazu.]\n\n"
         "Für die Zukunft wünsche ich dir alles Gute.\n\nViele Grüße\n{absender_kurz}")),
@@ -425,6 +601,42 @@ _EN: dict[str, tuple[str, str]] = {
     "einladung": ("Invitation", (
         "{anrede},\n\nI would love to invite you {was}.\n\nWhen: [date, time]\nWhere: [place]\n"
         "Please let me know by [date] if you can come.\n\nBest,\n{absender_kurz}")),
+    "urlaub": ("Time-off request", (
+        "Subject: Time-off request {was}\n\n{anrede},\n\nI would like to take leave from "
+        "[date] to [date] ([number] working days). I will hand over my tasks to [name] "
+        "beforehand.\n\nIs this period fine with you? A short confirmation would be great."
+        "\n\nBest regards,\n{absender_kurz}")),
+    "absage": ("Declining an invitation", (
+        "{anrede},\n\nthank you for the invitation {was}. Unfortunately I can't make it: "
+        "[reason in one sentence].\n\nI hope you have a great day and that it works next time."
+        "\n\nBest,\n{absender_kurz}")),
+    "zusage": ("Accepting an invitation", (
+        "{anrede},\n\nthank you for the invitation {was}. I'd love to come!\n\nPlease tell me "
+        "if I should bring anything.\n\nSee you soon,\n{absender_kurz}")),
+    "termin": ("Rescheduling", (
+        "Subject: Rescheduling\n\n{anrede},\n\nunfortunately I can't make our appointment on "
+        "[date, time]: [reason in one sentence].\n\nWould [date] or [date] work for you? "
+        "Sorry for the inconvenience.\n\nBest regards,\n{absender_kurz}")),
+    "protokoll": ("Meeting notes", (
+        "MEETING NOTES\n\nDate: {datum}\nPlace: [place / online]\nAttendees: [names]\n"
+        "Notes by: {absender_kurz}\n\n1. Topics\n   - [topic 1]\n   - [topic 2]\n\n"
+        "2. Results and decisions\n   - [decision 1]\n\n3. Action items\n   | What | Who | "
+        "By when |\n   |------|-----|---------|\n   | [task] | [name] | [date] |\n\n"
+        "4. Next meeting: [date, time]")),
+    "wochenplan": ("Weekly plan", (
+        "WEEKLY PLAN from {datum}\n\n| Day | Morning | Afternoon | Evening |\n|-----|---------|"
+        "-----------|---------|\n| Monday | | | |\n| Tuesday | | | |\n| Wednesday | | | |\n"
+        "| Thursday | | | |\n| Friday | | | |\n| Saturday | | | |\n| Sunday | | | |\n\n"
+        "Top three goals of the week:\n1. [goal]\n2. [goal]\n3. [goal]")),
+    "tagesplan": ("Daily plan", (
+        "DAILY PLAN {datum}\n\n06:00–08:00  Get up, breakfast\n08:00–12:00  [Most important "
+        "task]\n12:00–13:00  Lunch break\n13:00–16:00  [Tasks / appointments]\n16:00–18:00  "
+        "[Errands, exercise]\n18:00–20:00  Dinner, time for me\n20:00–22:00  [Wind down]"
+        "\n\nThree things to finish today:\n1. [ ]\n2. [ ]\n3. [ ]")),
+    "procontra": ("Pros and cons", (
+        "PROS AND CONS: [topic]\n\n| Pros | Cons |\n|------|------|\n| [argument] | "
+        "[argument] |\n| [argument] | [argument] |\n| [argument] | [argument] |\n\n"
+        "Most important pro: [ ]\nMost important con: [ ]\nMy decision: [ ]")),
     "dank": ("Thank-you note", (
         "{anrede},\n\nThank you {was}. [One or two sentences on what helped.]\n\n"
         "I truly appreciate it.\n\nBest,\n{absender_kurz}")),
@@ -433,11 +645,15 @@ _WAS_VORLAGE = re.compile(
     r"\b((?:wegen|fuer|für|als|zum|zur|zu|bei|ueber|über|for|as|about)\s+.{3,70}?)"
     r"(?=[,.;!?]|\s+an\s|\s+von\s|\s+mit\s|\s+to\s|$)", re.IGNORECASE)
 #: Was in die Vorlage kommt, wenn die Frage keinen Anlass nennt.
-_WAS_DE = {"bewerbung": "als [Stelle]", "beschwerde": "über [Grund]",
+_WAS_DE = {"urlaub": "", "absage": "[zu Anlass]", "zusage": "[zu Anlass]", "termin": "",
+           "protokoll": "", "wochenplan": "", "tagesplan": "", "procontra": "",
+           "bewerbung": "als [Stelle]", "beschwerde": "über [Grund]",
            "entschuldigung": "[wegen Grund]", "einladung": "zu [Anlass]",
            "dank": "für [Grund]", "glueckwunsch": "zu [Anlass]", "kuendigung": "",
            "krank": ""}
-_WAS_EN = {"bewerbung": "for [position]", "beschwerde": "about [reason]",
+_WAS_EN = {"urlaub": "", "absage": "[event]", "zusage": "[event]", "termin": "",
+           "protokoll": "", "wochenplan": "", "tagesplan": "", "procontra": "",
+           "bewerbung": "for [position]", "beschwerde": "about [reason]",
            "entschuldigung": "for [reason]", "einladung": "to [event]",
            "dank": "for [reason]", "kuendigung": ""}
 _AN = re.compile(r"\b(?i:an|to)\s+((?i:herrn?|frau|dr\.?|prof\.?|mr\.?|ms\.?|mrs\.?)\s+[A-ZÄÖÜ]"
@@ -475,6 +691,8 @@ def _vorlage(frage: str, kern: str, englisch: bool, jetzt: datetime | None) -> s
         anrede = "Dear [name]" if englisch else "[Sehr geehrte Damen und Herren / Hallo Name]"
     standard_was = (_WAS_EN if englisch else _WAS_DE).get(art, "")
     anlass = _md(was.group(1)) if was else standard_was
+    if art in ("urlaub", "termin", "protokoll", "wochenplan", "tagesplan", "procontra"):
+        anlass = ""
     if art == "kuendigung":
         kw = f" {anlass}" if anlass else (" from [my position]" if englisch
                                            else " [Vertrag angeben]")
@@ -501,56 +719,171 @@ def _vorlage(frage: str, kern: str, englisch: bool, jetzt: datetime | None) -> s
     return kopf + "```text\n" + text + "\n```" + fuss
 
 
+# -- Mit der letzten Antwort arbeiten ----------------------------------------------------
+
+_RE_VORHER = re.compile(
+    r"^(?:bitte\s+)?(?:(fass\w*)\s+(?:das|es|dies|die\s+antwort)\s+(?:bitte\s+)?zusammen|"
+    r"(stichpunkte?)(?:\s+(?:dazu|davon|bitte))?|(in\s+stichpunkten)|(?:mach\w*\s+)?"
+    r"(kuerzer)(?:\s+(?:bitte|mal))?|(schluesselwoerter|schlagworte|keywords)(?:\s+dazu)?|"
+    r"(auf\s+den\s+punkt)|(in\s+einem\s+satz)|(summari[sz]e)\s+(?:that|this|it)|"
+    r"(shorter)|(bullet\s+points)(?:\s+please)?|(in\s+one\s+sentence))$")
+
+
+def _vorherige(kern: str, verlauf: list[dict[str, Any]] | None, englisch: bool) -> str:
+    """"Fasse das zusammen", "Stichpunkte", "Kuerzer" -- bezieht sich auf die letzte Antwort."""
+    treffer = _RE_VORHER.match(kern)
+    if not treffer:
+        return ""
+    antwort_text = kontext.ohne_hinweis(kontext.letzte_antwort(verlauf))
+    text = kontext._klar(antwort_text)
+    if not text:
+        return ""
+    art = next((g for g in treffer.groups() if g), "")
+    saetze = schreiber.saetze(text, kurz=20)
+    if len(saetze) < 2 and art not in ("schluesselwoerter", "schlagworte", "keywords"):
+        return ("That's already short – there's nothing left to cut." if englisch
+                else "Das ist schon kurz – da gibt es nichts mehr zu kürzen.")
+    if art in ("stichpunkt", "stichpunkte", "in stichpunkten", "bullet points"):
+        punkte = schreiber.stichpunkte(text, 5)
+        return (("**Key points:**\n" if englisch else "**Stichpunkte:**\n")
+                + "\n".join(f"- {_md(p)}" for p in punkte) + _fuss(englisch))
+    if art in ("schluesselwoerter", "schlagworte", "keywords"):
+        woerter = schreiber.schluesselwoerter(text, 8)
+        if not woerter:
+            return ""
+        return ("**Keywords:** " if englisch else "**Schlüsselwörter:** ") + ", ".join(woerter)
+    if art in ("auf den punkt", "in einem satz", "in one sentence"):
+        return ("**In one sentence:** " if englisch else "**In einem Satz:** ") + (
+            schreiber.kernsaetze(text, 1)[0] if schreiber.kernsaetze(text, 1) else saetze[0])
+    anzahl = 1 if len(saetze) <= 3 else 2
+    kern_saetze = " ".join(schreiber.kernsaetze(text, anzahl))
+    return (("**Shorter:**\n\n" if englisch else "**Kürzer:**\n\n") + kern_saetze
+            + _fuss(englisch))
+
+
+def _recherche_weiter(kern: str, verlauf: list[dict[str, Any]] | None, englisch: bool,
+                      suche: Suche | None, seite: Seite | None,
+                      erlaubt: Erlaubt | None) -> str:
+    """"Mehr dazu" nach einer Recherche: die naechsten Quellen -- ohne die schon gezeigten."""
+    kern = kontext.als_mehr(kern, verlauf)
+    if not re.search(r"\b(?:mehr|weiter\w*|vertief\w*|more|continue|dig\s+deeper)\b", kern) or (
+            len(kern.split()) > 6):
+        return ""
+    art, daten = kontext.letzte_art(verlauf)
+    if art != "recherche" or not daten.get("thema"):
+        return ""
+    gezeigt = kontext.gezeigte_hosts(verlauf, str(daten["thema"]))
+    return _recherche(str(daten["thema"]), englisch, suche, seite, erlaubt,
+                      ueberspringen=gezeigt, weiter=True)
+
+
+_RE_PROCONTRA = re.compile(
+    r"^(?:pro\s*(?:und|/|&)\s*contra|vor-?\s*und\s*nachteile?|pros?\s+and\s+cons|"
+    r"advantages\s+and\s+disadvantages)\s+(?:von|vom|der|des|bei|beim|fuer|of|for|about)?\s*"
+    r"(?:dem\s+|der\s+|den\s+|die\s+|das\s+|ein\s+|eine\s+|einem\s+|einer\s+)?(.{3,80})$")
+
+
+def _pro_contra(kern: str, englisch: bool, suche: Suche | None, seite: Seite | None,
+                erlaubt: Erlaubt | None) -> str:
+    """"Pro und Contra von Homeoffice": Max sucht im Netz und zeigt, was die Quellen sagen."""
+    treffer = _RE_PROCONTRA.match(kern)
+    if not treffer:
+        return ""
+    thema = treffer.group(1).strip(" ?!.")
+    anfrage = f"pros and cons of {thema}" if englisch else f"Vor- und Nachteile {thema}"
+    text = _recherche(anfrage, englisch, suche, seite, erlaubt)
+    if "gesperrt" in text or "nichts gefunden" in text or "found nothing" in text:
+        return text
+    return text
+
+
 # -- Was Max kann --------------------------------------------------------------------
 
 def faehigkeiten(englisch: bool) -> str:
     if englisch:
         return ("**What Aquaticy Max can do** (without a language model):\n\n"
-                "- **Edit text:** paste a text after “Summarize:”, “Shorten:”, “Bullet points:” "
-                "or “Keywords:”.\n"
+                "- **Answer questions:** from Wikipedia, and – if that isn't enough – from the "
+                "web: I search, read several pages and show the sentences that answer your "
+                "question, with sources.\n"
+                "- **Remember the chat:** “More on this”, “What did I ask 10 messages ago?”, "
+                "“times 3”, “More on number 2” after the news.\n"
+                "- **Edit text:** summarise, shorten, bullet points, keywords – and count, sort, "
+                "remove duplicates, change case, replace, find numbers or links.\n"
                 "- **Read a page:** “Summarize https://…” works for any public page.\n"
-                "- **Research:** “Research solar power” searches, reads up to three pages and "
-                "quotes the key sentences with sources.\n"
-                "- **Templates:** “Write a cover letter as a nurse”, resignation, complaint, "
-                "invitation and more.\n"
+                "- **Research:** “Research solar power”, then “More on this” for further sources; "
+                "“Pros and cons of home office”.\n"
+                "- **Templates:** cover letters, resignation, complaint, time-off request, "
+                "meeting notes, weekly plan and more.\n"
+                "- **Tips, checklists, recipes, phrases:** sleep, studying, moving, pancakes, "
+                "“How do you say thank you in Spanish?”\n"
                 "- **Compare:** “Compare Python and Rust”.\n"
-                "- **Everything Standard does:** maths, weather, news, dates, Wikipedia, "
-                "currencies.\n\n"
-                "**What I can't do:** write freely, translate, code or make things up. I pick "
-                "sentences, I don't think. For that you need a model with an API key.")
+                "- **Everything Standard does:** maths, weather, news, dates, currencies.\n\n"
+                "**What I can't do:** write freely, translate freely, code or make things up. I "
+                "pick sentences, I don't think. For that you need a real language model.")
     return ("**Das kann Aquaticy Max** (ohne Sprachmodell):\n\n"
-            "- **Text bearbeiten:** Füg einen Text nach „Fasse zusammen:“, „Kürze:“, "
-            "„Stichpunkte:“ oder „Schlüsselwörter:“ ein.\n"
+            "- **Fragen beantworten:** aus Wikipedia und – wenn das nicht reicht – aus dem Netz: "
+            "Ich suche, lese mehrere Seiten und zeige die Sätze, die deine Frage beantworten, "
+            "mit Quellen.\n"
+            "- **Den Chat merken:** „Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“, "
+            "„mal 3“, „Mehr zu Nummer 2“ nach den Nachrichten.\n"
+            "- **Text bearbeiten:** zusammenfassen, kürzen, Stichpunkte, Schlüsselwörter – und "
+            "zählen, sortieren, Duplikate entfernen, Groß- und Kleinschreibung, ersetzen, Zahlen "
+            "oder Links finden.\n"
             "- **Seite lesen:** „Fasse https://… zusammen“ klappt mit jeder öffentlichen Seite.\n"
-            "- **Recherchieren:** „Recherchiere Solarstrom“ sucht, liest bis zu drei Seiten und "
-            "zeigt die wichtigsten Sätze mit Quellen.\n"
-            "- **Vorlagen:** „Schreib eine Bewerbung als Pfleger“, Kündigung, Beschwerde, "
-            "Einladung und mehr.\n"
+            "- **Recherchieren:** „Recherchiere Solarstrom“, danach „Mehr dazu“ für weitere "
+            "Quellen; „Pro und Contra von Homeoffice“.\n"
+            "- **Vorlagen:** Bewerbung, Kündigung, Beschwerde, Urlaubsantrag, Protokoll, "
+            "Wochenplan und mehr.\n"
+            "- **Tipps, Checklisten, Rezepte, Vokabeln:** Schlafen, Lernen, Umzug, Pfannkuchen, "
+            "„Was heißt Danke auf Spanisch?“\n"
             "- **Vergleichen:** „Vergleiche Python und Rust“.\n"
-            "- **Alles, was Standard kann:** Rechnen, Wetter, Nachrichten, Datum, Wikipedia, "
-            "Währungen.\n\n"
-            "**Das kann ich nicht:** frei schreiben, übersetzen, programmieren oder etwas "
-            "erfinden. Ich wähle Sätze aus, ich denke nicht nach. Dafür brauchst du ein Modell "
-            "mit API-Schlüssel.")
+            "- **Alles, was Standard kann:** Rechnen, Wetter, Nachrichten, Datum, Währungen.\n\n"
+            "**Das kann ich nicht:** frei schreiben, frei übersetzen, programmieren oder etwas "
+            "erfinden. Ich wähle Sätze aus, ich denke nicht nach. Dafür brauchst du ein "
+            "richtiges Sprachmodell.")
+
+
+def _nichts_gefunden(englisch: bool) -> str:
+    return (("I found nothing reliable on this – neither in Wikipedia nor on the web – and I "
+             "don't want to make anything up. Try other words, or ask me for the weather, news, "
+             "calculations, tips, recipes or templates. “What can you do?” shows everything.")
+            if englisch else
+            ("Dazu finde ich weder in Wikipedia noch im Netz etwas Verlässliches, und erfinden "
+             "möchte ich nichts. Probier andere Wörter – oder frag mich nach Wetter, "
+             "Nachrichten, Rechnungen, Tipps, Rezepten oder Vorlagen. „Was kannst du?“ zeigt "
+             "dir alles."))
 
 
 # -- Einstieg ------------------------------------------------------------------------
 
 def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
-         seite: Seite | None, erlaubt: Erlaubt | None = None) -> str:
+         seite: Seite | None, erlaubt: Erlaubt | None = None,
+         verlauf: list[dict[str, Any]] | None = None) -> str:
     kern = standard.falten(frage)
     englisch = _englisch(frage)
     if _KANN.search(kern):
         return faehigkeiten(englisch)
+    text = texttools.bearbeiten(frage, kern, englisch)
+    if text:
+        return text
     text = _text_auftrag(frage, kern, englisch)
+    if text:
+        return text
+    text = _vorherige(kern, verlauf, englisch)
     if text:
         return text
     text = _seite_auftrag(frage, kern, englisch, seite, erlaubt)
     if text:
         return text
+    text = _recherche_weiter(kern, verlauf, englisch, suche, seite, erlaubt)
+    if text:
+        return text
     thema = _recherche_thema(frage)
     if thema:
         return _recherche(thema, englisch, suche, seite, erlaubt)
+    text = _pro_contra(kern, englisch, suche, seite, erlaubt)
+    if text:
+        return text
     for muster in _VERGLEICH:
         treffer = muster.match(frage.strip())
         if treffer:
@@ -560,7 +893,37 @@ def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
                 if text:
                     return text
             break
+    text = ratgeber.antwort(frage, kern, englisch)
+    if text:
+        return text
     return _vorlage(frage, kern, englisch, jetzt)
+
+
+def _anreichern(frage: str, text: str, englisch: bool, suche: Suche | None,
+                seite: Seite | None, erlaubt: Erlaubt | None) -> str:
+    """Zu einer Wikipedia-Antwort kommen bis zu zwei Stimmen aus dem Netz -- sonst unveraendert."""
+    if not text.startswith(("**Kurz gesagt:**", "**In short:**")):
+        return text
+    try:
+        netz = _web_antwort(frage, englisch, suche, seite, erlaubt, anzahl_seiten=2)
+    except Exception:
+        return text
+    marke = WEB_MARKE_EN if englisch else WEB_MARKE
+    if marke not in netz:
+        return text
+    zeilen = [z for z in netz.splitlines() if z.startswith("- ")][:2]
+    if not zeilen:
+        return text
+    teile = text.split("\n\n")
+    kopf = "**And on the web:**" if englisch else "**Und im Netz:**"
+    # vor der Quellenzeile (Wikipedia) einfuegen -- Wikipedia bleibt der Anker fuer "mehr dazu"
+    index = next((i for i, t in enumerate(teile) if t.startswith(("Quelle: [Wikipedia]",
+                                                                  "Source: [Wikipedia]"))), -1)
+    einschub = kopf + "\n" + "\n".join(zeilen)
+    if index == -1:
+        return text
+    teile.insert(index, einschub)
+    return "\n\n".join(teile)
 
 
 def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: bool = False,
@@ -571,14 +934,17 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
             erlaubt: Erlaubt | None = None) -> str:
     """Die Antwort von Aquaticy Max -- nie leer und nie eine Ausnahme.
 
-    Zuerst versucht Max, was nur es kann (Text, Seite, Recherche, Vergleich, Vorlage). Passt
-    nichts, antwortet Aquaticy Standard -- mit Max' ehrlichem Hinweis statt dem von Standard.
+    Reihenfolge: Erst was nur Max kann (Textwerkzeuge, Seite, Recherche, Vorlagen ...), dann
+    Aquaticy Standard (feste Regeln, Gedaechtnis, Wikipedia). Weiss Standard nichts, sucht Max
+    im Netz und waehlt die Saetze, die die Frage beantworten. Gibt es auch dort nichts, sagt
+    Max es ehrlich -- mit seinem Hinweis, dass es kein Sprachmodell ist.
     """
     frage = re.sub("[\ud800-\udfff]", "�", str(frage or ""))
+    englisch = _englisch(frage)
     if not secure and frage.strip():
         try:
             eigene = _max(frage, holen=holen, jetzt=jetzt, suche=suche, seite=seite,
-                          erlaubt=erlaubt)
+                          erlaubt=erlaubt, verlauf=verlauf)
         except Exception as fehler:
             print(f"  [Aquaticy Max] {type(fehler).__name__} bei einer Antwort", flush=True)
             eigene = ""
@@ -586,8 +952,21 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
             return eigene
     text = standard.antwort(frage, verlauf, secure=secure, holen=holen, jetzt=jetzt,
                             wuerfel=wuerfel, wohnort=wohnort, gemerkt=gemerkt,
-                            meldungen=meldungen, seite=seite)
-    return hinweis_tauschen(text)
+                            meldungen=meldungen, seite=seite, rueckfall=secure)
+    if text:
+        if not secure:
+            with contextlib.suppress(Exception):
+                text = _anreichern(frage, text, englisch, suche, seite, erlaubt)
+        return hinweis_tauschen(text)
+    try:
+        netz = _web_antwort(frage, englisch, suche, seite, erlaubt)
+    except Exception as fehler:
+        print(f"  [Aquaticy Max] {type(fehler).__name__} bei der Netzsuche", flush=True)
+        netz = ""
+    if netz:
+        return netz
+    return _nichts_gefunden(englisch) + HINWEIS if not englisch else (
+        _nichts_gefunden(englisch) + HINWEIS_EN)
 
 
 def ist_max(model: str) -> bool:
