@@ -3,6 +3,44 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 20.1.0 Server:** Aquaticy-Server läuft auf dem Mac.
+
+- **Mac:** `install-server.sh` prüft zuerst die Xcode-Werkzeuge und schlägt `brew install uv`
+  vor. `aquaticy voice` installiert ffmpeg und espeak-ng mit Homebrew (vorher nur mit
+  apt-get). Die Statusanzeige zeigt den belegten Arbeitsspeicher. Der Workflow `macos.yml` im
+  Hauptordner installiert und startet den Server bei jedem Push auf einem echten Mac.
+- **Installieren mit den getesteten Versionen:** `install-server.sh` und `install-server.ps1`
+  installierten bisher die neuesten Pakete statt der aus `constraints.txt`. Jetzt die
+  getesteten.
+
+**Neu in 20.0.0 Server:** Aquaticy-Server lädt auf Vercel viel schneller.
+
+- **Näher an den Daten:** Die Funktionen liefen in den USA (iad1), alle Datenbanken liegen in
+  Frankfurt. Jede Abfrage ging also über den Atlantik. Jetzt laufen sie in Frankfurt (fra1).
+  Eine Instanz bedient mehrere Anfragen gleichzeitig (Fluid Compute).
+- **Kein Installieren beim Kaltstart:** Vercel las `constraints.txt` nicht. Es nahm deshalb
+  die neuesten Pakete, andere als in den Tests: 350 MB, über der Grenze von 250 MB. Darum
+  installierte Vercel die Pakete bei jedem Kaltstart neu (rund 4 s). Jetzt gelten dieselben
+  festen Versionen wie in den Tests (`[tool.uv]` in `pyproject.toml`). Ungenutzte Pakete
+  bleiben ganz weg: boto3 und botocore (nur für AWS Bedrock) sowie huggingface-hub und hf-xet.
+  `courlan` 1.5.0 braucht Babel nicht mehr (33 MB weniger).
+- **Kaltstart:** Jede Datenbank legt ihre Tabellen in einer Abfrage an statt in drei. Den
+  Textauszug aus Webseiten lädt der Server erst, wenn er eine Seite liest (rund 0,3 s
+  weniger). LiteLLM holt beim Start keine Liste mehr von GitHub.
+- **Pakete:** `av` 18.1.0 wurde zurückgezogen (Speicherfehler beim Dekodieren). Jetzt 18.1.1.
+- **AGENTS.md:** Die Regel zu Rückfragen beschreibt jetzt, was seit 19.1.3 gilt.
+
+**Neu in 19.2.5 Server:** Funde aus der zweiten Prüfung von 19.2.4, soweit es den Code im
+Server gibt. Jeder hat einen Test, der auf 19.2.4 Server scheitert.
+
+- **/btw:** Ein Nachtrag während der Rechtsprüfung oder einer anderen kurzen Antwort wurde
+  angenommen und dann still verworfen. Jetzt kommt er als neue Nachricht. Stopp mitten in der
+  Prüfung eines Nachtrags bringt ihn zurück ins Eingabefeld.
+- **Kein Code für eine virtual machine:** 19.2.4 hatte eine /btw-Prüfung für den Code-Modus
+  mit virtual machine mit übernommen. Die gibt es im Server nicht – der Code ist wieder weg.
+- **Vercel:** Die Builds scheiterten, weil die verbundene Supabase-Datenbank pausiert war.
+  Wieder gestartet, läuft 19.2.5 Server auf Vercel, gebaut aus `server/` von Aquaticy-Ai.
+
 **Neu in 19.2.4 Server:** Aquaticy-Server ist umgezogen: Er liegt jetzt im Ordner `server/`
 des Repos [Aquaticy-Ai](https://github.com/Evodragon976/Aquaticy-Ai), samt seiner ganzen
 Geschichte. Dazu die Fehler aus der Suche nach 19.1.3, soweit es den Code im Server gibt.

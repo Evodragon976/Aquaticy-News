@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "fra1"
+  ],
+  "fluid": true,
+  "functions": {
+    "aquaticy/vercel.py": {
+      "excludeFiles": "{_vendor,**/site-packages,.vercel/**/site-packages}/{{litellm/proxy/{_experimental,swagger},botocore,boto3,s3transfer,hf_xet}/**,babel/locale-data/[!der]*.dat}"
+    }
+  }
+}
