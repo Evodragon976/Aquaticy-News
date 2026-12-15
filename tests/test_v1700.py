@@ -373,7 +373,7 @@ def test_the_page_offers_guest_access_only_when_allowed() -> None:
     en = json.loads("{" + seite.split("const EN = {", 1)[1].split("\n};", 1)[0].rstrip(",\n")
                     + "}")
     for text in ("Ohne Anmeldung fortfahren", "Gast", "Jetzt anmelden?",
-                 "Stimm zuerst der Datenschutzerklärung und den Nutzungsbedingungen zu."):
+                 "Stimm zuerst der Speicherung deiner Angaben zu."):
         assert en.get(text), text
 
 

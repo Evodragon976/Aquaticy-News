@@ -246,7 +246,8 @@ def meta(frage: str, kern: str, verlauf: list[dict[str, Any]] | None, englisch: 
 # -- Die Art der letzten Antwort -------------------------------------------------------------------
 
 _NEWS_KOPF = re.compile(
-    r"^\*\*(?:Die wichtigsten Nachrichten|Top news|Weitere Nachrichten|More news|Aktuelles zu "
+    r"^\*\*(?:Die wichtigsten Nachrichten|Top news|Weitere Nachrichten|More news|"
+    r"Nachrichten der Woche|News of the Week|Aktuelles zu "
     r"„(.+?)“|Latest on “(.+?)”)")
 _NEWS_PUNKT = re.compile(
     r"(?m)^(\d{1,3})\.\s+\*\*\[(.+?)\]\((https://[^)\s]+)\)\*\*\s+\(([^)\n]*)\)")
@@ -282,7 +283,17 @@ _NEBENBEI = re.compile(
     r"Die Links unter „Das sagen|The links under “What the sources|Die Zahl \(\*\*|"
     r"The number \(\*\*|Gründe kann ich nicht selbst|I can't work out reasons|"
     r"Umformulieren kann ich nicht|I can't rephrase|Ich antworte aus festen Regeln und offenen|"
-    r"I answer from fixed rules and open|Ich bin \*\*Aquaticy (?:Standard|Max)\*\* und "
+    r"I answer from fixed rules and open|Hm, das kann ich ohne Sprachmodell|Das übersteigt leider|"
+    r"Da muss ich passen|Dazu finde ich weder|Ich kann nicht sicher sagen, worauf|"
+    r"Zu „[^“]{1,60}“ finde ich auf Wikipedia leider nichts|Sorry, I can't answer that|"
+    r"I can't tell what “that” refers to|Das kann ich nicht beantworten – ich wähle|"
+    r"I can't answer that – I only pick|Dazu kann ich nichts Neues sagen|"
+    r"I can't add anything new|Sag mir, welche Meldung du meinst|"
+    r"Tell me which story you mean|Die Meldung ist von|The story is from|"
+    r"Ein Datum habe ich dazu nicht|I don't have a date for it|Das sagen andere Quellen|"
+    r"\*\*Das sagen andere Quellen|\*\*What other sources say|"
+    r"Zu dieser Meldung habe ich gerade keine andere Quelle|I have no other source on this|"
+    r"Ich bin \*\*Aquaticy (?:Standard|Max)\*\* und "
     r"\*\*kein Sprachmodell|I'm \*\*Aquaticy (?:Standard|Max)\*\* and \*\*not a language)")
 
 
@@ -465,6 +476,66 @@ def _thema_wort(kern: str) -> str:
     return " ".join(woerter[:3])
 
 
+_RE_WANN = re.compile(
+    r"^(?:und\s+)?(?:wann\s+(?:ist|war|wurde|kam)\s+(?:das|es|dies)(?:\s+\w+)?|"
+    r"wie\s+alt\s+ist\s+(?:die|diese)\s+(?:meldung|nachricht)|"
+    r"when\s+(?:did\s+(?:that|this|it)\s+happen|was\s+(?:that|this)(?:\s+\w+)?|is\s+this\s+from))$")
+_RE_ANDERE = re.compile(
+    r"\b(?:andere[nr]?\s+(?:quellen|medien|zeitungen|berichte|meldungen)|weitere\s+quellen|"
+    r"was\s+sagen\s+(?:die\s+)?anderen?|berichten\s+(?:auch\s+)?andere|"
+    r"what\s+do\s+other\s+(?:sources|outlets|papers)\s+say|other\s+(?:sources|outlets)|"
+    r"anderen\s+sagen)\b")
+_RE_KUERZER_ARTIKEL = re.compile(
+    r"^(?:und\s+)?(?:fass\s+(?:das|es|ihn)\s+)?(?:bitte\s+)?(?:noch\s+)?(?:kuerzer|kurz)"
+    r"(?:\s+zusammen)?$|^(?:fass\s+(?:das|es)\s+)?in\s+einem\s+satz(?:\s+zusammen)?$|"
+    r"^(?:shorter|in\s+one\s+sentence|sum\s+(?:it|that)\s+up)$")
+
+
+def _artikel_frage(kern: str, daten: dict[str, Any], englisch: bool,
+                   hole: Callable[[], dict[str, Any]], jetzt: datetime | None,
+                   verlauf: list[dict[str, Any]] | None) -> str:
+    """Kurze Fragen zum gerade gezeigten Artikel: "Wann?", "Andere Quellen?", "Kuerzer"."""
+    from aquaticy import standard
+
+    link = str(daten.get("link") or "")
+    if len(kern) > 70:
+        return ""
+    if _RE_WANN.match(kern):
+        punkt = next((p for p in daten.get("punkte", []) if p.get("link") == link), None)
+        quelle = str((punkt or {}).get("quelle") or daten.get("quelle") or "")
+        if "," in quelle:
+            quelle = quelle.rstrip(".")
+            return (f"The story is from {_md(quelle)}." if englisch
+                    else f"Die Meldung ist von {_md(quelle)}.")
+        return (f"I don't have a date for it. The article may show one: [{_md(quelle or 'Source')}]"
+                f"({link})" if englisch else
+                f"Ein Datum habe ich dazu nicht. Vielleicht steht es im Artikel: "
+                f"[{_md(quelle or 'Quelle')}]({link})")
+    if _RE_ANDERE.search(kern):
+        from aquaticy import zeit as zeit_mod
+
+        eigene = str(daten.get("quelle") or "").split(",")[0].strip()
+        andere = [m for m in standard._verwandte(hole(), str(daten.get("titel") or ""), link)
+                  if str(m.get("quelle_name") or "") != eigene]
+        if not andere:
+            return ("I have no other source on this story right now." if englisch
+                    else "Zu dieser Meldung habe ich gerade keine andere Quelle.")
+        jetzt = jetzt or zeit_mod.jetzt()
+        kopf = "**What other sources say:**" if englisch else "**Das sagen andere Quellen:**"
+        return kopf + "\n" + "\n".join(standard._meldungszeile(m, jetzt, englisch)
+                                        for m in andere)
+    if _RE_KUERZER_ARTIKEL.match(kern):
+        text = ohne_hinweis(_letzte_inhalt(verlauf))
+        treffer = re.search(r"\*\*(?:Kurz gesagt|In short):\*\*\s*(.+)", text)
+        if treffer:
+            satz = _md(treffer.group(1).strip().split("\n")[0])
+            titel = _md(str(daten.get("titel") or ""))
+            quelle = _md(str(daten.get("quelle") or "").split(",")[0].strip())
+            # Der Kopf bleibt wie bei jedem Artikel -- so geht "Mehr dazu" danach weiter.
+            return f"**[{titel}]({link})** ({quelle})\n\n{satz}"
+    return ""
+
+
 def _nachrichten_folge(frage: str, kern: str, art: str, daten: dict[str, Any], englisch: bool,
                        liefern: Callable[[str], dict[str, Any]] | None,
                        seite: Callable[[str], tuple[str, str]] | None,
@@ -483,6 +554,10 @@ def _nachrichten_folge(frage: str, kern: str, art: str, daten: dict[str, Any], e
         except Exception:
             return {"meldungen": []}
 
+    if art == "artikel":
+        text = _artikel_frage(kern, daten, englisch, hole, jetzt, verlauf)
+        if text:
+            return text
     if _RE_MEHR_NACHRICHTEN.search(kern):
         return standard.schreibe_nachrichten(hole(), sprache, thema, jetzt, ab=daten["letzte"])
     neu = _RE_UND_THEMA.match(kern)

@@ -618,7 +618,7 @@ AUTH_LIMIT = RateLimiter(attempts=8, window_seconds=60)
 #: 17.0.0: Gaeste je Adresse und Stunde -- dazu die feste Grenze GAST_JE_ADRESSE (auth.py).
 GAST_LIMIT = RateLimiter(attempts=6, window_seconds=3600)
 GAST_NUR_KONTO = "Als Gast geht das nicht. Melde dich an oder leg ein Konto an."
-GAST_ZUSTIMMUNG = "Stimm zuerst der Datenschutzerklärung und den Nutzungsbedingungen zu."
+GAST_ZUSTIMMUNG = "Stimm zuerst der Speicherung deiner Angaben zu."
 
 
 # 18.2.2: keep_full -- eine Sperre nach 10 falschen Passwoertern laesst sich nicht durch
@@ -3979,8 +3979,7 @@ class Handler(BaseHTTPRequestHandler):
                         {
                             "ok": False,
                             "error": (
-                                "Stimme den Datenschutz- und "
-                                "Nutzungsbedingungen ausdrücklich zu."
+                                "Stimme der Speicherung deiner Angaben ausdrücklich zu."
                             ),
                         },
                         400,

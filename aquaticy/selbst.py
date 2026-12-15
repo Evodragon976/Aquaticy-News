@@ -322,7 +322,13 @@ _SICHER = re.compile(
     r"are\s+you\s+(?:sure|certain)|really|seriously|is\s+that\s+so)$")
 _WARUM = re.compile(r"^(?:und\s+)?(?:warum|wieso|weshalb|why)(?:\s+(?:das|denn|so|is\s+that))?$")
 _VERSTEHE = re.compile(
-    r"^(?:wie\s+meinst\s+du\s+das|was\s+meinst\s+du(?:\s+damit)?|ich\s+verstehe\s+(?:das\s+)?nicht|"
+    r"^(?:(?:und\s+)?wie\s+(?:ist|war|soll)\s+(?:das|es|dies)\s+(?:gemeint|zu\s+verstehen)|"
+    r"was\s+(?:ist|war)\s+(?:damit|dazu|hiermit)\s+gemeint|was\s+(?:heisst|bedeutet|soll)\s+"
+    r"(?:das|dies)(?:\s+(?:denn|jetzt|heissen|bedeuten))?|"
+    r"kannst\s+du\s+das\s+(?:bitte\s+)?(?:genauer|einfacher|besser)\s+erklaeren|"
+    r"erklaer\s+(?:mir\s+)?(?:das|es)(?:\s+(?:genauer|einfacher|besser))?|"
+    r"what\s+does\s+(?:that|this|it)\s+mean|what\s+is\s+that\s+supposed\s+to\s+mean|"
+    r"wie\s+meinst\s+du\s+das|was\s+meinst\s+du(?:\s+damit)?|ich\s+verstehe\s+(?:das\s+)?nicht|"
     r"(?:das\s+)?versteh\s+ich\s+nicht|ich\s+versteh\s+(?:das\s+)?nicht|verstehe\s+ich\s+nicht|"
     r"kannst\s+du\s+das\s+(?:bitte\s+)?erklaeren|erklaer\s+(?:das|es)(?:\s+(?:bitte|nochmal))?|"
     r"erklaere\s+(?:das|es)(?:\s+(?:bitte|nochmal))?|what\s+do\s+you\s+mean|"
@@ -334,6 +340,81 @@ _WOHER = re.compile(
     r"woher\s+hast\s+du\s+(?:diese\s+)?(?:infos?|informationen|daten|antwort)|"
     r"woher\s+ist\s+das|woher\s+kommt\s+das|wo\s+steht\s+das|"
     r"where\s+did\s+you\s+(?:get|read)\s+(?:that|this)|how\s+do\s+you\s+know(?:\s+that)?)$")
+
+
+_DEIKTISCH = re.compile(r"\b(?:das|dies|dieses|diese[rsmn]?|damit|dazu|darauf|daraus|dabei|"
+                       r"davon|daran|dafuer|dagegen|that|this|these|those)\b")
+_FRAGE_ANFANG = re.compile(r"^(?:und\s+)?(?:wie|was|warum|wieso|weshalb|wer|wo|wann|welche[rsmn]?"
+                           r"|wozu|womit|ist|sind|war|waren|hat|haben|kann|koennen|gibt|darf|"
+                           r"soll|muss|wird|what|why|how|who|where|when|which|is|are|was|does|"
+                           r"can)\b")
+_LEERWORT = frozenset({"gemeint", "meinst", "meinen", "bedeutet", "bedeuten", "heisst", "heissen",
+                       "erklaeren", "erklaere", "genauer", "bitte", "nochmal", "genau", "richtig",
+                       "wirklich", "stimmt", "wahr", "sicher", "warum", "wieso", "weshalb",
+                       "denn", "jetzt", "gleich", "noch", "mean", "means", "really", "true"})
+
+
+#: Hauptwoerter, die auf die letzte Antwort zeigen -- sie sind kein eigenes Thema.
+_BEZUGSWOERTER = frozenset({"Nachricht", "Meldung", "Artikel", "Geschichte", "Entscheidung",
+                            "Ergebnis", "Thema", "Sache", "Lage", "Situation", "Antwort",
+                            "Quelle", "Text", "Zahl", "Aussage", "Idee", "Frage"})
+
+
+def ohne_bezug(frage: str, kern: str, art: str = "") -> bool:
+    """Eine kurze Frage nur mit "das" und ohne Thema ("Wie ist das gemeint?", "Was ist das?").
+
+    Aquaticy darf sie nie als Stichwort an Wikipedia schicken: Sie meint die letzte Antwort --
+    oder nichts, was Aquaticy kennt.
+    """
+    woerter = kern.split()
+    nach_antwort = art in ("artikel", "wissen", "nachrichten", "recherche")
+    if not 2 <= len(woerter) <= (8 if nach_antwort else 6):
+        return False
+    if not _FRAGE_ANFANG.match(kern) or not _DEIKTISCH.search(kern):
+        return False
+    hauptwoerter = [w for w in re.findall(r"\b[A-ZÄÖÜ][a-zäöüß]+", frage.split(" ", 1)[-1])
+                    if w not in _BEZUGSWOERTER]
+    if re.search(r"\d", frage) or hauptwoerter:
+        return False  # eine Zahl oder ein Hauptwort ist ein Thema
+    if nach_antwort:
+        return True  # Nach einer Antwort meint "das" diese Antwort -- nie ein Wikipedia-Stichwort.
+    from aquaticy import schreiber
+
+    inhalt = [w for w in schreiber.woerter(kern) if w not in _LEERWORT]
+    return not inhalt
+
+
+def ohne_bezug_text(englisch: bool, hat_verlauf: bool, art: str = "",
+                    daten: dict[str, Any] | None = None) -> str:
+    """Was Aquaticy auf "Wo ist das passiert?" sagt: ehrlich, mit einem Weg weiter."""
+    daten = daten or {}
+    if hat_verlauf and art == "artikel":
+        titel = kontext._md(str(daten.get("titel") or ""))
+        link = str(daten.get("link") or "")
+        return (f"I can't answer that – I only pick sentences from the article. Say “More on "
+                f"this” for further sentences, or read it yourself: [{titel}]({link})."
+                if englisch else
+                "Das kann ich nicht beantworten – ich wähle nur Sätze aus dem Artikel aus. Sag "
+                "„Mehr dazu“, dann zeige ich weitere Sätze, oder lies ihn selbst: "
+                f"[{titel}]({link}).")
+    if hat_verlauf and art == "wissen":
+        return ("I can't add anything new – I only pick sentences from Wikipedia. Say “More "
+                "on this” or “Source?”, or ask a new question with the topic in it." if englisch
+                else "Dazu kann ich nichts Neues sagen – ich wähle nur Sätze aus Wikipedia aus. "
+                "Sag „Mehr dazu“ oder „Quelle?“, oder stell eine neue Frage mit dem Thema.")
+    if hat_verlauf and art == "nachrichten":
+        return ("Tell me which story you mean, for example “More on number 2”." if englisch
+                else "Sag mir, welche Meldung du meinst, zum Beispiel „Mehr zu Nummer 2“.")
+    if englisch:
+        return ("I can't tell what “that” refers to. Say “More on this” or “Source?” about my "
+                "last answer, or ask again with the topic in it." if hat_verlauf else
+                "I can't tell what “that” refers to. Ask again with the topic in it, for "
+                "example “What is photosynthesis?”.")
+    return ("Ich kann nicht sicher sagen, worauf sich „das“ bezieht. Sag „Mehr dazu“ oder "
+            "„Quelle?“ zu meiner letzten Antwort – oder stell die Frage noch einmal mit dem "
+            "Thema, zum Beispiel „Was ist Photosynthese?“." if hat_verlauf else
+            "Ich kann nicht sicher sagen, worauf sich „das“ bezieht. Stell die Frage mit dem "
+            "Thema, zum Beispiel „Was ist Photosynthese?“.")
 
 
 def ist_pruefung(kern: str) -> bool:
@@ -436,4 +517,5 @@ def _rueck_text(was: str, art: str, daten: dict[str, Any],
             "unklar ist, oder frag anders, zum Beispiel „Was ist …?“.")
 
 
-__all__ = ["SMALLTALK_ARTEN", "antwort", "ist_pruefung", "rueckbezug", "thema_von"]
+__all__ = ["SMALLTALK_ARTEN", "antwort", "ist_pruefung", "ohne_bezug", "ohne_bezug_text",
+           "rueckbezug", "thema_von"]

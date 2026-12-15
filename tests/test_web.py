@@ -411,10 +411,12 @@ def test_config_post_reports_failures(
 # Heimnetz, Home Assistant, Lager, eigene Domain, GitHub schreiben).
 
 
-def test_ui_exposes_legal_links_and_keyboard_controls() -> None:
+def test_ui_has_no_legal_links_but_keeps_keyboard_controls() -> None:
+    """1.2.2 (Aquaticy News): Datenschutz, Cookies, Bedingungen und Barrierefreiheit sind weg."""
     html = web.UI_FILE.read_text(encoding="utf-8")
     for route in ("/privacy", "/cookies", "/terms", "/accessibility"):
-        assert f'href="{route}"' in html
+        assert f'href="{route}"' not in html
+    assert 'class="legal-links"' not in html and 'class="auth-legal"' not in html
     assert 'id="auth-terms" required' in html
     assert 'role="log" aria-live="polite"' in html
     assert 'class="skip-link" href="#main"' in html

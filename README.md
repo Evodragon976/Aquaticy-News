@@ -1,4 +1,4 @@
-# Aquaticy News 1.2.1
+# Aquaticy News 1.2.2
 
 **Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
@@ -134,7 +134,7 @@ Aquaticy News hat ein eigenes Repo:
 ```bash
 # 1. Installieren (nach ~/Aquaticy-News)
 curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
-aquaticy --version            # 1.2.1
+aquaticy --version            # 1.2.2
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup
@@ -315,6 +315,10 @@ und beantworten kurze Rückfragen zur letzten Antwort („Stimmt das?“, „War
 das?“). Dazu kommen feste Antworten zu Ländern, Kalorien, römischen Zahlen, Kreis, Kugel und Co.,
 Entfernungen (Luftlinie) und kurzen Anleitungen. Max prüft „Stimmt das?“ nach einem
 Wikipedia-Artikel mit einer zweiten Quelle im Netz und vergleicht die Zahlen.
+Seit 1.2.2 gibt es auf der Startseite den Knopf **News of the Week**: Aquaticy fasst die
+wichtigsten Themen der Woche zusammen (auch per Frage: „Nachrichten der Woche“). Max liest dazu
+die Artikel der drei wichtigsten Themen. Zu einem Artikel gehen Folgefragen wie „Wann ist das
+passiert?“ und „Was sagen andere Quellen dazu?“.
 **Aquaticy Max** (seit 1.1.0) kann mehr, ebenfalls ohne Sprachmodell und ohne Schlüssel: Es
 fasst eingefügten Text oder eine Webseite zusammen, recherchiert im Netz (bis zu drei Seiten,
 mit Quellen), füllt Vorlagen für Briefe und E-Mails und vergleicht zwei Begriffe. Es wählt Sätze

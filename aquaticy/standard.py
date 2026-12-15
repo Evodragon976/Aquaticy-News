@@ -4499,6 +4499,9 @@ def _antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure:
                               holen)
     if rueck:
         return rueck
+    if selbst.ohne_bezug(frage, kern, art_k):
+        return selbst.ohne_bezug_text(en_frage, bool(kontext.letzte_antwort(verlauf)), art_k,
+                                      daten_k)
     sprache = welt_sprache(frage, verlauf)
     if sprache == "de" and re.fullmatch(r"(?:hi|hey|hello)\s+there[\s!.?]*", frage.lower()):
         sprache = ""  # 17.1.1: "Hi there" galt als deutsch und bekam die deutsche Absage.
@@ -4630,6 +4633,22 @@ def _antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure:
             if englisch_gefragt and text in _RECHNEN_EN:
                 return _RECHNEN_EN[text]
             return _englisch(text) if englisch_gefragt else text
+    from aquaticy import woche
+
+    if woche.ist_wochenfrage(kern) and (meldungen is not None or not eigenes_holen):
+        # 1.2.2: News of the Week -- die Themen der letzten sieben Tage.
+        try:
+            liefern_w = meldungen
+            if liefern_w is None:
+                from aquaticy import nachrichten as nachrichten_w
+
+                liefern_w = nachrichten_w.neueste
+            wochentext = woche.schreibe(liefern_w("en" if sprache == "en" else "de"), sprache,
+                                        jetzt)
+        except Exception:
+            wochentext = ""
+        if wochentext:
+            return wochentext
     news_thema = nachrichten_thema(kern)
     if news_thema or re.search(
             r"\b(nachrichten|news|schlagzeilen|neuigkeiten|tagesschau|headlines|"

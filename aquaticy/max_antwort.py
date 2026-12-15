@@ -25,7 +25,16 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
-from aquaticy import kontext, ratgeber, schreiber, selbst, standard, texttools, wissensantwort
+from aquaticy import (
+    kontext,
+    ratgeber,
+    schreiber,
+    selbst,
+    standard,
+    texttools,
+    wissensantwort,
+    woche,
+)
 
 MODEL_ID = "aquaticy/max"
 LABEL = "Aquaticy Max"
@@ -1012,6 +1021,11 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
             eigene = ""
         if eigene:
             return eigene
+    if not secure and frage.strip():
+        with contextlib.suppress(Exception):
+            folge = _folgesuche(frage, verlauf, englisch, suche, seite, erlaubt)
+            if folge:
+                return hinweis_tauschen(folge)
     text = standard.antwort(frage, verlauf, secure=secure, holen=holen, jetzt=jetzt,
                             wuerfel=wuerfel, wohnort=wohnort, gemerkt=gemerkt,
                             meldungen=meldungen, seite=seite, rueckfall=secure)
@@ -1019,6 +1033,8 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
         if not secure:
             with contextlib.suppress(Exception):
                 text = _anreichern(frage, text, englisch, suche, seite, erlaubt)
+            with contextlib.suppress(Exception):
+                text = _woche_vertiefen(text, englisch, meldungen, jetzt, seite, erlaubt)
         return hinweis_tauschen(text)
     try:
         netz = _web_antwort(frage, englisch, suche, seite, erlaubt)
@@ -1029,6 +1045,44 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
         return netz
     return _nichts_gefunden(englisch) + HINWEIS if not englisch else (
         _nichts_gefunden(englisch) + HINWEIS_EN)
+
+
+def _folgesuche(frage: str, verlauf: list[dict[str, Any]] | None, englisch: bool,
+                suche: Suche | None, seite: Seite | None, erlaubt: Erlaubt | None) -> str:
+    """"Wer ist daran beteiligt?" nach einem Artikel: Standard weiss es nicht, Max sucht (1.2.2).
+
+    Die Suche besteht aus dem Titel des Artikels (oeffentlich) und den Inhaltswoertern der Frage.
+    Fehlt ein Inhaltswort ("Was ist das?"), sucht Max nichts.
+    """
+    kern = standard.falten(frage)
+    art, daten = kontext.letzte_art(verlauf)
+    if art not in ("artikel", "wissen") or not selbst.ohne_bezug(frage, kern, art):
+        return ""
+    titel = " ".join(str(daten.get("titel") or "").split())[:120]
+    woerter = wissensantwort.suchwoerter(_suchfrage(frage)).split()
+    if not titel or not woerter:
+        return ""
+    netz = _web_antwort(f"{titel} {' '.join(woerter[:6])}", englisch, suche, seite, erlaubt,
+                        oeffentlich=True)
+    if WEB_MARKE not in netz and WEB_MARKE_EN not in netz:
+        return ""
+    kopf = (f"I searched the web for “{kontext._md(titel)}”:" if englisch
+            else f"Dazu habe ich im Netz zu „{kontext._md(titel)}“ gesucht:")
+    return kopf + "\n\n" + netz
+
+
+def _woche_vertiefen(text: str, englisch: bool, meldungen: Callable[[str], dict[str, Any]] | None,
+                     jetzt: datetime | None, seite: Seite | None, erlaubt: Erlaubt | None) -> str:
+    """News of the Week (1.2.2): Max liest zu den drei wichtigsten Themen die Artikel."""
+    if not text.startswith(("**Nachrichten der Woche**", "**News of the Week**")):
+        return text
+    liefern = meldungen
+    if liefern is None:
+        from aquaticy import nachrichten
+
+        liefern = nachrichten.neueste
+    return woche.vertiefen(text, liefern("en" if englisch else "de"), jetzt, englisch, seite,
+                           erlaubt)
 
 
 def ist_max(model: str) -> bool:

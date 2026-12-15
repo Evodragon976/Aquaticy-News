@@ -3,6 +3,35 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.2.2:** „News of the Week“, saubere Artikeltexte, bessere Folgefragen – und die Links zu
+Datenschutz, Cookies, Bedingungen und Barrierefreiheit sind aus der Oberfläche weg.
+
+- **News of the Week** (`woche.py`): Ein Knopf auf der Startseite (und die Frage „Nachrichten der
+  Woche“, „Wochenrückblick“, „Was war diese Woche los?“) fasst die Woche zusammen. Aus den
+  Meldungen der letzten sieben Tage wählt Aquaticy die wichtigsten Themen: Meldungen zum selben
+  Thema zählen zusammen, mehrere Quellen machen ein Thema wichtiger. Jede Zeile nennt Quelle, Tag
+  und Link, dazu „Auch bei: …“. Die Zeilen sind nummeriert („Mehr zu Nummer 2“ geht). Zeigen die
+  Quellen weniger als sieben Tage, steht das ehrlich dabei. Max liest zusätzlich die Artikel der
+  drei wichtigsten Themen und nennt je einen Kernsatz (nur Hosts der festen Quellen, hinter der
+  Schranke der Werkzeuge).
+- **Fehler behoben – „Wie ist das gemeint?“ ging an Wikipedia:** Kurze Fragen nur mit „das“
+  („Wie ist das gemeint?“, „Was bedeutet das?“, „Wo ist das passiert?“) meinen die letzte Antwort.
+  Aquaticy sagt ehrlich, was es kann (weitere Sätze, Quelle), statt „Design“ aus Wikipedia zu
+  zeigen. Max sucht in solchen Fällen im Netz – mit dem Titel des Artikels und den Wörtern der
+  Frage.
+- **Fehler behoben – verklebter Artikeltext:** Seitentexte kamen als „DezemberHat Trump“ und
+  „MerzUS-Präsident“ an (Elemente ohne Leerzeichen). Jetzt steht zwischen Elementen ein Leerzeichen;
+  Sätze mit Uhrzeiten, Aufzählungszeichen oder zusammengeklebten Wörtern werden nicht mehr
+  gezeigt.
+- **Folgefragen zu einem Artikel:** „Wann ist das passiert?“, „Was sagen andere Quellen dazu?“,
+  „Fass das kürzer zusammen“. Eine Absage („Das kann ich nicht beantworten“) reißt den Faden nicht
+  mehr ab: „Mehr zu Nummer 3“ klappt danach weiter.
+- **Oberfläche:** Die Links und Tabs zu Datenschutz, Cookies, Bedingungen und Barrierefreiheit
+  sind entfernt (Seitenleiste, Zustimmungs-Fenster, Konto, Anmeldung). Die Zustimmung beim
+  Registrieren heißt jetzt „Ich bin damit einverstanden, dass Aquaticy meine Angaben speichert.“
+  Die Seiten unter `/privacy`, `/cookies`, `/terms` und `/accessibility` gibt es auf dem Server
+  weiter, sind aber nirgends mehr verlinkt.
+
 **Neu in 1.2.1:** Standard und Max sagen ehrlich, was sie sind, und antworten auf kurze
 Rückfragen. Max prüft eine Antwort jetzt gegen eine zweite Quelle im Netz.
 

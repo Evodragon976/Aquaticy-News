@@ -94,6 +94,8 @@ Frage hinaus – nie eine bloße Aussage über dich und nie E-Mail-Adressen, Tel
 Kontonummern oder Passwörter. Max liest nur öffentliche https-Adressen, nie Adressen in deinem
 Heimnetz. Fragst du „Stimmt das?“ nach einem Wikipedia-Artikel, sucht Max eine zweite Quelle:
 Dann gehen nur der Artikeltitel und Wörter aus dem Wikipedia-Text hinaus, nie dein Text.
+Fragst du nach einem Artikel etwas, das Standard nicht weiß („Wer ist daran beteiligt?“), sucht
+Max mit dem Titel des Artikels und den Wörtern deiner Frage – nie mit Privatem.
 Eingefügte Texte verlassen den Server nicht.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren

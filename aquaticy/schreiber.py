@@ -32,7 +32,12 @@ _LAERM = re.compile(
     r"cookie|newsletter|\babo\b|abonnier|jetzt lesen|anmelden|registrier|©|alle rechte|"
     r"datenschutz|impressum|werbung|anzeige|teilen auf|mehr zum thema|lesen sie auch|"
     r"weiterlesen|zum seitenanfang|subscribe|sign up|advertisement|all rights reserved|"
-    r"javascript|bitte aktivieren|kommentar(?:e)? (?:lesen|schreiben)", re.IGNORECASE)
+    r"javascript|bitte aktivieren|kommentar(?:e)? (?:lesen|schreiben)|"
+    r"\b\d{1,2}:\d{2}\s*uhr\b", re.IGNORECASE)
+#: Zusammengeklebte Woerter aus Seitenresten: "DezemberHat", "MerzUS-Praesident".
+_KLEBT = re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]{3,}[A-ZÄÖÜ]")
+#: "bezeichnet?Eine": Satzzeichen direkt vor dem naechsten Satz.
+_OHNE_LUECKE = re.compile(r"([a-zäöüß]{3}[.!?])([A-ZÄÖÜ][a-zäöüß]{2})")
 _STOPP = frozenset({
     "aber", "alle", "auch", "dass", "dazu", "dein", "deine", "dies", "diese", "diesem",
     "diesen", "dieser", "dieses", "doch", "dort", "eine", "einem", "einen", "einer", "eines",
@@ -75,9 +80,12 @@ def saetze(text: str, *, kurz: int = 35, lang: int = 420) -> list[str]:
     ergebnis: list[str] = []
     gesehen: set[str] = set()
     for absatz in re.split(r"\n+", str(text or "")):
+        absatz = _OHNE_LUECKE.sub(r"\1 \2", absatz)
         for satz in _zusammen(_SATZ_ENDE.split(absatz.strip())):
-            satz = " ".join(satz.split())
+            satz = " ".join(satz.lstrip("-–•· ").split())
             if len(satz) < kurz or len(satz) > lang or _LAERM.search(satz):
+                continue
+            if len(_KLEBT.findall(satz)) >= 2:
                 continue
             if satz.count("|") > 1 or satz.count("»") > 2 or satz.isupper():
                 continue

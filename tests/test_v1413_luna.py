@@ -110,6 +110,8 @@ def test_settings_are_grouped() -> None:
         assert f'id="{weg}"' not in html, weg
     assert 'id="secure-status"' not in html, "Status zeigt die Seite ohnehin laufend"
     assert "OpenSSH" not in formular
-    assert formular.count('href="/privacy"') == 1, "der Datenschutz-Link stand doppelt da"
+    # 1.2.2 (Aquaticy News): Datenschutz, Cookies, Bedingungen und Barrierefreiheit sind aus der
+    # Oberflaeche entfernt -- kein Link mehr, auch nicht im Konto-Formular.
+    assert 'href="/privacy"' not in formular
 
 

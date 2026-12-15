@@ -51,7 +51,8 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
     `texttools.py`, Vorlagen), `kontext.py` Gedächtnis (Verlauf, Nachrichten nachfragen),
     `selbst.py` ehrliche Antworten über sich selbst und Rückfragen („Stimmt das?“, „Warum?“),
     `faktenbank.py` feste Länder-, Kalorien-, Formen- und Anleitungs-Antworten, Entfernungen,
-    ehrliche Absagen (Timer, Licht, Kurse),
+    ehrliche Absagen (Timer, Licht, Kurse), `woche.py` News of the Week (Themen der letzten
+    sieben Tage, Max liest die Artikel der drei wichtigsten),
     `wissensantwort.py` Fragen aus Wikipedia, `ratgeber.py` feste Tipps/Checklisten/Rezepte/
     Vokabeln, `schreiber.py` wählt Sätze
     aus und liest Seiten für beide.
@@ -99,9 +100,10 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
 ## Standard und Max in Aquaticy-Ai und Aquaticy-Server (Stand: 20.2.0, nicht 1.2.x)
 
 Aquaticy Standard und Max stammen aus Aquaticy News und sind seit 20.2.0 auch in **Aquaticy-Ai**
-(Hauptordner) und **Aquaticy-Server** (`server/`). **Die Neuerungen von News 1.2.0 und 1.2.1 sind dort
+(Hauptordner) und **Aquaticy-Server** (`server/`). **Die Neuerungen von News 1.2.0 bis 1.2.2 sind dort
 noch nicht:** `kontext.py`, `wissensantwort.py`, `ratgeber.py`, `texttools.py`, `selbst.py`,
-`faktenbank.py`, die Änderungen in
+`faktenbank.py`, `woche.py` (News of the Week), die Änderungen in `fetch.py` (Leerzeichen zwischen
+Elementen) und
 `schreiber.py`, `standard.py` (Hooks, `rueckfall`, `meldung_vertiefen`, nummerierte Meldungen),
 `max_antwort.py`, `wissensantwort`-Tests und die Listen-Nummerierung (`<ol start>`) in `webui.html`.
 Zum Übertragen: Module kopieren, die Hooks in `standard.py` setzen (Patch aus `git diff`), die

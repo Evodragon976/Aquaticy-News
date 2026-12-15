@@ -908,7 +908,7 @@ class AuthStore:
         validate_password(password)
         if not terms_accepted or not terms_version.strip():
             raise ValueError(
-                "Stimme den Datenschutz- und Nutzungsbedingungen ausdrücklich zu."
+                "Stimme der Speicherung deiner Angaben ausdrücklich zu."
             )
         plan = (plan or "normal").strip().lower()
         if plan not in ("normal", "pro", "ultra"):
@@ -1020,7 +1020,7 @@ class AuthStore:
             raise ValueError("Im Einzelkonto gibt es keinen Gastzugang.")
         if not str(terms_version or "").strip():
             raise ValueError(
-                "Stimm zuerst der Datenschutzerklärung und den Nutzungsbedingungen zu.")
+                "Stimm zuerst der Speicherung deiner Angaben zu.")
         from aquaticy.aiguard import _norm_ip
 
         adresse = _norm_ip(ip)

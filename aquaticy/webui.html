@@ -878,7 +878,6 @@ body.dragging::after{animation:fade-in var(--t-fast) var(--ease-out)}
 
 .aiguard-hint{ text-align:center; font-size:calc(.72rem * var(--fs)); color:var(--muted,#8a8a80);
   margin:1.2rem auto .2rem; max-width:44rem; line-height:1.5; opacity:.85; }
-.aiguard-hint a{ color:inherit; text-decoration:underline; }
 
 .overlay{position:fixed;inset:0;background:rgba(20,20,17,.42);backdrop-filter:blur(2px);display:none;z-index:80;
   align-items:flex-start;justify-content:center;padding:5vh 20px;overflow-y:auto}
@@ -1051,8 +1050,6 @@ input:focus,select:focus{border-color:var(--accent)}
 .auth-card p{color:var(--text-2);margin:8px 0 18px}
 .auth-card ul{color:var(--text-2);padding-left:20px}
 .auth-card label{display:block;margin:12px 0}
-.auth-legal,.legal-links{display:flex;gap:7px 14px;flex-wrap:wrap;font-size:calc(12.5px * var(--fs))}
-.auth-legal a,.legal-links a,.terms-check a{color:var(--accent-text)}
 .terms-check{display:flex!important;align-items:flex-start;gap:9px;color:var(--text-2)}
 .terms-check[hidden]{display:none!important}
 /* 17.0.0: Ohne Anmeldung fortfahren */
@@ -1342,6 +1339,7 @@ footer .composer{max-width:40rem;border-radius:26px;
 #clip,#btn-fast{display:none !important}
 .hello.news{max-width:64rem;margin:0 auto;padding:22px 24px 190px;text-align:left}
 body:not(.start) .hello.news{display:block;max-width:46rem;padding:10px 24px 0}
+.news-week{margin-top:4px}
 .news-head h1{font:400 calc(28px * var(--fs))/1.2 var(--serif);margin:0 0 6px}
 .news-lead{color:var(--text-2);margin:0 0 18px;font-size:calc(14.5px * var(--fs))}
 .news-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:14px}
@@ -1394,14 +1392,7 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
         nicht.</li>
       <li>Keine Werbung. Kein Tracking.</li>
     </ul>
-    <p>Ohne diese Angaben geht Aquaticy hier leider nicht. Alles Weitere steht im
-      Datenschutz.</p>
-    <nav class="auth-legal" aria-label="Rechtliche Informationen">
-      <a href="/privacy" target="_blank" rel="noopener">Datenschutz</a>
-      <a href="/cookies" target="_blank" rel="noopener">Cookies</a>
-      <a href="/terms" target="_blank" rel="noopener">Nutzungsbedingungen</a>
-      <a href="/accessibility" target="_blank" rel="noopener">Barrierefreiheit</a>
-    </nav>
+    <p>Ohne diese Angaben geht Aquaticy hier leider nicht.</p>
     <div class="auth-actions">
       <button type="button" class="btn" id="consent-no">Nein, danke</button>
       <button type="button" class="btn" id="consent-yes">Einverstanden, weiter</button>
@@ -1435,8 +1426,7 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
                autocomplete="one-time-code"></label>
       <label class="terms-check" id="terms-row">
         <input type="checkbox" id="auth-terms" required>
-        <span>Ich stimme der <a href="/privacy" target="_blank" rel="noopener">Datenschutzerklärung</a>
-          und den <a href="/terms" target="_blank" rel="noopener">Nutzungsbedingungen</a> zu.</span>
+        <span>Ich bin damit einverstanden, dass Aquaticy meine Angaben speichert.</span>
       </label>
       <div class="human-check" id="human-check" hidden>
         <p>Kurz zur Sicherheit: Schieb den Regler ganz nach rechts. So weiß Aquaticy, dass du ein Mensch bist.</p>
@@ -1507,12 +1497,6 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
   <div class="side-foot">
     <button class="side-btn" id="btn-settings">Konto</button>
     <button class="side-btn" id="btn-theme">◐ Design</button>
-    <nav class="legal-links" aria-label="Rechtliches">
-      <a href="/privacy" target="_blank" rel="noopener">Datenschutz</a>
-      <a href="/cookies" target="_blank" rel="noopener">Cookies</a>
-      <a href="/terms" target="_blank" rel="noopener">Bedingungen</a>
-      <a href="/accessibility" target="_blank" rel="noopener">Barrierefreiheit</a>
-    </nav>
   </div>
 </aside>
 
@@ -1621,6 +1605,8 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
         <h1 id="greeting">Guten Tag</h1>
         <p class="news-lead">Die neuesten Nachrichten. Tipp auf eine Meldung, und Aquaticy fasst
           sie zusammen. Danach kannst du Fragen stellen.</p>
+        <button type="button" class="btn news-week" id="news-week"
+                title="Die wichtigsten Themen der Woche">News of the Week</button>
       </div>
       <div class="news-list" id="news-list" aria-live="polite" aria-busy="true"></div>
       <p class="news-note" id="news-note" role="status"></p>
@@ -2046,8 +2032,6 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
           <span class="note">Nachsehen, was Aquaticy weiß, und einzelne Dinge löschen.</span>
           <button type="button" class="btn" id="btn-memory">Was weißt du über mich?</button>
         </div>
-        <p class="note">Was mit deinen Daten passiert, steht im <a href="/privacy" target="_blank"
-          rel="noopener">Datenschutz</a>.</p>
       </fieldset>
 
 
@@ -2056,8 +2040,7 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
     </form>
 
     <p class="aiguard-hint">Ai-guard liest mit, um Missbrauch zu verhindern. Die Daten dienen nur
-      dazu. Mehr in den <a href="/terms" target="_blank"
-      rel="noopener">Nutzungsbedingungen</a>.</p>
+      dazu.</p>
   </div>
 </div>
 
@@ -2106,7 +2089,7 @@ let aktiverLauf = "";
 let btwDanach = [];  // 19.1.3: /btw, die erst nach der Aufgabe rausgehen
 let currentChat = "";
 let secureChat = false;
-const aquaticyVersion = window.__AQUATICY_VERSION__ || "1.2.1";
+const aquaticyVersion = window.__AQUATICY_VERSION__ || "1.2.2";
 $("#version").textContent = "v" + aquaticyVersion;
 // Laeuft noch die alte Version, obwohl eine neue installiert ist? (15.0.0)
 const aquaticyInstalliert = window.__AQUATICY_INSTALLED__ || "";
@@ -2828,7 +2811,7 @@ async function gastLos(){
   // zeigt Aquaticy sie, statt still abzulehnen.
   if (!$("#auth-terms").checked){
     $("#terms-row").hidden = false;
-    fehler.textContent = "Stimm zuerst der Datenschutzerklärung und den Nutzungsbedingungen zu.";
+    fehler.textContent = "Stimm zuerst der Speicherung deiner Angaben zu.";
     $("#auth-terms").focus({ preventScroll: false });
     return;
   }
@@ -5035,6 +5018,7 @@ try {
 
 
 const EN = {
+"Die wichtigsten Themen der Woche": "The top topics of the week",
   "Die neuesten Nachrichten. Tipp auf eine Meldung, und Aquaticy fasst sie zusammen. Danach kannst du Fragen stellen.":
     "The latest news. Tap a story and Aquaticy sums it up. Then you can ask questions.",
   "Quellen: tagesschau.de (ARD-aktuell, nur privater und nicht kommerzieller Gebrauch), ZDFheute, Bundesregierung, Deutschlandfunk, NDR, WDR, FAZ, Frankfurter Rundschau, ZEIT, Süddeutsche Zeitung, SPIEGEL, Tagesspiegel, WELT, MDR, SWR, rbb24, SRF und Euronews. Bilder und Texte gehören den Quellen.":
@@ -5097,7 +5081,7 @@ const EN = {
 "E-Mail, Nutzername oder Passwort stimmt nicht.": "Email, username or password is wrong.",
 "Ohne Anmeldung fortfahren": "Continue without signing in",
 "Ohne Konto gilt alles nur in diesem Tab. Schließt du ihn, löscht Aquaticy nach wenigen Minuten deine Chats und Einstellungen.": "Without an account, everything only lasts in this tab. Close it and Aquaticy deletes your chats and settings within a few minutes.",
-"Stimm zuerst der Datenschutzerklärung und den Nutzungsbedingungen zu.": "First agree to the privacy policy and the terms of use.",
+"Stimm zuerst der Speicherung deiner Angaben zu.": "First agree that Aquaticy stores your details.",
 "Du nutzt Aquaticy gerade ohne Konto. Alles gilt nur in diesem Tab. Schließt du ihn, löscht Aquaticy nach wenigen Minuten deine Chats und Einstellungen. Ein zweiter Tab beendet den Gastzugang. In ein Konto ziehen deine Chats nicht mit.": "You're using Aquaticy without an account right now. Everything only lasts in this tab. Close it and Aquaticy deletes your chats and settings within a few minutes. A second tab ends guest access. Your chats don't move into an account.",
 "Keine, du bist Gast": "None, you're a guest",
 "Gast": "Guest",
@@ -5121,7 +5105,7 @@ const EN = {
 "Zu viele falsche Passwörter für dieses Konto. Warte eine Viertelstunde.": "Too many wrong passwords for this account. Wait a quarter of an hour.",
 "Bestätige kurz, dass du ein Mensch bist.": "Quickly confirm that you're a human.",
 "Bestätige zuerst den Datenschutzhinweis.": "Confirm the privacy notice first.",
-"Stimme den Datenschutz- und Nutzungsbedingungen ausdrücklich zu.": "Explicitly agree to the privacy policy and terms of use.",
+"Stimme der Speicherung deiner Angaben ausdrücklich zu.": "Explicitly agree that Aquaticy stores your details.",
 "Wähle einen Nutzernamen.": "Choose a username.",
 "Melde dich an.": "Sign in to continue.",
 "Dieses Token darf auch schreiben. Aquaticy ändert bei GitHub nur etwas, wenn du es im Add-on erlaubst, und fragt vor jedem Schritt. Auf den Haupt-Branch schreibt es nie. Sicherer ist ein Token mit nur Leserechten.": "This token may also write. Aquaticy only changes something on GitHub if you allow it in the add-on, and it asks before every step. It never writes to the main branch. A token with read rights only is safer.",
@@ -5146,7 +5130,6 @@ const EN = {
 "Zu viele Anmeldeversuche. Warte eine Minute.": "Too many sign-in attempts. Wait a minute.",
 "Zu viele falsche Passwörter. Warte eine Viertelstunde.": "Too many wrong passwords. Wait a quarter of an hour.",
 "Websuche, Denken, Strukturieren, Gegenprüfen": "Web search, thinking, structuring, cross-checking",
-"Was mit deinen Daten passiert, steht im": "What happens to your data? See",
 "Gerade antwortet dir Aquaticy ganz ohne Sprachmodell. Mit deinem eigenen API-Schlüssel kann ich dir zu allem frei antworten.": "Right now Aquaticy is answering you without a language model. With your own API key I can answer anything freely.",
 "Kein Problem. Ohne diese Angaben kann Aquaticy dein Konto aber nicht schützen. Du kannst das Fenster einfach schließen. Oder du gehst zurück und stimmst doch noch zu.": "No problem. Without this, though, Aquaticy can't protect your account. You can simply close the window. Or go back and agree after all.",
 "Kurz zur Sicherheit: Schieb den Regler ganz nach rechts. So weiß Aquaticy, dass du ein Mensch bist.": "Quick safety check: slide the control all the way to the right. That way Aquaticy knows you're human.",
@@ -5158,7 +5141,7 @@ const EN = {
 "Deine IP-Adresse, eine Kennung für dein Gerät und ein paar Angaben zu Gerät und Browser. Das liegt verschlüsselt, auch der Betreiber sieht es nicht. So merkt Aquaticy, wenn jemand Fremdes dein Konto nutzt. Oder wenn viele Konten vom selben Gerät kommen.": "Your IP address, an ID for your device and a few details about your device and browser. It's stored encrypted, and not even the operator can see it. That way Aquaticy notices when a stranger uses your account. Or when many accounts come from the same device.",
 "Name, E-Mail, Einstellungen und Chats gehören nur zu deinem Konto. Andere sehen sie nicht.": "Name, email, settings and chats belong only to your account. Nobody else sees them.",
 "Keine Werbung. Kein Tracking.": "No ads. No tracking.",
-"Ohne diese Angaben geht Aquaticy hier leider nicht. Alles Weitere steht im Datenschutz.": "Sorry, Aquaticy can't work here without this. You'll find everything else in the privacy policy.",
+"Ohne diese Angaben geht Aquaticy hier leider nicht.": "Sorry, Aquaticy can't work here without this.",
 "Nein, danke": "No, thanks",
 "Einverstanden, weiter": "Agreed, let's go",
 "Dateien und Änderungen": "Files and changes",
@@ -5274,10 +5257,6 @@ const EN = {
 "Ändern": "Change",
 "Zum Chat springen": "Skip to chat",
 "Bevor es losgeht": "Before we start",
-"Rechtliche Informationen": "Legal information",
-"Datenschutz": "Privacy",
-"Nutzungsbedingungen": "Terms of use",
-"Barrierefreiheit": "Accessibility",
 "Ablehnen": "Decline",
 "Willkommen bei Aquaticy": "Welcome to Aquaticy",
 "Erstelle dein Konto. Das erste Konto hier bekommt Ultra, jedes weitere Pro. Einen Code brauchst du nicht.": "Create your account. The first account here gets Ultra, every other one gets Pro. You need no code.",
@@ -5289,8 +5268,7 @@ const EN = {
 "Passwort": "Password",
 "mindestens 12 Zeichen": "at least 12 characters",
 "Pro-Code": "Pro code",
-"Ich stimme der": "I agree to the",
-"Datenschutzerklärung": "privacy policy",
+"Ich bin damit einverstanden, dass Aquaticy meine Angaben speichert.": "I agree that Aquaticy stores my details.",
 "und den": "and the",
 "zu.": ".",
 "Konto erstellen": "Create account",
@@ -5334,8 +5312,6 @@ const EN = {
 "Suche beenden": "End search",
 
 "Einstellungen": "Settings",
-"Rechtliches": "Legal",
-"Bedingungen": "Terms",
 "Seitenleiste": "Sidebar",
 "Seitenleiste ein- oder ausblenden": "Show or hide the sidebar",
 "Modell wechseln": "Change model",
@@ -5515,7 +5491,7 @@ const EN = {
 "Gleichzeitig": "At the same time",
 "ausgeführt werden.": ".",
 "Speichern": "Save",
-"Ai-guard liest mit, um Missbrauch zu verhindern. Die Daten dienen nur dazu. Mehr in den": "Ai-guard reads along to prevent misuse. The data is used only for that. More in the",
+"Ai-guard liest mit, um Missbrauch zu verhindern. Die Daten dienen nur dazu.": "Ai-guard reads along to prevent misuse. The data is used only for that.",
 "Frag etwas Größeres …": "Ask something bigger …",
 "Was soll ich bauen?": "What should I build?",
 "Schlicht": "Plain",
@@ -8595,6 +8571,14 @@ async function newsOeffnen(m){
                `Summarize this news story briefly and name the source: "${m.titel}" `
                + `(${m.quelle_name}, ${m.link})`));
 }
+
+// 1.2.2: News of the Week -- ein Knopf, der die Nachrichten der Woche zusammenfasst.
+async function newsWoche(){
+  if (busy) return;
+  if (!document.body.classList.contains("start")) await neuerChat({ leiste: false });
+  await ask(sp("Nachrichten der Woche", "News of the Week"));
+}
+$("#news-week")?.addEventListener("click", newsWoche);
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && angemeldet) newsLaden();
