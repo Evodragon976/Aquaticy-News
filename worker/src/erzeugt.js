@@ -1065,8 +1065,8 @@ export const DATEN = {
    "UNKLAR": "nothing solid found"
   }
  },
- "version": "1.2.0",
- "version_label": "1.2.0",
+ "version": "1.2.1",
+ "version_label": "1.2.1",
  "wetterlage": {
   "0": "klar",
   "1": "überwiegend klar",

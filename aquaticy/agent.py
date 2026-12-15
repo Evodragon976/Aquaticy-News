@@ -497,7 +497,8 @@ def smalltalk_fuer(agent: Any, question: str) -> str:
     """
     if agent._plugin_turn or agent.secure_pro:
         return ""
-    from aquaticy import smalltalk
+    from aquaticy import selbst, smalltalk
+    from aquaticy.standard import falten as standard_falten
 
     frage = getattr(agent, "_last_reply_asks", None)
     art = smalltalk.art_von(question, frage_offen=bool(frage()) if callable(frage) else False)
@@ -510,6 +511,16 @@ def smalltalk_fuer(agent: Any, question: str) -> str:
         # 16.4.2: In einer anderen Sprache antwortet Aquaticy Standard selbst -- in dieser.
         if sprache not in ("", "de"):
             return ""
+        if art.name in selbst.SMALLTALK_ARTEN:
+            # 1.2.1: Die Smalltalk-Antwort nennt sich "KI". Standard und Max sagen ehrlich,
+            # dass sie kein Sprachmodell sind -- fehlt dafuer ein Text, bleibt die alte.
+            from aquaticy.config import MAX_MODEL_ID
+
+            name = "Max" if str(getattr(agent.settings, "model", "") or "").strip() == \
+                MAX_MODEL_ID else "Standard"
+            eigene = selbst.antwort(question, standard_falten(question), False, name)
+            if eigene:
+                return eigene
     elif sprache == "en":
         # 17.1.1: Mit einem Sprachmodell bekam "Thanks" vorher "Keine Ursache!".
         return SMALLTALK_EN.get(art.name, "")

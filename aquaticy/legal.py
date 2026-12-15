@@ -71,7 +71,7 @@ den Server selbst kontrolliert, könnte sie mit dem Schlüssel öffnen.</p>
 gewählte Suchsystem gehen; Ortsanfragen nutzen OpenStreetMap-Dienste. Gmail und Google
 Kalender laufen nur, wenn der Nutzer sie einschaltet und verbindet.
 Aquaticy Standard (ohne Sprachmodell) fragt nur feste öffentliche Dienste: Open-Meteo (Ort für
-Wetter und Uhrzeit), Frankfurter (Währungen), Tagesschau und Wikipedia (Suchbegriff).
+Wetter, Uhrzeit und Entfernungen), Frankfurter (Währungen), Tagesschau und Wikipedia (Suchbegriff).
 Installierte Add-ons ohne Anmeldung (Wetter, Tagesschau, Wikipedia, Währungsrechner, Feiertage)
 schicken nur das Nötige an den jeweiligen Dienst: den Ort, den Suchbegriff, die Währung oder
 Land und Jahr.
@@ -92,7 +92,9 @@ Suchbegriff an eine Suchmaschine, und der Server lädt bis zu drei Seiten aus de
 Weiß Wikipedia auf eine Frage nichts, sucht Max auch ohne „Recherchiere“: Dann geht nur deine
 Frage hinaus – nie eine bloße Aussage über dich und nie E-Mail-Adressen, Telefon- oder
 Kontonummern oder Passwörter. Max liest nur öffentliche https-Adressen, nie Adressen in deinem
-Heimnetz. Eingefügte Texte verlassen den Server nicht.</p>
+Heimnetz. Fragst du „Stimmt das?“ nach einem Wikipedia-Artikel, sucht Max eine zweite Quelle:
+Dann gehen nur der Artikeltitel und Wörter aus dem Wikipedia-Text hinaus, nie dein Text.
+Eingefügte Texte verlassen den Server nicht.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren
 Hersteller (Chrome: Google, Edge: Microsoft, Safari: Apple); kann der Browser es auf dem

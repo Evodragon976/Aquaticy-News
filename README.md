@@ -1,4 +1,4 @@
-# Aquaticy News 1.2.0
+# Aquaticy News 1.2.1
 
 **Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
@@ -134,7 +134,7 @@ Aquaticy News hat ein eigenes Repo:
 ```bash
 # 1. Installieren (nach ~/Aquaticy-News)
 curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
-aquaticy --version            # 1.2.0
+aquaticy --version            # 1.2.1
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup
@@ -309,7 +309,12 @@ Schlüssel, rechnet, nennt Wetter, Datum und Wikipedia und schreibt dir die Nach
 Beide merken sich den ganzen Chat („Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“,
 „mal 3“, „Mehr zu Nummer 2“ bei den Nachrichten) und antworten auf Fragen wie „Wie weit ist der
 Mond entfernt?“ mit dem passenden Satz aus Wikipedia, samt Quelle (seit 1.2.0). Sie haben
-außerdem einen Ratgeber mit festen Tipps, Checklisten, Rezepten und Vokabeln.
+außerdem einen Ratgeber mit festen Tipps, Checklisten, Rezepten und Vokabeln. Seit 1.2.1
+sagen beide ehrlich, was sie sind („Bist du ein Sprachmodell?“ – Nein, ich wähle nur Sätze aus),
+und beantworten kurze Rückfragen zur letzten Antwort („Stimmt das?“, „Warum?“, „Wie meinst du
+das?“). Dazu kommen feste Antworten zu Ländern, Kalorien, römischen Zahlen, Kreis, Kugel und Co.,
+Entfernungen (Luftlinie) und kurzen Anleitungen. Max prüft „Stimmt das?“ nach einem
+Wikipedia-Artikel mit einer zweiten Quelle im Netz und vergleicht die Zahlen.
 **Aquaticy Max** (seit 1.1.0) kann mehr, ebenfalls ohne Sprachmodell und ohne Schlüssel: Es
 fasst eingefügten Text oder eine Webseite zusammen, recherchiert im Netz (bis zu drei Seiten,
 mit Quellen), füllt Vorlagen für Briefe und E-Mails und vergleicht zwei Begriffe. Es wählt Sätze

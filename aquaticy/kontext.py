@@ -275,7 +275,15 @@ _NEBENBEI = re.compile(
     r"That's all the news|That's all I have on this topic|Das stammt aus dem Wikipedia-Artikel|"
     r"That comes from the Wikipedia article|Mehr steht dazu nicht im Artikel|"
     r"That's all the article says|Weitere Quellen dazu habe ich gerade nicht|"
-    r"I have no further sources)")
+    r"I have no further sources|"
+    # 1.2.1: Antworten auf "Stimmt das?", "Warum?" und Fragen an Aquaticy selbst (selbst.py)
+    r"Das steht im Wikipedia-Artikel|That's from the Wikipedia article|Das stammt von |"
+    r"That's from |Jede Meldung nennt ihre Quelle|Each report names its source|"
+    r"Die Links unter „Das sagen|The links under “What the sources|Die Zahl \(\*\*|"
+    r"The number \(\*\*|Gründe kann ich nicht selbst|I can't work out reasons|"
+    r"Umformulieren kann ich nicht|I can't rephrase|Ich antworte aus festen Regeln und offenen|"
+    r"I answer from fixed rules and open|Ich bin \*\*Aquaticy (?:Standard|Max)\*\* und "
+    r"\*\*kein Sprachmodell|I'm \*\*Aquaticy (?:Standard|Max)\*\* and \*\*not a language)")
 
 
 def _letzte_inhalt(verlauf: list[dict[str, Any]] | None) -> str:
@@ -389,8 +397,7 @@ _RE_MEHR = re.compile(
     r"zusammen|more|tell|explain|elaborate|expand|summari[sz]e|read|about)\b")
 _RE_PASSIERT = re.compile(r"\b(?:was\s+ist\s+(?:\w+\s+){0,4}passiert|worum\s+geht\s+es|"
                           r"was\s+steckt\s+dahinter|was\s+genau|what\s+happened|"
-                          r"what'?s\s+it\s+about|"
-                          r"stimmt\s+das)\b")
+                          r"what'?s\s+it\s+about)\b")
 _RE_BEZUG = re.compile(
     r"\b(?:dazu|darueber|davon|dieser?\s+(?:meldung|nachricht)|der\s+(?:meldung|nachricht)|"
     r"die\s+(?:meldung|nachricht)|nummer\s*\d|nr\.?\s*\d|punkt\s*\d|number\s*\d|"

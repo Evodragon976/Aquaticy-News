@@ -3,6 +3,35 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.2.1:** Standard und Max sagen ehrlich, was sie sind, und antworten auf kurze
+Rückfragen. Max prüft eine Antwort jetzt gegen eine zweite Quelle im Netz.
+
+- **Ehrlich über sich selbst** (`selbst.py`): „Bist du ein Sprachmodell?“, „Bist du ChatGPT?“,
+  „Wer bist du?“, „Wie funktionierst du?“, „Was ist der Unterschied zwischen Standard und Max?“,
+  „Kannst du lernen?“, „Hast du Internet?“, „Kannst du programmieren?“ bekommen feste, geprüfte
+  Antworten, deutsch und englisch. Vorher antwortete die Smalltalk-Regel „Ich bin eine KI“.
+  Standard verweist auf Max, Max sagt, was er zusätzlich kann.
+- **Rückfragen zur letzten Antwort:** „Stimmt das?“, „Bist du sicher?“, „Wirklich?“, „Woher weißt
+  du das?“ zeigen die Quelle (Wikipedia-Link, Meldung, Rechnung) und sagen, dass Aquaticy nichts
+  selbst geprüft hat. „Warum?“ und „Wie meinst du das?“ verweisen auf „Mehr dazu“ oder die
+  Kernsätze des Artikels. Der Faden reißt dabei nicht ab: „Mehr zu Nummer 3“ klappt danach noch.
+  „Stimmt das?“ nach einer Meldung zeigte vorher den ganzen Artikel.
+- **Max prüft gegen eine zweite Quelle:** „Stimmt das?“ nach einem Wikipedia-Artikel sucht im
+  Netz (hinter der Schranke der Werkzeuge, mit Wörtern aus Wikipedia, nie mit Text des Nutzers)
+  und vergleicht die Zahlen. Er sagt, ob eine Zahl auch dort steht – ob die Aussage im Ganzen
+  stimmt, urteilt er nicht.
+- **Fester Wissensbestand** (`faktenbank.py`): Hauptstadt, Währung, Sprache und Kontinent von
+  rund 50 Ländern, Kalorien häufiger Lebensmittel, römische Zahlen in beide Richtungen,
+  Primzahlen, Fibonacci, Umfang, Fläche und Volumen von Kreis, Rechteck, Quadrat, Dreieck, Würfel
+  und Kugel, Luftlinie zwischen zwei Orten (Ortssuche wie beim Wetter, nie für „mir“, „Hause“ oder
+  „mein Haus“) und kurze Anleitungen (Reis, Eier, Schluckauf, Phishing, Browser-Cache,
+  Falschmeldungen).
+- **Ehrliche Absagen:** „Setz einen Timer“, „Mach das Licht an“, „Spiel Musik“, „Bestell eine
+  Pizza“ und „Wie ist der Bitcoin-Kurs?“ sagen, was Aquaticy nicht tut – statt „Dafür bräuchte
+  ich ein Sprachmodell“.
+- **Fehler behoben:** Ein Suchtext, der schon mit Punkt endet, bekam einen zweiten Punkt.
+  „Was ist Max Planck?“ galt nicht als Frage nach dem Modell Max.
+
 **Neu in 1.2.0:** Aquaticy Standard und Max antworten wie ein Assistent, ohne ein Sprachmodell zu
 sein: Sie merken sich den ganzen Chat, beantworten Fragen mit den passenden Sätzen aus Wikipedia
 (Max auch aus dem Netz) und fragen bei Nachrichten nach. Max bleibt klar stärker als Standard.

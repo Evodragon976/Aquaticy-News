@@ -25,7 +25,7 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
-from aquaticy import kontext, ratgeber, schreiber, standard, texttools, wissensantwort
+from aquaticy import kontext, ratgeber, schreiber, selbst, standard, texttools, wissensantwort
 
 MODEL_ID = "aquaticy/max"
 LABEL = "Aquaticy Max"
@@ -414,14 +414,16 @@ def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | N
 
 
 def _web_antwort(frage: str, englisch: bool, suche: Suche | None, seite: Seite | None,
-                 erlaubt: Erlaubt | None, anzahl_seiten: int = 3) -> str:
+                 erlaubt: Erlaubt | None, anzahl_seiten: int = 3, oeffentlich: bool = False) -> str:
     """Eine offene Frage aus dem Netz beantworten: suchen, lesen, die besten Saetze waehlen.
 
     Der beste Satz steht oben ("Kurz gesagt"), darunter die Saetze der anderen Quellen mit
     Link. Nichts wird umgeschrieben; ohne passenden Satz kommt "" (Max sagt es dann ehrlich).
     """
     sprache = "en" if englisch else "de"
-    anfrage = " ".join(_suchfrage(frage).split())[:200]
+    # ``oeffentlich``: Der Text stammt aus Wikipedia, nicht vom Nutzer -- er braucht den Filter
+    # fuer Privates nicht (der haette die Aussage wegen "seine" verworfen).
+    anfrage = " ".join((frage if oeffentlich else _suchfrage(frage)).split())[:200]
     if not anfrage:
         return ""
     frage = anfrage
@@ -441,7 +443,8 @@ def _web_antwort(frage: str, englisch: bool, suche: Suche | None, seite: Seite |
         quellen = [text] if text else []
         # Faellt eine Seite weg, hilft der Suchtext -- er ist ebenfalls ein echter Satz.
         if not text and _feld(t, "snippet"):
-            quellen = [_feld(t, "snippet") + "."]
+            quellen = [_feld(t, "snippet").rstrip() + ("" if re.search(
+                r"[.!?]$", _feld(t, "snippet").rstrip()) else ".")]
         for stueck in quellen:
             for punkte, satz in schreiber.antwortsaetze_bewertet(
                     stueck, frage, anzahl=1, min_treffer=min_t, titel=name):
@@ -462,6 +465,59 @@ def _web_antwort(frage: str, englisch: bool, suche: Suche | None, seite: Seite |
                                   "ausgewählt. Prüf wichtige Angaben in den Quellen.*"))
     teile.append(wissensantwort._angebot(englisch))
     return "\n\n".join(teile)
+
+
+# -- Gegenpruefung ---------------------------------------------------------------------
+
+_ZAHL_TOKEN = re.compile(r"\d+(?:[.,\s]\d{3})*(?:,\d+)?")
+
+
+def _zahlen(text: str) -> set[str]:
+    """Die Zahlen eines Textes, nur Ziffern ("384.400" und "384 400" sind dieselbe Zahl)."""
+    gefunden = {re.sub(r"\D", "", t) for t in _ZAHL_TOKEN.findall(text)}
+    return {z for z in gefunden if len(z) >= 3}
+
+
+def _gegenpruefung(kern: str, verlauf: list[dict[str, Any]] | None, englisch: bool,
+                   suche: Suche | None, seite: Seite | None, erlaubt: Erlaubt | None) -> str:
+    """"Stimmt das?" nach einem Wikipedia-Artikel: Max sucht eine zweite Quelle im Netz (1.2.1).
+
+    Max vergleicht die Zahlen der Antwort mit denen der gefundenen Saetze -- sonst nichts. Er
+    sagt, ob eine Zahl auch dort steht; ob die Aussage im Ganzen stimmt, urteilt er nicht.
+    """
+    if not selbst.ist_pruefung(kern):
+        return ""
+    art, daten = kontext.letzte_art(verlauf)
+    if art != "wissen":
+        return ""
+    absatz = str(daten.get("text", "")).strip().split("\n\n")[0]
+    behauptung = re.sub(r"\*\*[^*]+:\*\*\s*", "", absatz).strip()[:240]
+    titel = str(daten.get("titel", ""))
+    if not behauptung or not titel:
+        return ""
+    woerter = schreiber.schluesselwoerter(behauptung, 6)
+    netz = _web_antwort(" ".join([titel, *woerter]), englisch, suche, seite, erlaubt,
+                        oeffentlich=True)
+    zeilen = [z for z in netz.splitlines() if z.startswith("- ")]
+    if not zeilen:
+        return ""
+    fremd = " ".join(zeilen)
+    original = {re.sub(r"\D", "", t): t.strip() for t in _ZAHL_TOKEN.findall(behauptung)}
+    mit = [original.get(z, z) for z in sorted(_zahlen(behauptung) & _zahlen(fremd))]
+    ohne = bool(_zahlen(behauptung)) and not mit
+    if englisch:
+        kopf = "I looked for a second source on the web:"
+        urteil = (f"The number {', '.join(mit)} also appears there." if mit else
+                  "None of these sentences contains the same number – check it more closely."
+                  if ohne else "I only compare numbers; whether the statement is right as a whole "
+                  "is for you to judge.")
+    else:
+        kopf = "Ich habe im Netz eine zweite Quelle gesucht:"
+        urteil = (f"Die Zahl {', '.join(mit)} steht auch dort." if mit else
+                  "Keiner dieser Sätze nennt dieselbe Zahl – prüfe es genauer." if ohne else
+                  "Ich vergleiche nur Zahlen; ob die Aussage im Ganzen stimmt, musst du "
+                  "selbst beurteilen.")
+    return f"{kopf}\n\n" + "\n".join(zeilen) + f"\n\n**{urteil}**"
 
 
 # -- Vergleich -----------------------------------------------------------------------
@@ -863,6 +919,9 @@ def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
     englisch = _englisch(frage)
     if _KANN.search(kern):
         return faehigkeiten(englisch)
+    text = selbst.antwort(frage, kern, englisch, "Max")
+    if text:
+        return text
     text = texttools.bearbeiten(frage, kern, englisch)
     if text:
         return text
@@ -876,6 +935,9 @@ def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
     if text:
         return text
     text = _recherche_weiter(kern, verlauf, englisch, suche, seite, erlaubt)
+    if text:
+        return text
+    text = _gegenpruefung(kern, verlauf, englisch, suche, seite, erlaubt)
     if text:
         return text
     thema = _recherche_thema(frage)

@@ -4482,6 +4482,23 @@ def _antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure:
     hilfe_sprache = welt_krise(frage)
     if hilfe_sprache:
         return hilfe_sprache
+    # 1.2.1: Fragen an Aquaticy selbst ("Bist du ein Sprachmodell?") und kurze Rueckfragen
+    # ("Warum?", "Stimmt das?") -- ehrlich und mit Bezug auf die letzte Antwort.
+    from aquaticy import selbst
+
+    ueber_mich = selbst.antwort(frage, kern, en_frage)
+    if ueber_mich:
+        return ueber_mich
+    from aquaticy import faktenbank
+
+    fakt = faktenbank.antwort(frage, kern, en_frage, holen)
+    if fakt:
+        return fakt
+    art_k, daten_k = kontext.letzte_art(verlauf)
+    rueck = selbst.rueckbezug(frage, kern, art_k, daten_k, verlauf, en_frage,
+                              holen)
+    if rueck:
+        return rueck
     sprache = welt_sprache(frage, verlauf)
     if sprache == "de" and re.fullmatch(r"(?:hi|hey|hello)\s+there[\s!.?]*", frage.lower()):
         sprache = ""  # 17.1.1: "Hi there" galt als deutsch und bekam die deutsche Absage.
