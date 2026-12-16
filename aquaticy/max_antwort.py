@@ -21,6 +21,7 @@ import contextlib
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import ContextVar
 from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -40,6 +41,10 @@ MODEL_ID = "aquaticy/max"
 LABEL = "Aquaticy Max"
 
 MAX_SEITEN = 3
+#: Wer antwortet, und wie viel er liest (1.3.2): Standard und Max koennen dasselbe; Max liest mehr.
+#: (Seiten je Recherche, Artikel in der Wochenuebersicht)
+GRENZEN = {"Max": (3, 3), "Standard": (2, 2)}
+_PROFIL: ContextVar[tuple[str, int, int]] = ContextVar("aquaticy_profil", default=("Max", 3, 3))
 ZEIT_RECHERCHE = 18.0
 MIN_TEXT = 150
 
@@ -57,6 +62,18 @@ def _hinweise() -> tuple[str, str]:
 
 
 HINWEIS, HINWEIS_EN = _hinweise()
+
+
+def _name() -> str:
+    return _PROFIL.get()[0]
+
+
+def _seiten() -> int:
+    return _PROFIL.get()[1]
+
+
+def _artikel() -> int:
+    return _PROFIL.get()[2]
 WEB_MARKE = "Aus dem Netz zusammengestellt"
 WEB_MARKE_EN = "Compiled from the web"
 
@@ -165,6 +182,8 @@ def _fuss(englisch: bool) -> str:
 
 def hinweis_tauschen(text: str) -> str:
     """Standard haengt seinen Schluessel-Hinweis an: Bei Max steht stattdessen Max' Hinweis."""
+    if _name() != "Max":
+        return text  # Standard behaelt seinen eigenen Hinweis
     if text.endswith(standard.KEY_HINT):
         return text[:-len(standard.KEY_HINT)] + HINWEIS
     if text.endswith(standard.KEY_HINT_EN):
@@ -378,7 +397,7 @@ def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | N
     if erlaubt is not None and not erlaubt("web_search", {"query": thema}):
         return _gesperrt(englisch)
     treffer = (suche or _suche_standard(sprache))(thema)
-    wahl = _eindeutig(treffer, MAX_SEITEN, ueberspringen or set())
+    wahl = _eindeutig(treffer, _seiten(), ueberspringen or set())
     if not wahl:
         if weiter:
             return ("I have no further sources for this right now." if englisch
@@ -423,7 +442,7 @@ def _recherche(thema: str, englisch: bool, suche: Suche | None, seite: Seite | N
 
 
 def _web_antwort(frage: str, englisch: bool, suche: Suche | None, seite: Seite | None,
-                 erlaubt: Erlaubt | None, anzahl_seiten: int = 3, oeffentlich: bool = False) -> str:
+                 erlaubt: Erlaubt | None, anzahl_seiten: int = 0, oeffentlich: bool = False) -> str:
     """Eine offene Frage aus dem Netz beantworten: suchen, lesen, die besten Saetze waehlen.
 
     Der beste Satz steht oben ("Kurz gesagt"), darunter die Saetze der anderen Quellen mit
@@ -439,6 +458,7 @@ def _web_antwort(frage: str, englisch: bool, suche: Suche | None, seite: Seite |
     if erlaubt is not None and not erlaubt("web_search", {"query": anfrage}):
         return _gesperrt(englisch)
     treffer = (suche or _suche_standard(sprache))(anfrage)
+    anzahl_seiten = anzahl_seiten or _seiten()
     wahl = _eindeutig(treffer, anzahl_seiten + 1, set())[:anzahl_seiten + 1]
     if not wahl:
         return ""
@@ -865,13 +885,14 @@ def _pro_contra(kern: str, englisch: bool, suche: Suche | None, seite: Seite | N
 # -- Was Max kann --------------------------------------------------------------------
 
 def faehigkeiten(englisch: bool) -> str:
+    name = _name()
     if englisch:
-        return ("**What Aquaticy Max can do** (without a language model):\n\n"
+        text = ("**What Aquaticy Max can do** (without a language model):\n\n"
                 "- **Answer questions:** from Wikipedia, and – if that isn't enough – from the "
                 "web: I search, read several pages and show the sentences that answer your "
                 "question, with sources.\n"
                 "- **Remember the chat:** “More on this”, “What did I ask 10 messages ago?”, "
-                "“times 3”, “More on number 2” after the news.\n"
+                "“times 3”, “More on number 2” after the news, “Is that true?”, “Why?”.\n"
                 "- **Edit text:** summarise, shorten, bullet points, keywords – and count, sort, "
                 "remove duplicates, change case, replace, find numbers or links.\n"
                 "- **Read a page:** “Summarize https://…” works for any public page.\n"
@@ -882,30 +903,36 @@ def faehigkeiten(englisch: bool) -> str:
                 "- **Tips, checklists, recipes, phrases:** sleep, studying, moving, pancakes, "
                 "“How do you say thank you in Spanish?”\n"
                 "- **Compare:** “Compare Python and Rust”.\n"
-                "- **Everything Standard does:** maths, weather, news, dates, currencies.\n\n"
+                "- **News of the Week:** the main topics of the last seven days.\n"
+                "- **Also:** maths, weather, news, dates, currencies, countries, calories.\n\n"
                 "**What I can't do:** write freely, translate freely, code or make things up. I "
                 "pick sentences, I don't think. For that you need a real language model.")
-    return ("**Das kann Aquaticy Max** (ohne Sprachmodell):\n\n"
-            "- **Fragen beantworten:** aus Wikipedia und – wenn das nicht reicht – aus dem Netz: "
-            "Ich suche, lese mehrere Seiten und zeige die Sätze, die deine Frage beantworten, "
-            "mit Quellen.\n"
-            "- **Den Chat merken:** „Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“, "
-            "„mal 3“, „Mehr zu Nummer 2“ nach den Nachrichten.\n"
-            "- **Text bearbeiten:** zusammenfassen, kürzen, Stichpunkte, Schlüsselwörter – und "
-            "zählen, sortieren, Duplikate entfernen, Groß- und Kleinschreibung, ersetzen, Zahlen "
-            "oder Links finden.\n"
-            "- **Seite lesen:** „Fasse https://… zusammen“ klappt mit jeder öffentlichen Seite.\n"
-            "- **Recherchieren:** „Recherchiere Solarstrom“, danach „Mehr dazu“ für weitere "
-            "Quellen; „Pro und Contra von Homeoffice“.\n"
-            "- **Vorlagen:** Bewerbung, Kündigung, Beschwerde, Urlaubsantrag, Protokoll, "
-            "Wochenplan und mehr.\n"
-            "- **Tipps, Checklisten, Rezepte, Vokabeln:** Schlafen, Lernen, Umzug, Pfannkuchen, "
-            "„Was heißt Danke auf Spanisch?“\n"
-            "- **Vergleichen:** „Vergleiche Python und Rust“.\n"
-            "- **Alles, was Standard kann:** Rechnen, Wetter, Nachrichten, Datum, Währungen.\n\n"
-            "**Das kann ich nicht:** frei schreiben, frei übersetzen, programmieren oder etwas "
-            "erfinden. Ich wähle Sätze aus, ich denke nicht nach. Dafür brauchst du ein "
-            "richtiges Sprachmodell.")
+    else:
+        text = ("**Das kann Aquaticy Max** (ohne Sprachmodell):\n\n"
+                "- **Fragen beantworten:** aus Wikipedia und – wenn das nicht reicht – aus dem "
+                "Netz: Ich suche, lese mehrere Seiten und zeige die Sätze, die deine Frage "
+                "beantworten, mit Quellen.\n"
+                "- **Den Chat merken:** „Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“, "
+                "„mal 3“, „Mehr zu Nummer 2“ nach den Nachrichten, „Stimmt das?“, „Warum?“.\n"
+                "- **Text bearbeiten:** zusammenfassen, kürzen, Stichpunkte, Schlüsselwörter – "
+                "und zählen, sortieren, Duplikate entfernen, Groß- und Kleinschreibung, "
+                "ersetzen, Zahlen oder Links finden.\n"
+                "- **Seite lesen:** „Fasse https://… zusammen“ klappt mit jeder öffentlichen "
+                "Seite.\n"
+                "- **Recherchieren:** „Recherchiere Solarstrom“, danach „Mehr dazu“ für weitere "
+                "Quellen; „Pro und Contra von Homeoffice“.\n"
+                "- **Vorlagen:** Bewerbung, Kündigung, Beschwerde, Urlaubsantrag, Protokoll, "
+                "Wochenplan und mehr.\n"
+                "- **Tipps, Checklisten, Rezepte, Vokabeln:** Schlafen, Lernen, Umzug, "
+                "Pfannkuchen, „Was heißt Danke auf Spanisch?“\n"
+                "- **Vergleichen:** „Vergleiche Python und Rust“.\n"
+                "- **News of the Week:** die wichtigsten Themen der letzten sieben Tage.\n"
+                "- **Außerdem:** Rechnen, Wetter, Nachrichten, Datum, Währungen, Länder, "
+                "Kalorien.\n\n"
+                "**Das kann ich nicht:** frei schreiben, frei übersetzen, programmieren oder "
+                "etwas erfinden. Ich wähle Sätze aus, ich denke nicht nach. Dafür brauchst du "
+                "ein richtiges Sprachmodell.")
+    return text.replace("Aquaticy Max", f"Aquaticy {name}")
 
 
 def _nichts_gefunden(englisch: bool) -> str:
@@ -928,7 +955,7 @@ def _max(frage: str, *, holen: Any, jetzt: datetime | None, suche: Suche | None,
     englisch = _englisch(frage)
     if _KANN.search(kern):
         return faehigkeiten(englisch)
-    text = selbst.antwort(frage, kern, englisch, "Max")
+    text = selbst.antwort(frage, kern, englisch, _name())
     if text:
         return text
     text = texttools.bearbeiten(frage, kern, englisch)
@@ -997,7 +1024,7 @@ def _anreichern(frage: str, text: str, englisch: bool, suche: Suche | None,
     return "\n\n".join(teile)
 
 
-def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: bool = False,
+def _antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: bool = False,
             holen: standard.Holen | None = None, jetzt: datetime | None = None,
             wuerfel: Any = None, wohnort: str = "", gemerkt: list[str] | None = None,
             meldungen: Callable[[str], dict[str, Any]] | None = None,
@@ -1017,7 +1044,7 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
             eigene = _max(frage, holen=holen, jetzt=jetzt, suche=suche, seite=seite,
                           erlaubt=erlaubt, verlauf=verlauf)
         except Exception as fehler:
-            print(f"  [Aquaticy Max] {type(fehler).__name__} bei einer Antwort", flush=True)
+            print(f"  [Aquaticy {_name()}] {type(fehler).__name__} bei einer Antwort", flush=True)
             eigene = ""
         if eigene:
             return eigene
@@ -1039,10 +1066,13 @@ def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure: 
     try:
         netz = _web_antwort(frage, englisch, suche, seite, erlaubt)
     except Exception as fehler:
-        print(f"  [Aquaticy Max] {type(fehler).__name__} bei der Netzsuche", flush=True)
+        print(f"  [Aquaticy {_name()}] {type(fehler).__name__} bei der Netzsuche", flush=True)
         netz = ""
     if netz:
         return netz
+    if _name() != "Max":
+        return _nichts_gefunden(englisch) + (standard.KEY_HINT_EN if englisch
+                                              else standard.KEY_HINT)
     return _nichts_gefunden(englisch) + HINWEIS if not englisch else (
         _nichts_gefunden(englisch) + HINWEIS_EN)
 
@@ -1082,11 +1112,26 @@ def _woche_vertiefen(text: str, englisch: bool, meldungen: Callable[[str], dict[
 
         liefern = nachrichten.neueste
     return woche.vertiefen(text, liefern("en" if englisch else "de"), jetzt, englisch, seite,
-                           erlaubt)
+                           erlaubt, anzahl=_artikel())
+
+
+def antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, name: str = "Max",
+            **optionen: Any) -> str:
+    """Die Antwort von Aquaticy Max -- oder von Aquaticy Standard (``name="Standard"``, 1.3.2).
+
+    Beide koennen dasselbe; Max liest mehr (``GRENZEN``). Der Name steuert die Texte
+    ("Das kann Aquaticy Standard"), den Hinweis am Ende und die Grenzen.
+    """
+    wahl = name if name in GRENZEN else "Max"
+    token = _PROFIL.set((wahl, *GRENZEN[wahl]))
+    try:
+        return _antwort(frage, verlauf, **optionen)
+    finally:
+        _PROFIL.reset(token)
 
 
 def ist_max(model: str) -> bool:
     return str(model or "").strip() == MODEL_ID
 
 
-__all__ = ["LABEL", "MODEL_ID", "antwort", "ist_max"]
+__all__ = ["GRENZEN", "LABEL", "MODEL_ID", "antwort", "ist_max"]

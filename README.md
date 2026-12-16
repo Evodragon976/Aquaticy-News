@@ -1,4 +1,4 @@
-# Aquaticy News 1.2.2
+# Aquaticy News 1.3.2
 
 **Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
@@ -134,7 +134,7 @@ Aquaticy News hat ein eigenes Repo:
 ```bash
 # 1. Installieren (nach ~/Aquaticy-News)
 curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
-aquaticy --version            # 1.2.2
+aquaticy --version            # 1.3.2
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup
@@ -304,30 +304,31 @@ Konten sehen und nutzen ihn nicht. Schlüssel, die bei Vercel stehen, nimmt Aqua
 heraus. Solange der Vercel-Login als Schutz an ist (*Settings → Deployment Protection*), kommen
 nur Mitglieder deines Vercel-Teams auf die Seite.
 
-**Modelle.** Voreingestellt ist **Aquaticy Standard**: Es antwortet ohne Sprachmodell und ohne
-Schlüssel, rechnet, nennt Wetter, Datum und Wikipedia und schreibt dir die Nachrichten.
-Beide merken sich den ganzen Chat („Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“,
-„mal 3“, „Mehr zu Nummer 2“ bei den Nachrichten) und antworten auf Fragen wie „Wie weit ist der
-Mond entfernt?“ mit dem passenden Satz aus Wikipedia, samt Quelle (seit 1.2.0). Sie haben
-außerdem einen Ratgeber mit festen Tipps, Checklisten, Rezepten und Vokabeln. Seit 1.2.1
-sagen beide ehrlich, was sie sind („Bist du ein Sprachmodell?“ – Nein, ich wähle nur Sätze aus),
-und beantworten kurze Rückfragen zur letzten Antwort („Stimmt das?“, „Warum?“, „Wie meinst du
-das?“). Dazu kommen feste Antworten zu Ländern, Kalorien, römischen Zahlen, Kreis, Kugel und Co.,
-Entfernungen (Luftlinie) und kurzen Anleitungen. Max prüft „Stimmt das?“ nach einem
-Wikipedia-Artikel mit einer zweiten Quelle im Netz und vergleicht die Zahlen.
-Seit 1.2.2 gibt es auf der Startseite den Knopf **News of the Week**: Aquaticy fasst die
-wichtigsten Themen der Woche zusammen (auch per Frage: „Nachrichten der Woche“). Max liest dazu
-die Artikel der drei wichtigsten Themen. Zu einem Artikel gehen Folgefragen wie „Wann ist das
-passiert?“ und „Was sagen andere Quellen dazu?“.
-**Aquaticy Max** (seit 1.1.0) kann mehr, ebenfalls ohne Sprachmodell und ohne Schlüssel: Es
-fasst eingefügten Text oder eine Webseite zusammen, recherchiert im Netz (bis zu drei Seiten,
-mit Quellen), füllt Vorlagen für Briefe und E-Mails und vergleicht zwei Begriffe. Es wählt Sätze
-aus und füllt Vorlagen, es schreibt nicht frei und erfindet nichts. Seit 1.2.0 beantwortet Max
-auch offene Fragen aus dem Netz (bis zu drei Seiten, mit Quellen), vertieft Recherchen mit „Mehr
-dazu“, arbeitet mit der letzten Antwort („Kürzer“, „Stichpunkte dazu“) und hat exakte
-Textwerkzeuge (zählen, sortieren, Duplikate entfernen, ersetzen). Deine Frage geht dabei an
-eine Suchmaschine; Privates (E-Mail, Telefon- und Kontonummern, Passwörter) und bloße
-Aussagen über dich schickt Max nie. Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
+**Modelle.** Voreingestellt ist **Aquaticy Standard**. Standard und **Aquaticy Max** antworten
+beide ohne Sprachmodell und ohne Schlüssel, und seit 1.3.2 können sie dasselbe. Sie wählen Sätze
+aus und füllen Vorlagen, sie schreiben nicht frei und erfinden nichts. Das können beide:
+
+- **Fragen beantworten:** aus Wikipedia, und wenn die nichts weiß, aus dem Netz (mit Quellen). Wie
+  weit der Mond entfernt ist, antworten sie mit dem passenden Satz samt Quelle.
+- **Den ganzen Chat merken:** „Mehr dazu“, „Was habe ich vor 10 Nachrichten gefragt?“, „mal 3“,
+  „Mehr zu Nummer 2“ bei den Nachrichten, „Stimmt das?“, „Warum?“, „Wie meinst du das?“.
+- **Text bearbeiten:** zusammenfassen, kürzen, Stichpunkte, zählen, sortieren, Duplikate entfernen,
+  ersetzen; eine Webseite lesen und zusammenfassen; Vorlagen für Briefe und E-Mails; zwei Begriffe
+  vergleichen; Pro und Contra.
+- **Recherchieren** im Netz und mit „Mehr dazu“ vertiefen, **„Stimmt das?“ gegen eine zweite
+  Quelle prüfen** (die Zahlen werden verglichen) und Folgefragen nach einem Artikel („Wer ist
+  daran beteiligt?“) im Netz nachschlagen.
+- **News of the Week:** der Knopf auf der Startseite (oder „Nachrichten der Woche“) fasst die
+  wichtigsten Themen der Woche zusammen und liest dazu die Artikel der wichtigsten Themen.
+- **Festes Wissen:** Tipps, Checklisten, Rezepte, Vokabeln, Länder, Kalorien, römische Zahlen,
+  Kreis, Kugel und Co., Entfernungen (Luftlinie), Anleitungen – und ehrliche Absagen für Timer,
+  Licht oder Kurse.
+- **Ehrlich sagen, was sie sind:** „Bist du ein Sprachmodell?“ – Nein.
+
+**Max liest mehr:** bis zu 3 Seiten je Recherche (Standard 2) und 3 Artikel bei News of the Week
+(Standard 2). Deine Frage geht bei einer Netzsuche an eine Suchmaschine; Privates (E-Mail,
+Telefon- und Kontonummern, Passwörter) und bloße Aussagen über dich schicken beide nie.
+Mit eigenem Schlüssel wählst du in der Modellauswahl jedes Modell
 von Mistral oder NVIDIA NIM, zum Beispiel Gemma 4 (`nvidia_nim/google/gemma-4-31b-it`). NVIDIA
 bietet Gemma 4 mit 2 Milliarden Parametern (E2B) nicht als Online-Dienst an. Das kleinste Gemma
 dort ist `nvidia_nim/google/gemma-3n-e2b-it`.

@@ -3,6 +3,29 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.3.2:** Aquaticy Standard kann jetzt alles, was Aquaticy Max kann. Max liest mehr.
+
+- **Alle Max-Funktionen auf Standard:** Netzsuche für offene Fragen, Webseiten lesen und
+  zusammenfassen, Recherche mit „Mehr dazu“, Text bearbeiten (zählen, sortieren, Duplikate,
+  ersetzen), Vorlagen für Briefe und E-Mails, Vergleich, Pro und Contra, „Stimmt das?“ gegen eine
+  zweite Quelle prüfen, Folgefragen nach einem Artikel im Netz nachschlagen und die Vertiefung bei
+  News of the Week. Standard und Max laufen durch dieselbe Engine (`max_antwort.antwort(...,
+  name="Standard")`) mit denselben Schranken der Werkzeuge: Sperrt eine Freigabe im Messenger oder
+  eine Regel eines Coworkers das Lesen oder Suchen, tut es keiner von beiden.
+- **Max liest mehr:** Max liest bis zu 3 Seiten je Recherche und 3 Artikel bei News of the Week,
+  Standard bis zu 2 und 2 (`max_antwort.GRENZEN`). Sonst können beide dasselbe. „Was kannst du?“,
+  „Wer bist du?“ und „Was ist der Unterschied zwischen Standard und Max?“ nennen den richtigen
+  Namen und sagen das ehrlich. Standard behält seinen eigenen Hinweis am Ende der Antwort.
+- **Mehr festes Wissen** (`faktenbank.py`): die Planeten des Sonnensystems, Symbol und Ordnungszahl
+  bekannter Elemente, Lichtgeschwindigkeit, Schallgeschwindigkeit, Siede- und Gefrierpunkt von
+  Wasser, Knochen und Zähne des Menschen, Kontinente und Ozeane, Alter der Erde und des Universums,
+  Erdumfang, Abstand Erde–Sonne und die Landeshauptstädte der 16 Bundesländer. Die Muster sind
+  eng: „Wie viele Zähne hat ein Hai?“ bekommt nie die Zahl für Menschen.
+- **Datenschutz:** Weil auch Standard im Netz suchen kann, steht das jetzt im Datenschutztext. Beide
+  schicken nur deine Frage (nie Privates, nie bloße Aussagen über dich) an eine Suchmaschine.
+- **Tests:** Ein gemeinsamer Test-Baustein (`tests/conftest.py`) sperrt die Netzsuche und das Lesen
+  von Seiten für alle Tests – kein Test fragt mehr eine echte Suchmaschine.
+
 **Neu in 1.2.2:** „News of the Week“, saubere Artikeltexte, bessere Folgefragen – und die Links zu
 Datenschutz, Cookies, Bedingungen und Barrierefreiheit sind aus der Oberfläche weg.
 

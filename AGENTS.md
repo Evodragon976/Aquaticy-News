@@ -47,8 +47,9 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
   - `agent.py` Schleife mit Werkzeugaufrufen, `tools.py` die Werkzeuge,
     `subagents.py`/`master.py` parallele Recherche, `ownservices.py` erkennt Fragen an
     Mails und Kalender (dann ohne Websuche), `standard.py` Aquaticy Standard (ohne Modell),
-    `max_antwort.py` Aquaticy Max (ohne Modell, mehr Fähigkeiten: Netzsuche, Textwerkzeuge in
-    `texttools.py`, Vorlagen), `kontext.py` Gedächtnis (Verlauf, Nachrichten nachfragen),
+    `max_antwort.py` die gemeinsame Engine von Standard und Max (seit 1.3.2: Netzsuche,
+    Textwerkzeuge in `texttools.py`, Vorlagen, Recherche; `antwort(..., name="Standard"|"Max")`,
+    Max liest mehr, siehe `GRENZEN`; Standard und Max sollen immer dasselbe können), `kontext.py` Gedächtnis (Verlauf, Nachrichten nachfragen),
     `selbst.py` ehrliche Antworten über sich selbst und Rückfragen („Stimmt das?“, „Warum?“),
     `faktenbank.py` feste Länder-, Kalorien-, Formen- und Anleitungs-Antworten, Entfernungen,
     ehrliche Absagen (Timer, Licht, Kurse), `woche.py` News of the Week (Themen der letzten
@@ -97,10 +98,10 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
 - `tools/` – `pruefung.py` (Prüfkette), `rundgang.py` (Oberfläche im Browser),
   `bandit-baseline.json` (geprüfte, bekannte Hinweise), Benchmarks.
 
-## Standard und Max in Aquaticy-Ai und Aquaticy-Server (Stand: 20.2.0, nicht 1.2.x)
+## Standard und Max in Aquaticy-Ai und Aquaticy-Server (Stand: 20.2.0, nicht 1.3.x)
 
 Aquaticy Standard und Max stammen aus Aquaticy News und sind seit 20.2.0 auch in **Aquaticy-Ai**
-(Hauptordner) und **Aquaticy-Server** (`server/`). **Die Neuerungen von News 1.2.0 bis 1.2.2 sind dort
+(Hauptordner) und **Aquaticy-Server** (`server/`). **Die Neuerungen von News 1.2.0 bis 1.3.2 sind dort
 noch nicht:** `kontext.py`, `wissensantwort.py`, `ratgeber.py`, `texttools.py`, `selbst.py`,
 `faktenbank.py`, `woche.py` (News of the Week), die Änderungen in `fetch.py` (Leerzeichen zwischen
 Elementen) und

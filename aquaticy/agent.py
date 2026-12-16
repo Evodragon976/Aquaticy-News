@@ -2982,7 +2982,6 @@ class Agent:
 
     def _standard_answer(self, question: str) -> str:
         """Die Antwort von Aquaticy Standard -- mit dem, was das Gedaechtnis weiss."""
-        from aquaticy import standard
 
         wohnort = str(getattr(self.settings, "location", "") or "")
         if self._memory_allowed():
@@ -2995,20 +2994,20 @@ class Agent:
                         if treffer:
                             wohnort = treffer[1]
         gemerkt = list(getattr(self, "_gemerkt", []) or [])
+        from aquaticy import max_antwort
         from aquaticy.config import MAX_MODEL_ID
 
-        if str(getattr(self.settings, "model", "") or "").strip() == MAX_MODEL_ID:
-            from aquaticy import max_antwort
-
-            # Dieselben Schranken wie fuer die Werkzeuge: Freigaben im Messenger, Regeln eines
-            # Coworkers. Sperrt eine davon das Lesen oder Suchen, tut Max es nicht.
-            pruefung = getattr(self.toolbox, "gate", None)
-            erlaubt = None if pruefung is None else (
-                lambda name, args: pruefung(name, dict(args)) is None)
-            return max_antwort.antwort(question, self.messages, secure=self.secure_pro,
-                                       wohnort=wohnort, gemerkt=gemerkt, erlaubt=erlaubt)
-        return standard.antwort(question, self.messages, secure=self.secure_pro,
-                                wohnort=wohnort, gemerkt=gemerkt)
+        # 1.3.2: Standard kann alles, was Max kann (Netzsuche, Seiten lesen, Recherche, Text
+        # bearbeiten, Vorlagen ...) -- Max liest nur mehr Seiten. Beide mit denselben Schranken
+        # wie die Werkzeuge: Freigaben im Messenger, Regeln eines Coworkers. Sperrt eine davon
+        # das Lesen oder Suchen, tut es keiner von beiden.
+        name = "Max" if str(getattr(self.settings, "model", "") or "").strip() == \
+            MAX_MODEL_ID else "Standard"
+        pruefung = getattr(self.toolbox, "gate", None)
+        erlaubt = None if pruefung is None else (
+            lambda name_, args: pruefung(name_, dict(args)) is None)
+        return max_antwort.antwort(question, self.messages, name=name, secure=self.secure_pro,
+                                   wohnort=wohnort, gemerkt=gemerkt, erlaubt=erlaubt)
 
     def _memory_answer(self, question: str) -> str:
         """"Wie heisse ich?" -> "Du heißt Louis." -- sofort aus dem Gedaechtnis (15.5.5).

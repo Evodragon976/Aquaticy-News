@@ -161,6 +161,104 @@ def laenderwissen(frage: str, kern: str, englisch: bool) -> str:
     return ""
 
 
+# -- Grundwissen: Planeten, Elemente, Konstanten, Bundeslaender ----------------------------------
+_PLANETEN = ("Merkur", "Venus", "Erde", "Mars", "Jupiter", "Saturn", "Uranus", "Neptun")
+
+#: Name -> (Symbol, Ordnungszahl). Nur gesicherte Elemente der ersten Perioden und bekannte Metalle.
+_ELEMENTE: dict[str, tuple[str, int]] = {
+    "wasserstoff": ("H", 1), "helium": ("He", 2), "lithium": ("Li", 3), "beryllium": ("Be", 4),
+    "bor": ("B", 5), "kohlenstoff": ("C", 6), "stickstoff": ("N", 7), "sauerstoff": ("O", 8),
+    "fluor": ("F", 9), "neon": ("Ne", 10), "natrium": ("Na", 11), "magnesium": ("Mg", 12),
+    "aluminium": ("Al", 13), "silizium": ("Si", 14), "phosphor": ("P", 15), "schwefel": ("S", 16),
+    "chlor": ("Cl", 17), "argon": ("Ar", 18), "kalium": ("K", 19), "calcium": ("Ca", 20),
+    "eisen": ("Fe", 26), "kupfer": ("Cu", 29), "zink": ("Zn", 30), "silber": ("Ag", 47),
+    "zinn": ("Sn", 50), "iod": ("I", 53), "gold": ("Au", 79), "quecksilber": ("Hg", 80),
+    "blei": ("Pb", 82), "uran": ("U", 92)}
+
+#: (Muster, Antwort) -- gesicherte Konstanten und Zahlen, bewusst gerundet.
+_KONSTANTEN: tuple[tuple[str, str], ...] = (
+    (r"\blichtgeschwindigkeit\b|\bspeed\s+of\s+light\b|"
+     r"\bwie\s+schnell\s+(?:ist|fliegt)\s+(?:das\s+)?licht\b",
+     "Die Lichtgeschwindigkeit im Vakuum beträgt **299.792.458 Meter pro Sekunde** "
+     "(rund 300.000 km/s)."),
+    (r"\bschallgeschwindigkeit\b|\bspeed\s+of\s+sound\b",
+     "Der Schall breitet sich in Luft bei 20 °C mit etwa **343 Metern pro Sekunde** aus "
+     "(rund 1.235 km/h)."),
+    (r"\bsiedepunkt\s+(?:von\s+)?wasser\w*|\bwann\s+kocht\s+wasser\b",
+     "Wasser siedet bei normalem Luftdruck bei **100 °C**."),
+    (r"\bgefrierpunkt\s+(?:von\s+)?wasser\w*|\bwann\s+gefriert\s+wasser\b",
+     "Wasser gefriert bei normalem Luftdruck bei **0 °C**."),
+    (r"\bwie\s+viele\s+knochen\s+(?:hat|besitzt)\s+(?:der|ein|jeder)\s+(?:erwachsene\w*\s+)?"
+     r"mensch\w*\b", "Ein erwachsener Mensch hat **206 Knochen**."),
+    (r"\bwie\s+viele\s+zaehne\s+(?:hat|besitzt)\s+(?:der|ein|jeder)\s+(?:erwachsene\w*\s+)?"
+     r"mensch\w*\b",
+     "Ein erwachsener Mensch hat **32 Zähne** (mit den Weisheitszähnen)."),
+    (r"\bwie\s+viele\s+kontinente\b", "Man zählt meist **7 Kontinente**: Afrika, Antarktis, "
+     "Asien, Australien/Ozeanien, Europa, Nordamerika und Südamerika."),
+    (r"\bwie\s+viele\s+ozeane\b", "Man unterscheidet **5 Ozeane**: Pazifik, Atlantik, "
+     "Indischer, Südlicher und Arktischer Ozean."),
+    (r"\bgroesste[nr]?\s+ozean\b", "Der größte Ozean ist der **Pazifik**."),
+    (r"\bgroesste[nr]?\s+kontinent\b", "Der größte Kontinent ist **Asien**."),
+    (r"\bwie\s+viele\s+bundeslaender\b", "Deutschland hat **16 Bundesländer**."),
+    (r"\bwie\s+alt\s+ist\s+(?:die\s+erde|unser\s+planet)\b",
+     "Die Erde ist etwa **4,5 Milliarden Jahre** alt."),
+    (r"\bwie\s+alt\s+ist\s+das\s+universum\b|\balter\s+des\s+universums\b",
+     "Das Universum ist etwa **13,8 Milliarden Jahre** alt."),
+    (r"\b(?:erdumfang|umfang\s+der\s+erde)\b",
+     "Der Umfang der Erde beträgt am Äquator rund **40.075 Kilometer**."),
+    (r"\b(?:abstand|entfernung)\s+(?:zwischen\s+)?(?:der\s+)?erde\s+(?:und\s+|zur\s+)"
+     r"(?:der\s+)?sonne\b",
+     "Die Erde ist im Mittel rund **149,6 Millionen Kilometer** von der Sonne entfernt."),
+)
+
+_BUNDESLAENDER: dict[str, tuple[str, str]] = {
+    "baden-wuerttemberg": ("Baden-Württemberg", "Stuttgart"), "bayern": ("Bayern", "München"),
+    "berlin": ("Berlin", "Berlin"), "brandenburg": ("Brandenburg", "Potsdam"),
+    "bremen": ("Bremen", "Bremen"), "hamburg": ("Hamburg", "Hamburg"),
+    "hessen": ("Hessen", "Wiesbaden"),
+    "mecklenburg-vorpommern": ("Mecklenburg-Vorpommern", "Schwerin"),
+    "niedersachsen": ("Niedersachsen", "Hannover"),
+    "nordrhein-westfalen": ("Nordrhein-Westfalen", "Düsseldorf"),
+    "rheinland-pfalz": ("Rheinland-Pfalz", "Mainz"), "saarland": ("Saarland", "Saarbrücken"),
+    "sachsen-anhalt": ("Sachsen-Anhalt", "Magdeburg"), "sachsen": ("Sachsen", "Dresden"),
+    "schleswig-holstein": ("Schleswig-Holstein", "Kiel"), "thueringen": ("Thüringen", "Erfurt")}
+
+
+def grundwissen(frage: str, kern: str, englisch: bool) -> str:
+    """Planeten, chemische Elemente, bekannte Zahlen und Landeshauptstädte -- fest hinterlegt."""
+    if englisch or len(kern) > 90:
+        return ""
+    if re.search(r"\bwie\s+viele\s+planeten\s+(?:gibt\s+es(?:\s+im\s+sonnensystem)?|"
+                 r"hat\s+(?:das|unser)\s+sonnensystem|hat\s+die\s+sonne)\b", kern):
+        return ("Das Sonnensystem hat **8 Planeten**: " + ", ".join(_PLANETEN) + ".")
+    if re.search(r"\b(?:reihenfolge|namen)\s+der\s+planeten\b|\bplaneten\s+(?:im|des)\s+"
+                 r"sonnensystem", kern):
+        return "Von der Sonne aus gezählt: " + ", ".join(_PLANETEN) + "."
+    if re.search(r"\bgroesste[nr]?\s+planet\b|\bplanet\s+ist\s+am\s+groessten\b", kern):
+        return "Der größte Planet ist **Jupiter**."
+    if re.search(r"\bkleinste[nr]?\s+planet\b|\bplanet\s+ist\s+am\s+kleinsten\b", kern):
+        return "Der kleinste Planet ist **Merkur**."
+    treffer = re.search(r"\b(?:symbol|zeichen|kuerzel)\s+(?:fuer|von|hat)\s+([a-z]+)\b|"
+                        r"\bordnungszahl\s+(?:von|fuer|vom)\s+([a-z]+)\b|"
+                        r"\bwelche\s+ordnungszahl\s+hat\s+([a-z]+)\b", kern)
+    if treffer:
+        wort = next(g for g in treffer.groups() if g)
+        eintrag = _ELEMENTE.get(wort)
+        if eintrag:
+            name = wort[:1].upper() + wort[1:]
+            return (f"**{name}** hat das Symbol **{eintrag[0]}** und die Ordnungszahl "
+                    f"**{eintrag[1]}**.")
+    for muster, text in _KONSTANTEN:
+        if re.search(muster, kern):
+            return text
+    treffer = re.search(r"\bhauptstadt\s+(?:von|vom|des|der)\s+([a-z\- ]+)$", kern)
+    if treffer:
+        land = _BUNDESLAENDER.get(treffer.group(1).strip())
+        if land:
+            return f"Die Landeshauptstadt von {land[0]} ist **{land[1]}**."
+    return ""
+
+
 # -- Kalorien --------------------------------------------------------------------------------
 # Richtwerte je 100 g (Naehrwerttabellen), bei Eiern je Stueck.
 _KALORIEN: dict[str, tuple[int, str]] = {
@@ -494,8 +592,8 @@ def kurs_absage(frage: str, kern: str, englisch: bool) -> str:
 
 def antwort(frage: str, kern: str, englisch: bool, holen: Holen | None = None) -> str:
     """Die erste passende feste Antwort -- oder ""."""
-    for funktion in (aktion_absage, kurs_absage, laenderwissen, kalorien, zahlen_hilfen,
-                     geometrie, hilfen):
+    for funktion in (aktion_absage, kurs_absage, laenderwissen, grundwissen, kalorien,
+                     zahlen_hilfen, geometrie, hilfen):
         text = funktion(frage, kern, englisch)
         if text:
             return text

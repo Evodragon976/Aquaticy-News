@@ -70,8 +70,9 @@ den Server selbst kontrolliert, könnte sie mit dem Schlüssel öffnen.</p>
 <p>Eine Frage kann an den ausgewählten Modellanbieter gehen. Suchbegriffe können an das
 gewählte Suchsystem gehen; Ortsanfragen nutzen OpenStreetMap-Dienste. Gmail und Google
 Kalender laufen nur, wenn der Nutzer sie einschaltet und verbindet.
-Aquaticy Standard (ohne Sprachmodell) fragt nur feste öffentliche Dienste: Open-Meteo (Ort für
-Wetter, Uhrzeit und Entfernungen), Frankfurter (Währungen), Tagesschau und Wikipedia (Suchbegriff).
+Aquaticy Standard und Max (ohne Sprachmodell) fragen feste öffentliche Dienste: Open-Meteo (Ort
+für Wetter, Uhrzeit und Entfernungen), Frankfurter (Währungen), Tagesschau und Wikipedia
+(Suchbegriff). Beide können außerdem im Netz suchen und Seiten lesen (siehe unten).
 Installierte Add-ons ohne Anmeldung (Wetter, Tagesschau, Wikipedia, Währungsrechner, Feiertage)
 schicken nur das Nötige an den jeweiligen Dienst: den Ort, den Suchbegriff, die Währung oder
 Land und Jahr.
@@ -86,16 +87,17 @@ Referrer. Diese Server sehen dabei deine IP-Adresse und deinen Browser, wie bei 
 einer Seite. Tippst du auf eine Meldung, liest Aquaticy den Artikel auf der Seite der Quelle. Mit
 einem Sprachmodell geht Titel, Adresse und Text an dieses Modell. Bei Aquaticy Standard und
 Max bleibt der Text auf dem Server: Dort wählt ein fester Ablauf die wichtigsten Sätze aus.</p>
-<p><strong>Aquaticy Max:</strong> Max arbeitet ohne Sprachmodell. Auf Wunsch liest es eine
-öffentliche Webseite, die du nennst, oder sucht im Netz („Recherchiere …“). Dann geht dein
-Suchbegriff an eine Suchmaschine, und der Server lädt bis zu drei Seiten aus den Treffern.
-Weiß Wikipedia auf eine Frage nichts, sucht Max auch ohne „Recherchiere“: Dann geht nur deine
+<p><strong>Aquaticy Standard und Max:</strong> Beide arbeiten ohne Sprachmodell. Auf Wunsch lesen
+sie eine öffentliche Webseite, die du nennst, oder suchen im Netz („Recherchiere …“). Dann geht
+dein Suchbegriff an eine Suchmaschine, und der Server lädt Seiten aus den Treffern (Standard bis
+zu zwei, Max bis zu drei).
+Weiß Wikipedia auf eine Frage nichts, suchen sie auch ohne „Recherchiere“: Dann geht nur deine
 Frage hinaus – nie eine bloße Aussage über dich und nie E-Mail-Adressen, Telefon- oder
-Kontonummern oder Passwörter. Max liest nur öffentliche https-Adressen, nie Adressen in deinem
-Heimnetz. Fragst du „Stimmt das?“ nach einem Wikipedia-Artikel, sucht Max eine zweite Quelle:
+Kontonummern oder Passwörter. Sie lesen nur öffentliche https-Adressen, nie Adressen in deinem
+Heimnetz. Fragst du „Stimmt das?“ nach einem Wikipedia-Artikel, suchen sie eine zweite Quelle:
 Dann gehen nur der Artikeltitel und Wörter aus dem Wikipedia-Text hinaus, nie dein Text.
-Fragst du nach einem Artikel etwas, das Standard nicht weiß („Wer ist daran beteiligt?“), sucht
-Max mit dem Titel des Artikels und den Wörtern deiner Frage – nie mit Privatem.
+Fragst du nach einem Artikel etwas, das sie nicht wissen („Wer ist daran beteiligt?“), suchen
+sie mit dem Titel des Artikels und den Wörtern deiner Frage – nie mit Privatem.
 Eingefügte Texte verlassen den Server nicht.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren

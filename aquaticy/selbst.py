@@ -152,12 +152,8 @@ def _version() -> str:
 
 
 def _max_hinweis(ist_max: bool, englisch: bool) -> str:
-    """Ein Satz zum anderen Modell -- Standard verweist auf Max, Max auf nichts Staerkeres."""
-    if ist_max:
-        return ""
-    return (" For more – searching the open web, researching, text tools – try **Aquaticy Max**."
-            if englisch else
-            " Für mehr – offene Netzsuche, Recherche, Textwerkzeuge – probier **Aquaticy Max**.")
+    """Seit 1.3.2 koennen Standard und Max dasselbe -- kein Verweis mehr auf das andere Modell."""
+    return ""
 
 
 def _texte(thema: str, name: str, englisch: bool) -> str:
@@ -167,9 +163,9 @@ def _texte(thema: str, name: str, englisch: bool) -> str:
     wann = "Max" if ist_max else "Standard"
     if englisch:
         t: dict[str, str] = {
-            "wer": kopf + " I answer with fixed rules and open sources like Wikipedia, weather "
-                   "services and the news feeds. I pick sentences that already exist; I don't "
-                   "write freely and I don't make things up." + zusatz,
+            "wer": kopf + " I answer with fixed rules and open sources like Wikipedia, the web, "
+                   "weather services and the news feeds. I pick sentences that already "
+                   "exist; I don't write freely and I don't make things up." + zusatz,
             "modell": kopf + " A language model writes new text. I don't: I recognise your "
                       "question with fixed rules, fetch facts from open sources and pick "
                       "sentences that fit. So I can sound helpful, but I can't think up "
@@ -186,11 +182,12 @@ def _texte(thema: str, name: str, englisch: bool) -> str:
                         "sources. 3) I pick the sentences that answer you. 4) I show the "
                         "source. I remember this chat, so “More on this” and “Why?” work. "
                         "I'm not a language model." + zusatz,
-            "unterschied": "**Standard** answers with fixed rules: maths, weather, dates, "
-                           "currencies, news, Wikipedia, tips and recipes. **Max** can do all "
-                           "of that and more: it searches the open web, reads pages, researches "
-                           "a topic with several sources, edits text (count, sort, summarise) "
-                           "and fills templates. Neither is a language model.",
+            "unterschied": "**Standard** and **Max** can do the same: answer questions (from "
+                           "Wikipedia and the web), remember the chat, edit text, read pages, "
+                           "research, fill templates, do maths, weather, news and News of the "
+                           "Week. **Max** reads more: up to 3 pages per research instead of 2, "
+                           "and 3 articles in News of the Week instead of 2. Neither is a "
+                           "language model.",
             "lernen": "Not on my own: my rules only change with a new version. In this chat I "
                       "remember what we said, and – if memory is on – facts like your name or "
                       "place.",
@@ -212,10 +209,8 @@ def _texte(thema: str, name: str, englisch: bool) -> str:
                         "need?",
             "alter": f"I have no age – I'm a program. My version is {_version()}.",
             "herkunft": "I run on the server of this installation. I have no home.",
-            "internet": ("Yes: I search the open web, read public pages and show the sources. "
-                         "I only open public targets." if ist_max else
-                         "Only for fixed targets: weather, Wikipedia, news and exchange rates. "
-                         "I can't search the open web freely – **Aquaticy Max** can."),
+            "internet": "Yes: I search the open web, read public pages and show the sources. "
+                        "I only open public targets.",
             "programmieren": "No, I can't write code – I only pick existing sentences. I can "
                              "give tips: ask “How do I learn programming?”." + zusatz,
             "bilder": "No, I can't make images – I only work with text and numbers. I can "
@@ -229,8 +224,8 @@ def _texte(thema: str, name: str, englisch: bool) -> str:
         return t.get(thema, "")
     t = {
         "wer": kopf + " Ich antworte mit festen Regeln und offenen Quellen wie Wikipedia, "
-               "Wetterdiensten und Nachrichten. Ich wähle Sätze aus, die es schon gibt – ich "
-               "schreibe nicht frei und erfinde nichts." + zusatz,
+               "dem Netz, Wetterdiensten und Nachrichten. Ich wähle Sätze aus, die es schon "
+               "gibt – ich schreibe nicht frei und erfinde nichts." + zusatz,
         "modell": kopf + " Ein Sprachmodell schreibt neuen Text. Ich nicht: Ich erkenne deine "
                   "Frage mit festen Regeln, hole Fakten aus offenen Quellen und wähle passende "
                   "Sätze aus. So klinge ich hilfreich, kann mir aber nichts Neues ausdenken."
@@ -248,11 +243,12 @@ def _texte(thema: str, name: str, englisch: bool) -> str:
                     "offenen Quellen. 3) Ich wähle die Sätze, die dir antworten. 4) Ich zeige "
                     "die Quelle. Den Chat merke ich mir, deshalb klappen „Mehr dazu“ und „Warum?“. "
                     "Ich bin kein Sprachmodell." + zusatz,
-        "unterschied": "**Standard** antwortet mit festen Regeln: Rechnen, Wetter, Datum, "
-                       "Währungen, Nachrichten, Wikipedia, Tipps und Rezepte. **Max** kann alles "
-                       "davon und mehr: Er sucht im offenen Netz, liest Seiten, recherchiert ein "
-                       "Thema mit mehreren Quellen, bearbeitet Text (zählen, sortieren, "
-                       "zusammenfassen) und füllt Vorlagen. Beide sind keine Sprachmodelle.",
+        "unterschied": "**Standard** und **Max** können dasselbe: Fragen beantworten (aus "
+                       "Wikipedia und dem Netz), den Chat merken, Text bearbeiten, Seiten "
+                       "lesen, recherchieren, Vorlagen füllen, Rechnen, Wetter, Nachrichten und "
+                       "News of the Week. **Max** liest mehr: bis zu 3 statt 2 Seiten je "
+                       "Recherche und 3 statt 2 Artikel bei News of the Week. Beide sind keine "
+                       "Sprachmodelle.",
         "lernen": "Nicht von allein: Meine Regeln ändern sich nur mit einer neuen Version. Im "
                   "Chat merke ich mir, was wir gesagt haben – und, wenn das Gedächtnis an ist, "
                   "Dinge wie deinen Namen oder Ort.",
@@ -274,10 +270,8 @@ def _texte(thema: str, name: str, englisch: bool) -> str:
                     "Was brauchst du?",
         "alter": f"Ich habe kein Alter – ich bin ein Programm. Meine Version ist {_version()}.",
         "herkunft": "Ich laufe auf dem Server dieser Installation. Ein Zuhause habe ich nicht.",
-        "internet": ("Ja: Ich suche im offenen Netz, lese öffentliche Seiten und zeige die "
-                     "Quellen. Ich öffne nur öffentliche Ziele." if ist_max else
-                     "Nur für feste Ziele: Wetter, Wikipedia, Nachrichten und Wechselkurse. "
-                     "Frei im Netz suchen kann ich nicht – **Aquaticy Max** kann es."),
+        "internet": "Ja: Ich suche im offenen Netz, lese öffentliche Seiten und zeige die "
+                    "Quellen. Ich öffne nur öffentliche Ziele.",
         "programmieren": "Nein, Code schreiben kann ich nicht – ich wähle nur vorhandene Sätze "
                          "aus. Tipps gebe ich gern: Frag „Wie lerne ich Programmieren?“." + zusatz,
         "bilder": "Nein, Bilder erstellen kann ich nicht – ich arbeite nur mit Text und Zahlen. "

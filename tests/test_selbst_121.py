@@ -36,7 +36,8 @@ def _kein_netz(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_standard_says_it_is_not_a_language_model(frage: str) -> None:
     antwort = standard.antwort(frage, [], jetzt=JETZT)
     assert "kein Sprachmodell" in antwort and "Aquaticy Standard" in antwort, antwort
-    assert "Aquaticy Max" in antwort  # Standard verweist auf das staerkere Modell
+    # 1.3.2: Standard kann dasselbe wie Max -- kein Verweis mehr auf das "staerkere" Modell.
+    assert "probier" not in antwort
 
 
 def test_max_says_it_is_max_and_points_to_nothing_stronger() -> None:
@@ -75,10 +76,10 @@ def test_the_old_smalltalk_claim_of_being_an_ai_is_gone_for_standard_and_max(
 
 @pytest.mark.parametrize("frage,teil", [
     ("Wie funktionierst du?", "vier Schritten"),
-    ("Was ist der Unterschied zwischen Standard und Max?", "**Max** kann alles"),
+    ("Was ist der Unterschied zwischen Standard und Max?", "**Max** liest mehr"),
     ("Kannst du lernen?", "neuen Version"),
     ("Hast du ein Gedächtnis?", "ganze Gespräch"),
-    ("Hast du Internet?", "Frei im Netz suchen kann ich nicht"),
+    ("Hast du Internet?", "Ich suche im offenen Netz"),
     ("Kannst du programmieren?", "Code schreiben kann ich nicht"),
     ("Kannst du Bilder malen?", "Bilder erstellen kann ich nicht"),
     ("Kannst du Englisch?", "Freien Text übersetzen kann ich nicht"),
@@ -92,9 +93,9 @@ def test_questions_about_what_aquaticy_can_do_are_answered_honestly(frage: str, 
     assert teil in standard.antwort(frage, [], jetzt=JETZT)
 
 
-def test_max_knows_it_can_search_the_web_standard_does_not() -> None:
+def test_standard_and_max_both_know_they_can_search_the_web() -> None:
     assert "Ich suche im offenen Netz" in max_antwort.antwort("Hast du Internet?", [], jetzt=JETZT)
-    assert "Aquaticy Max** kann es" in standard.antwort("Hast du Internet?", [], jetzt=JETZT)
+    assert "Ich suche im offenen Netz" in standard.antwort("Hast du Internet?", [], jetzt=JETZT)
 
 
 def test_nothing_claims_free_writing_or_translation() -> None:
