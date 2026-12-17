@@ -3,6 +3,19 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.4.2:** Das App-Symbol sagt jetzt „NEWS“ – auf dem Startbildschirm ist Aquaticy News
+nicht mehr mit Aquaticy-Ai zu verwechseln.
+
+- **Neues Symbol:** Unter dem Logo steht in Schwarz „NEWS“, auf weißem Grund. Das gilt für das
+  Symbol auf dem iPhone (`apple-touch-icon.png`) und neu für Android (`icon-192.png`). Der Name
+  auf dem Startbildschirm ist „Aquaticy News“ (`apple-mobile-web-app-title`). Server und
+  Cloudflare-Worker liefern dieselben festen Bilder.
+- **Prüfung:** 1.500 zufällige Fragen und Gespräche (lange Eingaben, Sonderzeichen, Links,
+  Zahlen, Rückfragen) liefen durch Standard und Max – ohne Ausnahme und ohne langsame Antwort.
+
+Hinweis: Wer Aquaticy News schon auf dem Startbildschirm hat, sieht das neue Symbol erst, wenn
+er die Verknüpfung entfernt und neu anlegt (iPhone und Android merken sich das alte Bild).
+
 **Neu in 1.3.2:** Aquaticy Standard kann jetzt alles, was Aquaticy Max kann. Max liest mehr.
 
 - **Alle Max-Funktionen auf Standard:** Netzsuche für offene Fragen, Webseiten lesen und

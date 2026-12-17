@@ -70,6 +70,7 @@ STATIC_FILES: dict[str, str] = {
     "/favicon-32.png": "favicon-32.png",
     "/favicon-64.png": "favicon-64.png",
     "/apple-touch-icon.png": "apple-touch-icon.png",
+    "/icon-192.png": "icon-192.png",
     "/logo.png": "logo.png",
 }
 

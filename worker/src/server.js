@@ -11,6 +11,7 @@ import SEITE from "../../aquaticy/webui.html";
 import APPLE from "../../aquaticy/static/apple-touch-icon.png";
 import ICON32 from "../../aquaticy/static/favicon-32.png";
 import ICON64 from "../../aquaticy/static/favicon-64.png";
+import ICON192 from "../../aquaticy/static/icon-192.png";
 import LOGO from "../../aquaticy/static/logo.png";
 import { DATEN } from "./erzeugt.js";
 import { festeAntwort, folgefrageAufloesen, nichtsGefunden, webseiteAntwort, wissenSuchen }
@@ -21,7 +22,7 @@ import { RECHTLICHES } from "./rechtliches.js";
 export const UI_COOKIE = "aquaticy_ui";
 // Feste Bilder wie web.STATIC_FILES -- nur diese Namen, kein Pfad aus der Anfrage.
 const BILDER = { "/favicon.ico": ICON32, "/favicon-32.png": ICON32, "/favicon-64.png": ICON64,
-  "/apple-touch-icon.png": APPLE, "/logo.png": LOGO };
+  "/apple-touch-icon.png": APPLE, "/icon-192.png": ICON192, "/logo.png": LOGO };
 const MAX_KOERPER = 64 * 1024;
 const MAX_FRAGE = 8000;
 const MAX_VERLAUF = 10;
