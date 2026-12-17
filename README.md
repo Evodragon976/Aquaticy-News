@@ -323,6 +323,9 @@ aus und füllen Vorlagen, sie schreiben nicht frei und erfinden nichts. Das kön
 - **Festes Wissen:** Tipps, Checklisten, Rezepte, Vokabeln, Länder, Kalorien, römische Zahlen,
   Kreis, Kugel und Co., Entfernungen (Luftlinie), Anleitungen – und ehrliche Absagen für Timer,
   Licht oder Kurse.
+- **Jede Meldung zusammenfassen und erklären:** Tipp auf eine Meldung oder sag „Mehr zu
+  Nummer 2“; danach „Erklär das einfacher“ (die einfachsten Sätze, schwierige Wörter mit
+  Wikipedia). Ist ein Artikel gesperrt, zeigen sie, was andere Quellen dazu schreiben.
 - **Ehrlich sagen, was sie sind:** „Bist du ein Sprachmodell?“ – Nein.
 
 **Max liest mehr:** bis zu 3 Seiten je Recherche (Standard 2) und 3 Artikel bei News of the Week

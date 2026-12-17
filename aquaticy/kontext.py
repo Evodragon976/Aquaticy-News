@@ -491,15 +491,96 @@ _RE_KUERZER_ARTIKEL = re.compile(
     r"^(?:shorter|in\s+one\s+sentence|sum\s+(?:it|that)\s+up)$")
 
 
+_RE_EINFACHER_ARTIKEL = re.compile(
+    r"^(?:und\s+)?(?:kannst\s+du\s+(?:mir\s+)?(?:das|es|den\s+artikel|die\s+meldung)\s+)?"
+    r"(?:bitte\s+)?(?:(?:schreib|erklaer|erzaehl|sag|fass|formulier)\w*\s+(?:mir\s+)?"
+    r"(?:das|es|den\s+artikel|die\s+meldung|die\s+nachricht)?\s*)?(?:noch\s+)?(?:bitte\s+)?"
+    r"(?:einfacher|leichter|verstaendlicher|simpler|kindgerecht|in\s+einfacher\s+sprache|"
+    r"in\s+leichter\s+sprache|fuer\s+kinder|so\s+dass\s+ich\s+es\s+verstehe)"
+    r"(?:\s+(?:zusammen|erklaeren|schreiben|formulieren|sagen|bitte))*$|"
+    r"^(?:bitte\s+)?erklaer\w*\s+(?:mir\s+)?(?:das|es|den\s+artikel|die\s+meldung|die\s+"
+    r"nachricht)(?:\s+(?:bitte|genauer|nochmal))?$|"
+    r"^(?:kannst\s+du\s+(?:mir\s+)?(?:das|es|den\s+artikel|die\s+meldung)\s+erklaeren)$|"
+    r"^(?:explain\s+(?:it|that|this|the\s+article)(?:\s+(?:simply|more\s+simply|to\s+me))?|"
+    r"(?:say|write)\s+(?:it|that)\s+(?:more\s+)?simply|simpler(?:\s+please)?|"
+    r"in\s+simple\s+(?:words|terms)|eli5)$")
+_EINFACH_WEG = re.compile(
+    r"^(?:Quelle|Source|Sag |Say |Geschrieben von|Written by|Den ganzen Artikel|I couldn|"
+    r"In der Meldung steht|The story says|Umformulieren|I can't rephrase)")
+_SCHWER = re.compile(r"\b(?:[A-ZÄÖÜ][a-zäöüß]{10,}|[A-ZÄÖÜ]{3,5})\b")
+
+
+def _einfacher(daten: dict[str, Any], verlauf: list[dict[str, Any]] | None, englisch: bool,
+               holen: Callable[[str], Any] | None) -> str:
+    """"Erklaer das einfacher" zu einem Artikel (1.4.2): die einfachsten Saetze daraus, dazu
+    schwierige Woerter mit dem ersten Satz aus Wikipedia. Nichts wird umgeschrieben."""
+    from aquaticy import schreiber, standard
+
+    titel = _md(str(daten.get("titel") or ""))
+    link = str(daten.get("link") or "")
+    quelle = _md(str(daten.get("quelle") or "").split(",")[0].strip())
+    roh = ohne_hinweis(_letzte_inhalt(verlauf))
+    zeilen = [z for z in roh.splitlines()[1:] if not _EINFACH_WEG.match(_klar(z).strip("- *"))]
+    klar = re.sub(r"(?m)^\s*(?:Kurz gesagt|In short|Die Einzelheiten|The details|Kürzer|"
+                  r"Shorter):\s*", "", _klar("\n".join(zeilen)))
+    saetze = [x for x in schreiber.saetze(klar, kurz=25) if not _EINFACH_WEG.match(x)]
+    if not saetze:
+        return ""
+
+    def schwere(satz: str) -> float:
+        woerter = satz.split()
+        return (len(woerter) + 3 * sum(1 for w in woerter if len(w.strip(".,;:!?")) > 12)
+                + 2 * len(re.findall(r"\d[\d.,]*", satz)) + 4 * satz.count("("))
+
+    wahl = sorted(sorted(saetze, key=schwere)[:3], key=saetze.index)
+    teile = [f"**[{titel}]({link})** ({quelle})",
+             ("**Put simply** (the simplest sentences from the article):\n" if englisch else
+              "**Einfacher gesagt** (die einfachsten Sätze aus dem Artikel):\n")
+             + "\n".join(f"- {_md(x)}" for x in wahl)]
+    begriffe: list[str] = []
+    if holen is not None:
+        gesehen: set[str] = set()
+        kandidaten = [w for w in _SCHWER.findall(" ".join(saetze)) if w.lower() not in gesehen]
+        for wort in sorted(dict.fromkeys(kandidaten), key=lambda w: -len(w))[:4]:
+            if len(begriffe) >= 2:
+                break
+            try:
+                text = standard.wissen(wort, holen, "en" if englisch else "de")
+            except Exception:
+                text = ""
+            treffer = re.match(r"^\*\*(.+?):\*\*\s*(.+?)\n\n", text or "", re.DOTALL)
+            wiki = _WIKI_LINK.search(text or "")
+            if not treffer or not wiki:
+                continue
+            erster = (schreiber.saetze(treffer.group(2), kurz=20) or [treffer.group(2)])[0]
+            begriffe.append(f"- **{_md(wort)}:** {_md(schreiber.kuerzen(erster, 220))} "
+                            f"([Wikipedia]({wiki.group(1)}))")
+            gesehen.add(wort.lower())
+    if begriffe:
+        teile.append(("**Difficult words:**\n" if englisch else "**Schwierige Wörter:**\n")
+                     + "\n".join(begriffe))
+    teile.append("*I can't rephrase – I pick the simplest sentences and explain difficult words "
+                 "with Wikipedia.*" if englisch else
+                 "*Umformulieren kann ich nicht – ich wähle die einfachsten Sätze aus und erkläre "
+                 "schwierige Wörter mit Wikipedia.*")
+    return "\n\n".join(teile)
+
+
 def _artikel_frage(kern: str, daten: dict[str, Any], englisch: bool,
                    hole: Callable[[], dict[str, Any]], jetzt: datetime | None,
-                   verlauf: list[dict[str, Any]] | None) -> str:
+                   verlauf: list[dict[str, Any]] | None,
+                   holen: Callable[[str], Any] | None = None) -> str:
     """Kurze Fragen zum gerade gezeigten Artikel: "Wann?", "Andere Quellen?", "Kuerzer"."""
     from aquaticy import standard
 
     link = str(daten.get("link") or "")
     if len(kern) > 70:
         return ""
+    if _RE_EINFACHER_ARTIKEL.search(kern):
+        # Die englischen Formen entscheiden die Sprache -- "Explain it more simply" ist englisch.
+        englisch = englisch or bool(re.match(r"(?:explain|say|write|simpler|in\s+simple|eli5)",
+                                             kern))
+        return _einfacher(daten, verlauf, englisch, holen)
     if _RE_WANN.match(kern):
         punkt = next((p for p in daten.get("punkte", []) if p.get("link") == link), None)
         quelle = str((punkt or {}).get("quelle") or daten.get("quelle") or "")
@@ -539,7 +620,8 @@ def _artikel_frage(kern: str, daten: dict[str, Any], englisch: bool,
 def _nachrichten_folge(frage: str, kern: str, art: str, daten: dict[str, Any], englisch: bool,
                        liefern: Callable[[str], dict[str, Any]] | None,
                        seite: Callable[[str], tuple[str, str]] | None,
-                       jetzt: datetime | None, verlauf: list[dict[str, Any]] | None) -> str:
+                       jetzt: datetime | None, verlauf: list[dict[str, Any]] | None,
+                       holen: Callable[[str], Any] | None = None) -> str:
     from aquaticy import standard
 
     sprache = "en" if englisch else "de"
@@ -555,7 +637,7 @@ def _nachrichten_folge(frage: str, kern: str, art: str, daten: dict[str, Any], e
             return {"meldungen": []}
 
     if art == "artikel":
-        text = _artikel_frage(kern, daten, englisch, hole, jetzt, verlauf)
+        text = _artikel_frage(kern, daten, englisch, hole, jetzt, verlauf, holen)
         if text:
             return text
     if _RE_MEHR_NACHRICHTEN.search(kern):
@@ -653,7 +735,7 @@ def antwort(frage: str, kern: str, verlauf: list[dict[str, Any]] | None, englisc
     art, daten = letzte_art(verlauf)
     if art in ("nachrichten", "artikel") and (daten.get("punkte") or art == "artikel"):
         text = _nachrichten_folge(frage, kern, art, daten, englisch, liefern, seite, jetzt,
-                                  verlauf)
+                                  verlauf, holen)
         if text:
             return text
     if art in ("wissen", "recherche"):

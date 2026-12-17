@@ -96,6 +96,8 @@ Frage hinaus – nie eine bloße Aussage über dich und nie E-Mail-Adressen, Tel
 Kontonummern oder Passwörter. Sie lesen nur öffentliche https-Adressen, nie Adressen in deinem
 Heimnetz. Fragst du „Stimmt das?“ nach einem Wikipedia-Artikel, suchen sie eine zweite Quelle:
 Dann gehen nur der Artikeltitel und Wörter aus dem Wikipedia-Text hinaus, nie dein Text.
+Lässt sich ein Artikel einer Meldung nicht lesen, suchen sie seinen Titel im Netz – nur den
+öffentlichen Titel.
 Fragst du nach einem Artikel etwas, das sie nicht wissen („Wer ist daran beteiligt?“), suchen
 sie mit dem Titel des Artikels und den Wörtern deiner Frage – nie mit Privatem.
 Eingefügte Texte verlassen den Server nicht.</p>

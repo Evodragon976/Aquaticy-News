@@ -4,12 +4,25 @@ Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuer
 Zurück zur [README](README.md).
 
 **Neu in 1.4.2:** Das App-Symbol sagt jetzt „NEWS“ – auf dem Startbildschirm ist Aquaticy News
-nicht mehr mit Aquaticy-Ai zu verwechseln.
+nicht mehr mit Aquaticy-Ai zu verwechseln. Und jede Meldung lässt sich zusammenfassen, einfacher
+sagen und erklären.
 
 - **Neues Symbol:** Unter dem Logo steht in Schwarz „NEWS“, auf weißem Grund. Das gilt für das
   Symbol auf dem iPhone (`apple-touch-icon.png`) und neu für Android (`icon-192.png`). Der Name
   auf dem Startbildschirm ist „Aquaticy News“ (`apple-mobile-web-app-title`). Server und
   Cloudflare-Worker liefern dieselben festen Bilder.
+- **Jede Meldung zusammenfassen, einfacher sagen und erklären:** Vorher hieß es oft „Den ganzen
+  Artikel konnte ich gerade nicht laden“. Jetzt folgt Aquaticy Weiterleitungen auf derselben
+  Quelle (höchstens drei, nie auf einen anderen Host, nur https). Ist der Artikeltext kurz
+  (Zustimmungsseite, Bezahlschranke), helfen die Beschreibung der Seite und der Anriss – daraus
+  wird die Zusammenfassung. Ist der Artikel ganz gesperrt, zeigt Aquaticy, was andere feste
+  Quellen zur selben Geschichte melden („Dazu berichten auch“), und Standard und Max suchen den
+  Titel im Netz („Im Netz dazu“; nur der öffentliche Titel geht hinaus, hinter der Schranke der
+  Werkzeuge).
+- **„Erklär das einfacher“** (auch „Schreib das einfacher“, „Erklär mir das“, „In einfacher
+  Sprache“, „Explain it more simply“) nach einer Meldung: die drei einfachsten Sätze aus dem
+  Artikel und bis zu zwei schwierige Wörter mit dem ersten Satz aus Wikipedia. Umformulieren
+  kann Aquaticy nicht und sagt das.
 - **Prüfung:** 1.500 zufällige Fragen und Gespräche (lange Eingaben, Sonderzeichen, Links,
   Zahlen, Rückfragen) liefen durch Standard und Max – ohne Ausnahme und ohne langsame Antwort.
 

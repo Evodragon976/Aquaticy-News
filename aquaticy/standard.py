@@ -2579,18 +2579,36 @@ def meldung_zusammenfassen(frage: str, sprache: str = "de",
             "come from the article and were chosen without a language model.*" if englisch
             else f"\n\nQuelle: [{namen}]({link})\n\n*Geschrieben von Aquaticy Standard: Die "
                  "Sätze stammen aus dem Artikel und wurden ohne Sprachmodell ausgewählt.*")
-    kern = _md(schreiber.zusammenfassung(text, anzahl=4, frage=titel)) if len(text) >= 400 else ""
-    if kern:
-        return f"{kopf}\n\n{kern}{fuss}"
     anriss = str(gemerkt.get("anriss") or "").strip()
+    # 1.4.2: Auch ein kurzer Text (nur Vorspann oder Beschreibung der Seite) reicht zusammen mit
+    # dem Anriss fuer eine Zusammenfassung -- vorher hiess es dann "konnte ich nicht laden".
+    quelle_text = text if len(text) >= 400 else (
+        f"{anriss} {text}".strip() if len(f"{anriss} {text}") >= 220 and len(text) >= 120
+        else "")
+    kern = _md(schreiber.zusammenfassung(quelle_text, anzahl=4, frage=titel)) if quelle_text else ""
+    angebot = ("\n\nSay “Explain it more simply” or “What do other sources say?”." if englisch
+               else "\n\nSag „Erklär das einfacher“ oder „Was sagen andere Quellen dazu?“.")
+    if kern:
+        return f"{kopf}\n\n{kern}{angebot}{fuss}"
     nicht = ("I couldn't load the full article right now (many newspapers block it). "
              if englisch else "Den ganzen Artikel konnte ich gerade nicht laden (viele Zeitungen "
                               "sperren ihn). ")
+    # 1.4.2: Gesperrt -- dann wenigstens, was andere feste Quellen zur selben Geschichte melden.
+    andere = [m for m in _verwandte({"meldungen": nachrichten.zwischengespeichert()}, titel, link)
+              if str(m.get("link") or "").startswith("https://")
+              and m.get("quelle_name") != namen]
+    auch = ""
+    if andere:
+        auch = ("\n\n**Other sources on this:**\n" if englisch
+                else "\n\n**Dazu berichten auch:**\n") + "\n".join(
+            f"- [{_md(m['titel'])}]({m['link']}) ({_md(m.get('quelle_name', ''))})"
+            + (f" – {_md(schreiber.kuerzen(str(m.get('anriss') or ''), 160))}"
+               if m.get("anriss") else "") for m in andere)
     if anriss:
         steht = "The story says" if englisch else "In der Meldung steht"
-        return f"{kopf}\n\n{nicht}{steht}: {_md(anriss)}{fuss}"
+        return f"{kopf}\n\n{nicht}{steht}: {_md(anriss)}{auch}{angebot}{fuss}"
     hin = "Open the link to read it." if englisch else "Der Link führt hin."
-    return f"{kopf}\n\n{nicht}{hin}{fuss}"
+    return f"{kopf}\n\n{nicht}{hin}{auch}{fuss}"
 
 
 def _verwandte(ergebnis: dict[str, Any] | None, titel: str, link: str) -> list[dict[str, Any]]:

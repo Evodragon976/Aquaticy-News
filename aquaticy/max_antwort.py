@@ -1062,6 +1062,8 @@ def _antwort(frage: str, verlauf: list[dict[str, Any]] | None = None, *, secure:
                 text = _anreichern(frage, text, englisch, suche, seite, erlaubt)
             with contextlib.suppress(Exception):
                 text = _woche_vertiefen(text, englisch, meldungen, jetzt, seite, erlaubt)
+            with contextlib.suppress(Exception):
+                text = _artikel_ersatz(text, englisch, suche, seite, erlaubt)
         return hinweis_tauschen(text)
     try:
         netz = _web_antwort(frage, englisch, suche, seite, erlaubt)
@@ -1099,6 +1101,34 @@ def _folgesuche(frage: str, verlauf: list[dict[str, Any]] | None, englisch: bool
     kopf = (f"I searched the web for “{kontext._md(titel)}”:" if englisch
             else f"Dazu habe ich im Netz zu „{kontext._md(titel)}“ gesucht:")
     return kopf + "\n\n" + netz
+
+
+_GESPERRT = ("Den ganzen Artikel konnte ich gerade nicht laden",
+             "I couldn't load the full article right now")
+
+
+def _artikel_ersatz(text: str, englisch: bool, suche: Suche | None, seite: Seite | None,
+                    erlaubt: Erlaubt | None) -> str:
+    """Gesperrter Artikel (1.4.2): Standard und Max suchen den Titel im Netz und zeigen, was
+    andere Seiten dazu schreiben -- nur der oeffentliche Titel geht hinaus, nie Text des Nutzers.
+    """
+    if not any(g in text for g in _GESPERRT):
+        return text
+    kopf = re.match(r"^\*\*\[(.+?)\]\(https://[^)\s]+\)\*\*", text)
+    if not kopf:
+        return text
+    titel = re.sub(r"\\([\[\]])", r"\1", kopf.group(1))[:160]
+    netz = _web_antwort(titel, englisch, suche, seite, erlaubt, oeffentlich=True)
+    zeilen = [z for z in netz.splitlines() if z.startswith("- ")]
+    if not zeilen:
+        return text
+    block = ("**On the web about this:**\n" if englisch else "**Im Netz dazu:**\n") + "\n".join(
+        zeilen)
+    absaetze = text.split("\n\n")
+    # vor "Quelle:" und dem Hinweis am Ende einfuegen
+    stelle = next((i for i, a in enumerate(absaetze)
+                   if a.startswith(("Quelle:", "Source:", "Sag „", "Say “"))), len(absaetze))
+    return "\n\n".join([*absaetze[:stelle], block, *absaetze[stelle:]])
 
 
 def _woche_vertiefen(text: str, englisch: bool, meldungen: Callable[[str], dict[str, Any]] | None,
