@@ -48,6 +48,8 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from urllib.parse import quote
 
+from aquaticy import kontext
+
 MODEL_ID = "aquaticy/standard"
 LABEL = "Aquaticy Standard"
 MAX_BYTES = 512 * 1024
@@ -2382,7 +2384,8 @@ def nachrichten(holen: Holen) -> str:
     for m in meldungen:
         link = str(m.get("shareURL") or m.get("detailsweb") or "")
         titel = str(m["title"]).replace("[", "(").replace("]", ")")
-        zeilen.append(f"- [{titel}]({link})" if link.startswith("https://") else f"- {titel}")
+        ziel = kontext.md_url(link)
+        zeilen.append(f"- [{titel}]({ziel})" if ziel else f"- {titel}")
     return "\n".join(zeilen) + "\n\nQuelle: [tagesschau.de](https://www.tagesschau.de)"
 
 
@@ -2457,7 +2460,7 @@ def _passt_zum_thema(meldung: dict[str, Any], thema: str) -> bool:
 def _meldungszeile(m: dict[str, Any], jetzt: datetime, englisch: bool, nummer: int = 0) -> str:
     link = str(m.get("link") or "")
     titel = _md(m.get("titel") or "")
-    kopf = f"[{titel}]({link})" if link.startswith("https://") else titel
+    kopf = f"[{titel}]({kontext.md_url(link)})" if link.startswith("https://") else titel
     wann = _vor(str(m.get("datum") or ""), jetzt, englisch)
     quelle = f"{m.get('quelle_name', '')}" + (f", {wann}" if wann else "")
     anriss = str(m.get("anriss") or "").strip()
@@ -2574,10 +2577,11 @@ def meldung_zusammenfassen(frage: str, sprache: str = "de",
         url, hosts=nachrichten.LINK_HOSTS[quelle]))
     seiten_titel, text = lesen(link)
     titel = titel or seiten_titel or namen
-    kopf = f"**[{_md(titel)}]({link})** ({namen})"
-    fuss = (f"\n\nSource: [{namen}]({link})\n\n*Written by Aquaticy Standard: the sentences "
+    ziel = kontext.md_url(link)
+    kopf = f"**[{_md(titel)}]({ziel})** ({namen})"
+    fuss = (f"\n\nSource: [{namen}]({ziel})\n\n*Written by Aquaticy Standard: the sentences "
             "come from the article and were chosen without a language model.*" if englisch
-            else f"\n\nQuelle: [{namen}]({link})\n\n*Geschrieben von Aquaticy Standard: Die "
+            else f"\n\nQuelle: [{namen}]({ziel})\n\n*Geschrieben von Aquaticy Standard: Die "
                  "Sätze stammen aus dem Artikel und wurden ohne Sprachmodell ausgewählt.*")
     anriss = str(gemerkt.get("anriss") or "").strip()
     # 1.4.2: Auch ein kurzer Text (nur Vorspann oder Beschreibung der Seite) reicht zusammen mit
@@ -2601,7 +2605,7 @@ def meldung_zusammenfassen(frage: str, sprache: str = "de",
     if andere:
         auch = ("\n\n**Other sources on this:**\n" if englisch
                 else "\n\n**Dazu berichten auch:**\n") + "\n".join(
-            f"- [{_md(m['titel'])}]({m['link']}) ({_md(m.get('quelle_name', ''))})"
+            f"- [{_md(m['titel'])}]({kontext.md_url(m['link'])}) ({_md(m.get('quelle_name', ''))})"
             + (f" – {_md(schreiber.kuerzen(str(m.get('anriss') or ''), 160))}"
                if m.get("anriss") else "") for m in andere)
     if anriss:
@@ -2661,7 +2665,7 @@ def meldung_vertiefen(punkt: dict[str, Any], sprache: str = "de",
     if len(text) >= 400:
         saetze = [x for x in schreiber.kernsaetze(text, anzahl=7, frage=titel, max_zeichen=2000)
                   if x[:50] not in schon]
-    teile = [f"**[{_md(titel)}]({link})** ({namen})"]
+    teile = [f"**[{_md(titel)}]({kontext.md_url(link)})** ({namen})"]
     if geraten:
         teile.append("I'm taking the first story. For another one, say “More on number 3”."
                      if englisch else "Ich nehme die erste Meldung. Zu einer anderen sag „Mehr "
@@ -2688,9 +2692,10 @@ def meldung_vertiefen(punkt: dict[str, Any], sprache: str = "de",
     verwandt = _verwandte(ergebnis, titel, link)
     if verwandt:
         teile.append(("**Related:**\n" if englisch else "**Dazu passt:**\n") + "\n".join(
-            f"- [{_md(m['titel'])}]({m['link']}) ({m.get('quelle_name', '')})"
+            f"- [{_md(m['titel'])}]({kontext.md_url(m['link'])}) ({m.get('quelle_name', '')})"
             for m in verwandt if str(m.get("link") or "").startswith("https://")))
-    teile.append(f"Source: [{namen}]({link})" if englisch else f"Quelle: [{namen}]({link})")
+    ziel = kontext.md_url(link)
+    teile.append(f"Source: [{namen}]({ziel})" if englisch else f"Quelle: [{namen}]({ziel})")
     teile.append("*Written by Aquaticy: the sentences come from the article and were chosen "
                  "without a language model.*" if englisch else
                  "*Geschrieben von Aquaticy: Die Sätze stammen aus dem Artikel und wurden ohne "

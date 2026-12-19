@@ -3,6 +3,29 @@
 Was sich in den einzelnen Fassungen von Aquaticy geändert hat, die neueste zuerst.
 Zurück zur [README](README.md).
 
+**Neu in 1.4.3:** Fehler und Sicherheitsfunde – dieselben wie in Aquaticy-Ai 20.2.2. Jeder Fund
+hat einen Test.
+
+- **pip-audit:** `filelock` 4.2.4 (30 bekannte Lücken) und `lxml-html-clean` 0.4.5 (eine Lücke)
+  sind jetzt 4.7.0 und 0.4.8. Der Sicherheits-Workflow brach deshalb ab.
+- **bandit läuft immer:** Meldet pip-audit etwas, prüft bandit den Code trotzdem.
+- **GitHub Actions** auf Node.js 24: `actions/checkout` 7.0.1 und `actions/setup-python` 7.1.0,
+  weiter auf feste Commits gepinnt.
+- **XML nur über defusedxml:** Feeds der Add-ons lehnen DTD und Entitäten jetzt im Parser selbst
+  ab, nicht nur in der Vorprüfung.
+- **Feste SQL-Befehle:** `aiguard.py` (Sperren, Muster) und `auth.py` (Ereignisse, Konto löschen)
+  setzen keine SQL-Teile mehr zusammen. Die bandit-Baseline ist neu erzeugt. Vorher nannte sie
+  Dateien, die es hier gar nicht gibt.
+- **Links in Antworten:** Ein „)“ oder Leerzeichen in einer Adresse beendete den Markdown-Link zu
+  früh (News of the Week, Nachrichten, Artikel, Rückfragen). Jetzt kodiert `kontext.md_url` die
+  Adresse überall gleich und lässt nur https zu.
+- **Keine verschluckten Fehler mehr:** Scheitert ein Zusatzschritt von Standard und Max
+  (Folgesuche, Ergänzung, Woche, Artikel-Ersatz), steht die Art des Fehlers im Log – nie die
+  Frage. Die Antwort bleibt wie sie war. Ein toter Zweig in „Pro und Contra“ ist weg.
+- **Rundgang im Browser:** Er meldete je nach Takt „429 (Too Many Requests)“ in der Konsole.
+  In der ersten Minute schickte er rund 260 Anfragen, die Grenze liegt bei 240. Jetzt wartet
+  er vor jedem Abschnitt, bis die Grenze Luft hat. Die Grenze selbst bleibt.
+
 **Neu in 1.4.2:** Das App-Symbol sagt jetzt „NEWS“ – auf dem Startbildschirm ist Aquaticy News
 nicht mehr mit Aquaticy-Ai zu verwechseln. Und jede Meldung lässt sich zusammenfassen, einfacher
 sagen und erklären.

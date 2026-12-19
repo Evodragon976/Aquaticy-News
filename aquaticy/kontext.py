@@ -90,6 +90,23 @@ def _md(text: str) -> str:
     return str(text).replace("[", "(").replace("]", ")")
 
 
+_URL_ZEICHEN = ('(', ')', ' ', '"', "'", '<', '>', '`', '\\', '\n', '\r', '\t')
+
+
+def md_url(link: object) -> str:
+    """Die Adresse fuer einen Markdown-Link (20.2.2): nur https, sonst leer.
+
+    Klammern, Leerraum und Anfuehrungszeichen werden kodiert. Vorher beendete ein ")" in der
+    Adresse den Link zu frueh, und der Rest stand als Text in der Antwort.
+    """
+    text = str(link or "").strip()
+    if not text.startswith("https://"):
+        return ""
+    for zeichen in _URL_ZEICHEN:
+        text = text.replace(zeichen, f"%{ord(zeichen):02X}")
+    return text
+
+
 def _falten(text: str) -> str:
     from aquaticy import standard
 
@@ -533,7 +550,7 @@ def _einfacher(daten: dict[str, Any], verlauf: list[dict[str, Any]] | None, engl
                 + 2 * len(re.findall(r"\d[\d.,]*", satz)) + 4 * satz.count("("))
 
     wahl = sorted(sorted(saetze, key=schwere)[:3], key=saetze.index)
-    teile = [f"**[{titel}]({link})** ({quelle})",
+    teile = [f"**[{titel}]({md_url(link)})** ({quelle})",
              ("**Put simply** (the simplest sentences from the article):\n" if englisch else
               "**Einfacher gesagt** (die einfachsten Sätze aus dem Artikel):\n")
              + "\n".join(f"- {_md(x)}" for x in wahl)]
@@ -591,7 +608,7 @@ def _artikel_frage(kern: str, daten: dict[str, Any], englisch: bool,
         return (f"I don't have a date for it. The article may show one: [{_md(quelle or 'Source')}]"
                 f"({link})" if englisch else
                 f"Ein Datum habe ich dazu nicht. Vielleicht steht es im Artikel: "
-                f"[{_md(quelle or 'Quelle')}]({link})")
+                f"[{_md(quelle or 'Quelle')}]({md_url(link)})")
     if _RE_ANDERE.search(kern):
         from aquaticy import zeit as zeit_mod
 
@@ -613,7 +630,7 @@ def _artikel_frage(kern: str, daten: dict[str, Any], englisch: bool,
             titel = _md(str(daten.get("titel") or ""))
             quelle = _md(str(daten.get("quelle") or "").split(",")[0].strip())
             # Der Kopf bleibt wie bei jedem Artikel -- so geht "Mehr dazu" danach weiter.
-            return f"**[{titel}]({link})** ({quelle})\n\n{satz}"
+            return f"**[{titel}]({md_url(link)})** ({quelle})\n\n{satz}"
     return ""
 
 

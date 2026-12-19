@@ -54,6 +54,7 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
     `faktenbank.py` feste Länder-, Kalorien-, Formen- und Anleitungs-Antworten, Entfernungen,
     ehrliche Absagen (Timer, Licht, Kurse), `woche.py` News of the Week (Themen der letzten
     sieben Tage, Max liest die Artikel der drei wichtigsten),
+    Links in Antworten nur über `kontext.md_url` (nur https, Klammern und Leerraum kodiert),
     `wissensantwort.py` Fragen aus Wikipedia, `ratgeber.py` feste Tipps/Checklisten/Rezepte/
     Vokabeln, `schreiber.py` wählt Sätze
     aus und liest Seiten für beide.
