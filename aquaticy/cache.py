@@ -672,7 +672,9 @@ class Cache:
                     for turn in turns:
                         question = self._open(turn["question"], "history.question")
                         answer = self._open(turn["answer"], "history.answer")
-                        if klein in question.casefold() or klein in answer.casefold():
+                        # 20.2.5: Zeilenumbrueche zaehlen wie Leerzeichen (wie im Suchwort).
+                        if any(klein in " ".join(text.split()).casefold()
+                               for text in (question, answer)):
                             snippet = _snippet({"question": question, "answer": answer}, needle)
                             matched = True
                             break
@@ -746,8 +748,11 @@ class Cache:
                 delete_snapshot(self.db_path.parent, media_id)
         return max(0, removed)
 
-    def chat_history(self, session_id: str, limit: int = 100) -> list[HistoryEntry]:
+    def chat_history(self, session_id: str, limit: int = 100_000) -> list[HistoryEntry]:
         """Alle Fragen und Antworten eines Chats, aelteste zuerst.
+
+        20.2.5: wirklich alle. Vorher fehlte beim Oeffnen und beim Exportieren eines langen
+        Chats der Anfang (nur die letzten 100), ohne dass es jemand merkte.
 
         `recent_history` liefert schon in dieser Reihenfolge -- ein zweites
         Umdrehen wuerde den Chat rueckwaerts anzeigen.
@@ -775,8 +780,12 @@ class Cache:
         note_written(self.db_path.parent, growth)
         return entry_id
 
-    def list_notes(self, limit: int = 50) -> list[Note]:
-        """Alle Notizen, neueste zuletzt."""
+    def list_notes(self, limit: int = 100_000) -> list[Note]:
+        """Alle Notizen, neueste zuletzt.
+
+        20.2.5: wirklich alle. Vorher zeigten /notes, die Oberflaeche und ``aquaticy notes`` nur
+        die 50 neuesten -- aeltere konnte niemand mehr sehen oder einzeln loeschen.
+        """
         with self._connect() as conn, closing(conn.cursor()) as cur:
             cur.execute("SELECT * FROM notes ORDER BY id DESC LIMIT ?", (limit,))
             rows = cur.fetchall()
