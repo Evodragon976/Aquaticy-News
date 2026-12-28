@@ -398,7 +398,7 @@ def test_settings_save_themselves_with_a_small_note() -> None:
     assert 'type="submit"' not in form, "kein Speichern-Knopf mehr"
     kopf = html[html.index('<div class="sheet-head">'):html.index('<form id="settings">')]
     # 1.0.0 (Aquaticy News): Aus den Einstellungen wird das Konto.
-    assert kopf.index('id="cancel"') < kopf.index("<h2>Konto</h2>"), "Zurück oben links"
+    assert kopf.index('id="cancel"') < kopf.index(">Konto</h2>"), "Zurück oben links"
     assert 'id="saved-pill"' in kopf
     pille = html[html.index(".saved-pill{"):]
     assert "color:var(--accent)" in pille[:pille.index("}")], "in der Farbe des Designs"
