@@ -102,6 +102,14 @@ Lässt sich ein Artikel einer Meldung nicht lesen, suchen sie seinen Titel im Ne
 Fragst du nach einem Artikel etwas, das sie nicht wissen („Wer ist daran beteiligt?“), suchen
 sie mit dem Titel des Artikels und den Wörtern deiner Frage – nie mit Privatem.
 Eingefügte Texte verlassen den Server nicht.</p>
+<p><strong>Aquaticy Drive:</strong> Aquaticy greift nur auf dein Drive zu, wenn du es verbindest:
+für deine Fragen im Chat und für den Stand in den Einstellungen. Es holt dann die Liste deiner
+Dateien und die Dateien, um die es geht. Dein Drive-Passwort bekommt es nie. Den Schlüssel aus Drive
+speichert dein Konto verschlüsselt und schickt ihn nur an die Adresse deines Drives.
+Fragst du ein Sprachmodell, gehen Namen und Text der Dateien an den Anbieter des Modells. Bei
+Aquaticy Standard und Max bleiben sie auf dem Server. Fotos sieht sich das Bildmodell an, wie bei
+angehängten Fotos. In Drive speichert Aquaticy nur nach deinem Ja. „Trennen“ löscht den Schlüssel in
+Aquaticy. Ungültig wird er, wenn du Aquaticy auch in Drive trennst.</p>
 <p><strong>Spracheingabe:</strong> Tippst du auf das Mikrofon, erkennt dein Browser das
 Gesprochene, nicht Aquaticy. Die meisten Browser schicken die Aufnahme dafür an ihren
 Hersteller (Chrome: Google, Edge: Microsoft, Safari: Apple); kann der Browser es auf dem

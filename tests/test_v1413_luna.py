@@ -104,7 +104,7 @@ def test_settings_are_grouped() -> None:
     # 16.0.2 (Aquaticy-Test): ohne Gemeinsames Lernen und ohne Helfer & Grenzen.
     # 1.0.0 (Aquaticy News): Es gibt keine Einstellungen mehr, nur noch das Konto mit Nutzung
     # und Speicher (dazu Design in der Seitenleiste).
-    assert legenden == ["Konto", "Nutzung", "Speicher"]
+    assert legenden == ["Konto", "Nutzung", "Speicher", "Aquaticy Drive"]  # Drive seit 1.6.0
     for weg in ("secure-setting", "secure-interval", "secure-nmap", "secure-vm", "lanon",
                 "secure-open", "legalguard", "automodel"):
         assert f'id="{weg}"' not in html, weg

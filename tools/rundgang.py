@@ -1362,8 +1362,8 @@ def rundgang(pg: Any, log: Protokoll, agent: FakeAgent, bilder: Path | None,
         abschnitte = pg.locator("#settings fieldset").count()
         log.pruefe(marken == abschnitte, f"{marken} Sprungmarken zu {abschnitte} Abschnitten")
         legenden = pg.locator("#settings fieldset > legend").all_text_contents()
-        log.pruefe(legenden == ["Konto", "Nutzung", "Speicher"],
-                   f"nur Konto, Nutzung und Speicher ({legenden})")
+        log.pruefe(legenden == ["Konto", "Nutzung", "Speicher", "Aquaticy Drive"],
+                   f"nur Konto, Nutzung, Speicher und Drive ({legenden})")
         for feld in ("AQUATICY_LOCATION", "AQUATICY_SEARCH_BACKEND", "AQUATICY_GOOGLE",
                      "AQUATICY_LEGAL_GUARD", "AQUATICY_AUTO_MODEL", "AQUATICY_LAN_SUBNET",
                      "AQUATICY_STORAGE_URL"):

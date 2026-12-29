@@ -522,7 +522,7 @@ def test_there_are_no_settings_only_design_and_account() -> None:
     konto = HTML[HTML.index('<form id="settings">'):HTML.index("</form>",
                                                               HTML.index('<form id="settings">'))]
     legenden = re.findall(r"<legend>([^<]+)</legend>", konto)
-    assert legenden == ["Konto", "Nutzung", "Speicher"]
+    assert legenden == ["Konto", "Nutzung", "Speicher", "Aquaticy Drive"]  # Drive seit 1.6.0
     assert 'id="account-delete"' in konto and 'id="account-logout"' in konto
     seite_html = HTML.split("<script>")[0]
     for weg in ("Gmail", "Dev settings", "Ort &amp; Sprache", 'id="btn-addons"',

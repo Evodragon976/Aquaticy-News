@@ -183,15 +183,18 @@ _MUSTER = {"calendar": _KALENDER, "mail": _MAIL}
 
 
 READ_TOOL = {"calendar": "calendar_events", "mail": "mail_search"}
+#: 20.4.0: Aquaticy Drive erkennt drive_fragen.py, darum steht es nicht in SOURCES.
+READ_TOOL["drive"] = "drive_files"
 TOOLS = {
+    "drive": frozenset({"drive_files", "drive_read", "drive_get", "drive_save"}),
     "calendar": frozenset({"calendar_events", "calendar_add", "calendar_edit"}),
     "mail": frozenset({"mail_search", "mail_read", "mail_draft"}),
 }
 
 
 NAMES = {
-    "de": {"calendar": "dein Kalender", "mail": "dein Postfach"},
-    "en": {"calendar": "your calendar", "mail": "your mailbox"},
+    "de": {"calendar": "dein Kalender", "mail": "dein Postfach", "drive": "dein Aquaticy Drive"},
+    "en": {"calendar": "your calendar", "mail": "your mailbox", "drive": "your Aquaticy Drive"},
 }
 
 
