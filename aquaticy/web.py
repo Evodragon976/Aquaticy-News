@@ -35,11 +35,11 @@ from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from aquaticy import INTERNAL, VERSION_LABEL, __version__, botguard, webview
 from aquaticy import zeit as deutsche_zeit
-from aquaticy.anhang import MAX_FILE_CHARS, kopf_gekuerzt, safe_name
+from aquaticy.anhang import MAX_FILE_CHARS, kopf_gekuerzt, safe_name, zeigen
 from aquaticy.anhang import block as datei_block
 from aquaticy.auth import Account, AuthStore, KdfBusy, RateLimiter, pro_code_for
 from aquaticy.cache import Cache, chat_kind_of
@@ -979,6 +979,12 @@ def _chat_privat(entries: list[Any]) -> set[str]:
             for q in (getattr(entry, "meta", None) or {}).get("privat") or ()}
 
 
+def _frage_von(entry: Any) -> dict[str, Any]:
+    """Die eigenen Worte einer gespeicherten Frage und die Namen der Dateien daran (1.6.1)."""
+    worte, dateien = zeigen(entry.question)
+    return {"question": worte, **({"attached": dateien} if dateien else {})}
+
+
 def _files_of(entry: Any) -> list[dict[str, Any]]:
     """Die Dateien einer Antwort, wie sie im Verlauf stehen (aquaticy/dateien.py)."""
     liste = (getattr(entry, "meta", None) or {}).get("files")
@@ -1015,8 +1021,11 @@ def _resume(agent: Any, session_id: str, entries: list[Any], untrusted: bool,
     # 20.3.0: Dateien aus diesem Chat kann Aquaticy wieder lesen und aendern.
     vorhanden = getattr(getattr(agent, "toolbox", None), "chat_files", None)
     if isinstance(vorhanden, dict):
+        zuordnen = getattr(agent, "_datei_zuordnen", None)
         for entry in entries:
             vorhanden.update({str(f["name"]): str(f["id"]) for f in _files_of(entry)})
+            if callable(zuordnen):  # 20.4.1: "Mach daraus eine Word-Datei" meint diese Datei.
+                zuordnen(entry.answer, [str(f["name"]) for f in _files_of(entry)])
 
     merken = getattr(agent, "remember_clarified", None)
     if callable(merken):
@@ -1325,10 +1334,11 @@ class ChatSession:
             entries = cache.chat_history(selected.chat_id())
             run = selected.runs.latest()
             if run is not None and run.resumable and entries and (
-                    entries[-1].question == run.question and entries[-1].created_at >= run.started):
+                    zeigen(entries[-1].question)[0] == zeigen(run.question)[0]
+                    and entries[-1].created_at >= run.started):
                 entries = entries[:-1]
             return selected, {"turns": [
-                {"question": e.question, "answer": e.answer, "files": _files_of(e),
+                {**_frage_von(e), "answer": e.answer, "files": _files_of(e),
                  "products": e.meta.get("products", []), "visuals": [
                      {**v, "captured_text": webview.iso_moment_text(v.get("captured_at"))}
                      if isinstance(v, dict) and v.get("captured_at") else v
@@ -1408,17 +1418,20 @@ class ChatSession:
         settings = self.settings()
         cache = Cache(settings.db_path, settings.cache_ttl_hours)
         entries = cache.chat_history(session_id)
+        if not entries and session_id != self.chat_id():
+            # 20.4.1: Vorher "ok" mit leerem Verlauf -- die Seite wurde ohne ein Wort leer.
+            raise BadRequest("Diesen Chat gibt es nicht mehr.")
         if not entries:
-            return {"turns": [], "title": "", "note": "Diesen Chat gibt es nicht mehr."}
+            return {"turns": [], "title": ""}
         with self._lock:
             _resume(self.agent(), session_id, entries, _chat_untrusted(entries))
             self._forget_runs()
         return {
             "session_id": session_id,
-            "title": entries[0].question,
+            "title": zeigen(entries[0].question)[0],
             "turns": [
                 {
-                    "question": entry.question,
+                    **_frage_von(entry),
                     "answer": entry.answer,
                     "files": _files_of(entry),
                     "products": entry.meta.get("products", []),
@@ -1913,7 +1926,7 @@ class ChatSession:
                 entries = self._cache().recent_history(limit=15)
                 if not entries:
                     return {"text": "Noch keine Recherchen im Verlauf."}
-                lines = "\n".join(f"- {entry.question}" for entry in entries)
+                lines = "\n".join(f"- {zeigen(entry.question)[0]}" for entry in entries)
                 return {"text": f"### Früher gefragt\n{lines}"}
 
             if command == "export":
@@ -3026,8 +3039,10 @@ def chat_markdown(title: str, entries: list[Any]) -> str:
         when = ""
         with contextlib.suppress(Exception):
             when = deutsche_zeit.aus_stempel(entry.created_at).strftime("%d.%m.%Y %H:%M")
-        frage = " ".join(str(entry.question or "").split())
-        zeilen += [f"## {frage or '(ohne Frage)'}", ""]
+        worte, dateien = zeigen(str(entry.question or ""))
+        zeilen += [f"## {' '.join(worte.split()) or '(ohne Frage)'}", ""]
+        if dateien:
+            zeilen += [f"Angehängt: {', '.join(dateien)}", ""]
         if when:
             zeilen += [f"*{when}*", ""]
         zeilen += [str(entry.answer or "").strip(), ""]
@@ -3483,9 +3498,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self._inhalt(body)
 
-    def _anhang(self, name: str, daten: bytes) -> None:
+    def _anhang(self, name: str, daten: bytes, hinweis: str = "") -> None:
         """Reicht eine Datei heraus -- immer als Anhang, nie zum Anzeigen im Browser."""
         self.send_response(200)
+        if hinweis:
+            self.send_header("X-Aquaticy-Hinweis", quote(hinweis))
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Disposition", anhang_kopf(name))
         self.send_header("Content-Length", str(len(daten)))
@@ -3526,7 +3543,10 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._json({"error": dateien.warum(exc, payload.get("lang") == "en")}, 400)
             return
-        self._anhang(fertig.name, fertig.daten)
+        # 20.4.1: Fehlt ein Emoji, faellt das nicht ins Gewicht. Fehlt Schrift, sagt es die Seite.
+        self._anhang(fertig.name, fertig.daten,
+                     fertig.hinweis if any(map(str.isalpha, fertig.hinweis.partition(": ")[2]
+                                               .partition(".")[0])) else "")
 
     def _json(self, payload: dict[str, Any], status: int = 200) -> None:
         if isinstance(payload, dict) and isinstance(payload.get("error"), str):
@@ -3997,7 +4017,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": "Diesen Chat gibt es nicht."}, 404)
                 return
             je_chat = {chat["session_id"]: chat for chat in cache.recent_chats(limit=200)}
-            title = str(je_chat.get(wanted, {}).get("title") or entries[0].question).strip()
+            title = str(je_chat.get(wanted, {}).get("title")
+                        or zeigen(entries[0].question)[0]).strip()
             self._json({"title": title, "markdown": chat_markdown(title, entries),
                         "filename": webview.export_filename(title)})
         elif route == "/api/addons":
@@ -5369,8 +5390,11 @@ p{{margin:0 0 8px;color:#57534a}}</style></head><body><main>
             # nicht (test_v966). Die Startabfrage der Seite (?offen=1) fragt nach allen.
             alle = (parse_qs(urlsplit(self.path).query).get("offen") or [""])[0] == "1"
             gewaehlt = str(self.headers.get("X-Aquaticy-Chat", "") or "").strip()
+            einst = SESSION.settings()
+            verlauf = Cache(einst.db_path, einst.cache_ttl_hours)
             gespeichert = None if not alle and not gewaehlt else OffeneAntworten(
-                SESSION.settings().db_path).pending(lauf_lebt, chat=None if alle else gewaehlt)
+                einst.db_path).pending(lauf_lebt, chat=None if alle else gewaehlt,
+                                       gibt_es=lambda c: bool(verlauf.chat_history(c, limit=1)))
             if gespeichert is not None:
                 zustand = gespeichert
         self._json(zustand)

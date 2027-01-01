@@ -129,6 +129,14 @@ def cache_key(kind: str, *parts: Any) -> str:
     return f"{kind}:{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:32]}"
 
 
+def _chat_name(frage: str) -> str:
+    """Ein Chat heisst nach seiner ersten Frage -- ohne den Inhalt angehaengter Dateien (1.6.1)."""
+    from aquaticy.anhang import zeigen
+
+    worte, dateinamen = zeigen(frage.strip())
+    return worte or ", ".join(dateinamen)
+
+
 def _history_metadata(raw: str) -> dict[str, Any]:
     from aquaticy.jsonutil import loads
 
@@ -631,7 +639,7 @@ class Cache:
         title = self._open(row["title"], "chat_titles.title").strip()
         return {
             "session_id": row["session_id"],
-            "title": title or self._open(row["question"], "history.question").strip(),
+            "title": title or _chat_name(self._open(row["question"], "history.question")),
             "renamed": bool(title),
             "turns": int(row["turns"]),
             "touched": float(row["touched"] or 0.0),
@@ -736,6 +744,10 @@ class Cache:
             cur.execute("DELETE FROM chat_unread WHERE session_id = ?", (session_id,))
             cur.execute("DELETE FROM chat_modes WHERE session_id = ?", (session_id,))
             cur.execute("DELETE FROM secure_chats WHERE session_id = ?", (session_id,))
+            # 20.4.1: auch die Marke "Antwort noch nicht gesehen" (uistate.OffeneAntworten). Sonst
+            # oeffnete die Seite den geloeschten Chat noch eine Woche lang -- leer.
+            with contextlib.suppress(sqlite3.OperationalError):  # Tabelle erst seit dem 1. Lauf da
+                cur.execute("DELETE FROM offene_antworten WHERE chat = ?", (session_id,))
             shared: set[str] = set()
             if bilder:
                 for other in conn.execute("SELECT meta FROM history"):

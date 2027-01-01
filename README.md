@@ -1,4 +1,4 @@
-# Aquaticy News 1.6.0
+# Aquaticy News 1.6.1
 
 **Aquaticy News** zeigt dir die neuesten Nachrichten mit Bild. Tipp auf eine Meldung, und
 Aquaticy fasst sie zusammen. Danach fragst du einfach weiter, zum Beispiel „Was heißt das für
@@ -96,7 +96,7 @@ Code gibt es nicht mehr; alte Code-Chats laufen als normale Chats weiter.
 - Terminal, Browser und Handy, jeweils passend aufgebaut.
 - Seit 1.0.0 nur noch **Design** und **Konto** (mit Nutzung und Speicher). Schlüssel und
   Modelle findest du in der Modellauswahl.
-- **Design:** Hell, Dunkel oder wie das System. Standard (grün), Schlicht oder eigene Farben.
+- **Design:** Hell, Dunkel oder wie das System. Standard (blau), Schlicht oder eigene Farben.
   Auto-Scroll beim Schreiben an oder aus.
 - **Spracheingabe:** 🎤 neben dem Senden-Knopf. Sprechen, und das Gesagte geht als Frage los.
 - **Sprache:** Deutsch oder Englisch.
@@ -139,7 +139,7 @@ Aquaticy News hat ein eigenes Repo:
 ```bash
 # 1. Installieren (nach ~/Aquaticy-News)
 curl -fsSL https://raw.githubusercontent.com/Evodragon976/Aquaticy-News/Aquaticy-ai/install.sh | sh
-aquaticy --version            # 1.6.0
+aquaticy --version            # 1.6.1
 
 # 2. Ollama automatisch prüfen/einrichten, dann Modell und Suche
 aquaticy setup

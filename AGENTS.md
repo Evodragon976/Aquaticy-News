@@ -59,7 +59,9 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
     `wissensantwort.py` Fragen aus Wikipedia, `ratgeber.py` feste Tipps/Checklisten/Rezepte/
     Vokabeln, `schreiber.py` wählt Sätze
     aus und liest Seiten für beide.
-  - `web.py` Server und API, `webui.html` die ganze Oberfläche (HTML, CSS, JS).
+  - `web.py` Server und API, `webui.html` die ganze Oberfläche (HTML, CSS, JS). Daten holt die Seite
+    mit `holeDaten(pfad)`: Das scheitert bei einem Fehler des Servers. Sonst gilt dessen Meldung als
+    Daten (1.6.1: leere Chatliste, „Der Speicher ist aus“).
   - `nachrichten.py` (seit 1.0.0) holt die Meldungen für `/api/news`: nur feste Adressen
     (Liste `QUELLEN`), über netguard, RSS/Atom nur mit defusedxml. Links und Bilder nur per
     https und nur von den Hosts der Quelle. 10 Minuten Cache. Seit 1.1.0 holt ein kleiner Pool
@@ -89,6 +91,11 @@ Vor jedem Commit: `python tools/pruefung.py` muss mit 0 enden.
   - Angehängte Dateien: `dokumente.py` liest Word, Excel, E-Mails und Co., `anhang.py` trennt sie
     von den eigenen Worten. **Der Inhalt einer Datei geht bei Standard und Max nie ins Netz**:
     `max_antwort` sucht nur mit dem, was `anhang.trennen` als eigene Worte liefert.
+    Fragen an Tabellen beantwortet `tabellen.py` (sortieren, Summe, zählen). Neue Fragen zuerst als
+    Zeile in `tests/test_v2041_fragen.py`. Was die Seite von einer gespeicherten Frage zeigt, sagt
+    `anhang.zeigen` (ohne Dateiinhalt).
+  - Aus einer Absage oder einer Meldung wird nie eine Datei: `dateien.ohne_inhalt`. Welche Datei zu
+    welcher Antwort gehört, merkt sich `Agent._datei_zuordnen`.
   - Sicherheit: `netguard.py` (nur öffentliche Ziele), `injection.py`
     (Prompt-Injection), `aiguard.py` (Missbrauch), `guardrails.py` (Recht),
     `auth.py` (Konten), `privacy.py`/`keyvault.py` (Verschlüsselung),

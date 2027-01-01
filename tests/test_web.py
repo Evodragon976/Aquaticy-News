@@ -1725,6 +1725,23 @@ def test_opening_a_chat_returns_its_turns(client, session: web.ChatSession) -> N
     assert payload["title"] == "erste Frage"
 
 
+def test_an_attached_file_shows_only_its_name(client, session: web.ChatSession) -> None:
+    """1.6.1: Nach dem Neuladen stand der ganze Inhalt der Datei in der Frage und im Chatnamen."""
+    from aquaticy.injection import wrap_block
+
+    cache = Cache(session.settings().db_path, 24)
+    frage = wrap_block("[Datei rechnung.txt]\nBetrag: 12 Euro", "Dateianhang") + "\n\nWie viel?"
+    cache.add_history(session_id="c1", question=frage, answer="Zwölf Euro.", meta={})
+    offen = json.loads(client("POST", "/api/open", {"session_id": "c1"})[1])
+    assert offen["turns"][0]["question"] == offen["title"] == "Wie viel?"
+    assert offen["turns"][0]["attached"] == ["rechnung.txt"]
+    chats = json.loads(client("GET", "/api/chats")[1])["chats"]
+    assert [chat["title"] for chat in chats] == ["Wie viel?"]
+    export = json.loads(client("GET", "/api/chatexport?session_id=c1")[1])
+    assert "Betrag: 12 Euro" not in export["markdown"]
+    assert "Angehängt: rechnung.txt" in export["markdown"] and "Zwölf Euro." in export["markdown"]
+
+
 def test_opening_a_chat_returns_saved_products_and_images(
     client, session: web.ChatSession
 ) -> None:
@@ -1800,10 +1817,9 @@ def test_opening_a_chat_restores_the_context(session: web.ChatSession) -> None:
 
 
 def test_opening_a_gone_chat_says_so(client) -> None:
-    _, body = client("POST", "/api/open", {"session_id": "gibt-es-nicht"})
-    payload = json.loads(body)
-    assert payload["turns"] == []
-    assert "nicht mehr" in payload["note"]
+    # 20.4.1: als Fehler -- den Hinweis in "note" hat die Seite nie gezeigt, sie wurde nur leer.
+    status, body = client("POST", "/api/open", {"session_id": "gibt-es-nicht"})
+    assert status == 400 and "nicht mehr" in json.loads(body)["error"]
 
 
 def test_opening_needs_a_chat_id(client) -> None:
