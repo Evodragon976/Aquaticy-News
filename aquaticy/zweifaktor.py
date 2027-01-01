@@ -397,7 +397,7 @@ def _html(titel: str, absaetze: list[str], code: str = "", website: str = "",
         'font-family:Arial,Helvetica,sans-serif;color:#202124">'
         '<div style="max-width:520px;margin:24px auto;background:#fff;border:1px solid #dadce0;'
         'border-radius:8px;padding:32px 40px">'
-        '<div style="font-size:20px;color:#1a73e8;font-weight:700;margin-bottom:16px">'
+        '<div style="font-size:20px;color:#374760;font-weight:700;margin-bottom:16px">'
         'Aquaticy</div>'
         f'<h1 style="font-size:22px;font-weight:400;margin:0 0 24px">{html.escape(titel)}</h1>'
         + "".join(teile)
