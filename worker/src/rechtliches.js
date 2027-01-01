@@ -9,9 +9,9 @@ const RAHMEN = (sprache, titel, inhalt, fassung) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${titel} · Aquaticy</title>
 <style>
-:root{color-scheme:light dark;--bg:#f7f7f5;--text:#1d1d1b;--muted:#5d5d58;--accent:#1f6f8b}
+:root{color-scheme:light dark;--bg:#f7f7f5;--text:#1d1d1b;--muted:#5d5d58;--accent:#374760}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--text:#ececea;--muted:#a5a5a0;
---accent:#6cc3e0}}
+--accent:#a4c6e8}}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
 h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:28px 0 6px}

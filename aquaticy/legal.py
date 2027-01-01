@@ -238,14 +238,14 @@ content="width=device-width,initial-scale=1"><title>{title} · Aquaticy</title>
 <style>
 :root{{color-scheme:light dark;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}}
 body{{max-width:760px;margin:0 auto;padding:28px 20px 60px;background:#faf9f5;color:#26251f}}
-a{{color:#2c6641}}a:focus-visible{{outline:3px solid #3d7d55;outline-offset:3px}}
+a{{color:#374760}}a:focus-visible{{outline:3px solid #6d8fbf;outline-offset:3px}}
 nav{{display:flex;gap:8px 18px;flex-wrap:wrap;border-bottom:1px solid #d9d7cb;padding-bottom:18px}}
 main{{padding-top:18px}}h1{{font-size:2rem;line-height:1.2}}h2{{margin-top:2rem;font-size:1.25rem}}
 .lead{{font-size:1.08rem}}dt{{font-weight:700}}dd{{margin:0 0 .6rem}}
 table{{border-collapse:collapse;width:100%}}
 th,td{{border:1px solid #b8b5aa;padding:9px;text-align:left;vertical-align:top}}
 code{{overflow-wrap:anywhere}}
-@media(prefers-color-scheme:dark){{body{{background:#232320;color:#f2f1ea}}a{{color:#9fd0b1}}
+@media(prefers-color-scheme:dark){{body{{background:#232320;color:#f2f1ea}}a{{color:#a4c6e8}}
 nav{{border-color:#5b5952}}th,td{{border-color:#77746b}}}}
 </style></head><body>
 <nav aria-label="Rechtliches"><a href="/">Zurück zu Aquaticy</a><a href="/privacy">Datenschutz</a>

@@ -21,7 +21,7 @@
   --bg:#faf9f5; --surface:#ffffff; --surface-2:#f3f2ec; --sidebar:#f5f4ee;
   --text:#26251f; --text-2:#5f5d54; --text-3:#6e6c62;
   --line:#e6e4da; --line-2:#d9d7cb;
-  --accent:#3d7d55; --accent-soft:#e8f0ea; --accent-text:#2c6641;
+  --accent:#374760; --accent-soft:#e4ebf4; --accent-text:#374760;
   --on-accent:#ffffff; --user-bubble:#f0efe8;
   --warn:#9a6b1f; --err:#a8433a;
   --shadow:0 2px 12px rgba(38,37,31,.07);
@@ -38,8 +38,8 @@
   --bg:#232320; --surface:#2c2c28; --surface-2:#343330; --sidebar:#1e1e1b;
   --text:#f2f1ea; --text-2:#b6b3a8; --text-3:#96938a;
   --line:#3a3934; --line-2:#4a4842;
-  --accent:#7cb894; --accent-soft:#2b3a30; --accent-text:#8fc9a6;
-  --on-accent:#14251b; --user-bubble:#343330;
+  --accent:#a4c6e8; --accent-soft:#374760; --accent-text:#c3dcf4;
+  --on-accent:#14202e; --user-bubble:#343330;
   --warn:#d7ac63; --err:#e0837a;
 
   --shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 14px rgba(0,0,0,.4);
@@ -1348,8 +1348,9 @@ html.vv,html.vv body{height:var(--app-h)}
 .picker-ctx .ctx-wert{color:var(--text-3);font-variant-numeric:tabular-nums}
 .picker-ctx input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 .picker-ctx .why{font-size:calc(11.5px * var(--fs));color:var(--text-3);line-height:1.5}
-:root{--go:#2f8f4e;--go-hover:#27794a;--on-go:#fff}
-:root[data-theme="dark"]{--go:#3aa35f;--go-hover:#45b56b}
+/* Das Aquaticy-Blau (21.2.0): Auf dunklem Grund sind Knöpfe tiefblau, Zeichen und Linien hellblau. */
+:root[data-theme="dark"]:not([data-palette]) :is(.send,.gs-kreis,.btn.primary,.result-card .holen,
+  .file-card .tun .holen){--accent:#374760;--on-accent:#d6e8f9}
 .pick .neu{font:600 calc(10px * var(--fs))/1 var(--mono);color:var(--accent-text);
   background:var(--accent-soft);border-radius:999px;padding:3px 7px;margin-left:6px}
 
@@ -1882,8 +1883,8 @@ body:not(.start) .news-card{flex:0 0 13rem;scroll-snap-align:start}
     <div class="designer" id="designer" hidden>
       <p class="lead">Mach dir dein eigenes Design. Jede Änderung siehst du sofort.</p>
       <label class="colorline">
-        <span>Akzent <span class="why">die Teile, die bei Standard grün sind</span></span>
-        <input type="color" id="dz-accent" value="#3d7d55"></label>
+        <span>Akzent <span class="why">die Teile, die bei Standard blau sind</span></span>
+        <input type="color" id="dz-accent" value="#374760"></label>
       <label class="colorline">
         <span>Hintergrund <span class="why">die große Fläche hinter dem Chat</span></span>
         <input type="color" id="dz-bg" value="#ffffff"></label>
@@ -5062,9 +5063,9 @@ $("#btn-new-top").addEventListener("click", () => neuerChat());
 
 
 const PALETTES = [
-  { id:"",     name:"Standard", why:"grünes Papier",
-    light:["#faf9f5","#f5f4ee","#3d7d55","#26251f"],
-    dark: ["#232320","#1e1e1b","#7cb894","#f2f1ea"] },
+  { id:"",     name:"Standard", why:"blau und ruhig",
+    light:["#faf9f5","#f5f4ee","#374760","#26251f"],
+    dark: ["#232320","#1e1e1b","#a4c6e8","#f2f1ea"] },
   { id:"mono", name:"Schlicht", why:"schwarz-weiß",
     light:["#ffffff","#ffffff","#000000","#000000"],
     dark: ["#000000","#000000","#ffffff","#ffffff"] },
@@ -5194,7 +5195,7 @@ function paintAppearance(){
   const eigen = karte(CUSTOM, [
     HEX.test(design.bg) ? design.bg : (dark ? "#232320" : "#ffffff"),
     HEX.test(design.sidebar) ? design.sidebar : (dark ? "#1e1e1b" : "#f5f4ee"),
-    HEX.test(design.accent) ? design.accent : "#3d7d55",
+    HEX.test(design.accent) ? design.accent : "#374760",
     HEX.test(design.bg) ? kontrast(design.bg) : (dark ? "#f2f1ea" : "#26251f"),
   ]);
   eigen.addEventListener("click", () => { setPalette("custom"); oeffneDesigner(true); });
@@ -5204,7 +5205,7 @@ function paintAppearance(){
   stagger(box.querySelectorAll(".pal"), 24);
 }
 function fuelleDesigner(){
-  $("#dz-accent").value = HEX.test(design.accent) ? design.accent : "#3d7d55";
+  $("#dz-accent").value = HEX.test(design.accent) ? design.accent : "#374760";
   $("#dz-bg").value = HEX.test(design.bg) ? design.bg : "#ffffff";
   $("#dz-sidebar").value = HEX.test(design.sidebar) ? design.sidebar : "#f5f4ee";
 }
@@ -5649,7 +5650,7 @@ const EN = {
 "Wie das System": "Like the system",
 "Mach dir dein eigenes Design. Jede Änderung siehst du sofort.": "Make your own design. You see every change right away.",
 "Akzent": "Accent",
-"die Teile, die bei Standard grün sind": "the parts that are green in Standard",
+"die Teile, die bei Standard blau sind": "the parts that are blue in Standard",
 "Hintergrund": "Background",
 "die große Fläche hinter dem Chat": "the large area behind the chat",
 "der Streifen links mit den Chats": "the strip on the left with the chats",
@@ -5773,7 +5774,7 @@ const EN = {
 "Frag etwas Größeres …": "Ask something bigger …",
 "Was soll ich bauen?": "What should I build?",
 "Schlicht": "Plain",
-"grünes Papier": "green paper",
+"blau und ruhig": "blue and calm",
 "schwarz-weiß": "black and white",
 "Design selber erstellen": "Create your own design",
 "deine Farben": "your colours",

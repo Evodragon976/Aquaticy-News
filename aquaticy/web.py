@@ -449,12 +449,12 @@ TOKEN_COOKIE = "aquaticy_token"
 DENIED_PAGE = """<!doctype html><html lang="de"><meta charset="utf-8">
 <title>Aquaticy AI</title>
 <link rel="icon" type="image/png" href="/favicon-32.png">
-<body style="background:#0d0f0e;color:#e8ece9;font:15px/1.6 system-ui;
+<body style="background:#0e171e;color:#e6eff9;font:15px/1.6 system-ui;
              display:grid;place-items:center;height:100vh;margin:0">
 <div style="text-align:center;max-width:34em;padding:20px">
-<h1 style="color:#31c46b;font-size:20px">Aquaticy AI</h1>
+<h1 style="color:#a4c6e8;font-size:20px">Aquaticy AI</h1>
 <p>Diese Oberfläche ist mit einem Zugangswort geschützt.</p>
-<p style="color:#8b9590;font-size:13px">Nimm die vollständige Adresse, die beim
+<p style="color:#a3b4c9;font-size:13px">Nimm die vollständige Adresse, die beim
 Start im Terminal steht &mdash; die mit <code>?token=</code> am Ende.</p>
 </div></body></html>"""
 
@@ -539,9 +539,9 @@ def error_page(status: int, nachladen: int = 0) -> bytes:
 <title>Fehler – Aquaticy AI</title>
 <link rel="icon" type="image/png" href="/favicon-32.png">
 <style>
-:root{{--bg:#f6f5f0;--fg:#26251f;--muted:#5f5d54;--accent:#2f7a53;--card:#fffefa;--line:#e3e1d8}}
+:root{{--bg:#f6f5f0;--fg:#26251f;--muted:#5f5d54;--accent:#374760;--card:#fffefa;--line:#e3e1d8}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#191a17;--fg:#f2f1ea;--muted:#b6b3a8;
-  --accent:#5fcf8f;--card:#22231f;--line:#34352f}}}}
+  --accent:#a4c6e8;--card:#22231f;--line:#34352f}}}}
 body{{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);
   color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;
   box-sizing:border-box}}
@@ -4478,7 +4478,7 @@ class Handler(BaseHTTPRequestHandler):
             message = public_error(scrub_error(message))
         feld = (f'<textarea readonly rows="4" style="width:100%;font:13px monospace">'
                 f"{escape(kopieren)}</textarea>" if kopieren else "")
-        colour = "#2f6f4e" if ok else "#a4342b"
+        colour = "#374760" if ok else "#a4342b"
         title = "Geschafft" if ok else "Das hat nicht geklappt"
         body = f"""<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquaticy AI</title>
